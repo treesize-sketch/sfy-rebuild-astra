@@ -1,3 +1,4 @@
+import { sessionUnit, type WeightUnit } from "@/lib/weightUnits";
 import { doc, getDoc, type Firestore } from "firebase/firestore";
 import { mergeSavedExercises, restoreClassicSegments, type ClassicExercise } from "@/lib/classicSegments";
 import type { Segment } from "@/lib/engineSession";
@@ -47,8 +48,8 @@ export function reopenDay(authored: Segment[], saved: SavedSession | null) {
   return current;
 }
 
-export async function loadDay(db: Firestore, uid: string, day: Coordinates, authored: Segment[]) {
+export async function loadDay(db: Firestore, uid: string, day: Coordinates, authored: Segment[], preferred: WeightUnit = "lb") {
   const snapshot = await getDoc(sessionRef(db, uid, day));
   const saved = snapshot.exists() ? snapshot.data() as SavedSession : null;
-  return { saved, segments: reopenDay(authored, saved) };
+  return { saved, unit: sessionUnit(saved, preferred), segments: reopenDay(authored, saved) };
 }
