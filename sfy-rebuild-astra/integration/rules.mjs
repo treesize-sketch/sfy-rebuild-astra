@@ -61,6 +61,28 @@ try {
   assert.deepEqual(loaded.saved, history);
   assert.deepEqual(loaded.segments, history.segments);
   assert.equal(loaded.unit, "lb");
+  const { commitProgramJump } = requireSdk("../src/lib/sessionArchiveStore.ts");
+  const { writeBatch } = requireSdk("firebase/firestore");
+  const tabs = [0,1].map(() => env.authenticatedContext("restart").firestore());
+  const restart = { uid: "restart", currentAbsWeek: 23, absWeek: 1, shelveInProgress: true,
+    supersededAt: "2026-12-01T00:00:00Z", programStartDate: "2026-11-24T00:00:00Z" };
+  const live = "workouts/restart/sessions/week2_push_d0";
+  await db.doc("users/restart").set({ programCursorWeek: 23, programStartDate: legacy.programStartDate });
+  await db.doc(live).set(history);
+  const attempts = await Promise.allSettled(tabs.map(tab => commitProgramJump(restart, tab)));
+  assert.equal(attempts.filter(x => x.status === "fulfilled" && !x.value.noop).length, 1, JSON.stringify(attempts));
+  assert.equal((await loadProfile(tabs[0], "restart")).stored.programCursorWeek, 1);
+  const archived = await getDocs(collection(tabs[0], "workouts/restart/sessionHistory"));
+  assert.equal(archived.size, 1);
+  assert.deepEqual(archived.docs[0].data(), { ...history, supersededAt: restart.supersededAt });
+  assert.equal((await getDoc(doc(tabs[0], live))).exists(), false);
+  assert.equal((await commitProgramJump(restart, tabs[1])).noop, true);
+  await no(deleteDoc(archived.docs[0].ref));
+  const restore = writeBatch(tabs[0]);
+  restore.set(doc(tabs[0], live), history);
+  restore.delete(archived.docs[0].ref);
+  await yes(restore.commit());
+  assert.deepEqual((await getDoc(doc(tabs[0], live))).data(), history);
   const kg = structuredClone(history);
   kg.weightUnit = "kg";
   kg.segments[1].exercises[0].sets[0].weight = "62.50";

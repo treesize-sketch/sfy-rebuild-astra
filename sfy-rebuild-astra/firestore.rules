@@ -15,7 +15,16 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow write: if owner(uid) && id.matches('week[0-9]+_(assessment|push|pull|engine|drive|balance|retest)_d[0-9]+');
     }
-    match /workouts/{uid}/sessionHistory/{id} { allow read, create, update: if owner(uid); }
+    match /workouts/{uid}/sessionHistory/{id} {
+      allow read, create, update: if owner(uid);
+      function restored() {
+        let live = id.split('__')[0];
+        let path = /databases/$(database)/documents/workouts/$(uid)/sessions/$(live);
+        return id == live + '__' + resource.data.supersededAt &&
+          !exists(path) && getAfter(path).data.diff(resource.data).affectedKeys().hasOnly(['supersededAt']);
+      }
+      allow delete: if owner(uid) && restored();
+    }
     match /workouts/{uid}/meta/prs { allow read, create, update: if owner(uid); }
     match /longevity_tests/{uid}/sessions/{id} { allow read, write: if owner(uid); }
     match /gamification/{uid} { allow read, create, update: if owner(uid); }
