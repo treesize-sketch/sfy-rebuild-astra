@@ -1,6 +1,6 @@
 type Environment = Readonly<Record<string, string | undefined>>;
 
-// No integrations are active yet. Admit only explicitly verifiable test
+// Admit only explicitly verifiable test
 // settings. Add each provider's validation with its adapter, before use.
 export function assertTestEnvironment(env: Environment) {
   for (const [name, value] of Object.entries(env)) {
@@ -15,6 +15,7 @@ export function assertTestEnvironment(env: Environment) {
       }
       continue;
     }
+    if (key === "GEMINI_EMULATOR_URL" && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(value) && URL.canParse(value)) continue;
     if (key === "STRIPE_SECRET_KEY" && /^sk_test_[a-zA-Z0-9]+$/.test(value)) continue;
     if (key === "NEXT_PUBLIC_FIREBASE_PROJECT_ID" && value === "demo-sfy-rebuild") continue;
     if (key === "NEXT_PUBLIC_APP_URL") {
@@ -41,4 +42,10 @@ export function readServiceConfig(env: Environment = process.env) {
     firebaseProjectId: snapshot.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     stripeSecretKey: snapshot.STRIPE_SECRET_KEY,
   });
+}
+
+export function geminiEmulator(env: Environment = process.env) {
+  const snapshot = { ...env };
+  assertTestEnvironment(snapshot);
+  return snapshot.GEMINI_EMULATOR_URL;
 }

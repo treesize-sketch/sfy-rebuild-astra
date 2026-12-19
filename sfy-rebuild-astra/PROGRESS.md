@@ -2,6 +2,8 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-19: M08 · session route, local Gemini SDK integration, retry, validation and public rate limit. [Review M05, M06 and M08](tests/review-M05-M08.md). No new FEATURES rows ticked. Node 20 npm test 589/589, lint and build passed. [PR #7](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/7). Next: M09.
+BLOCKED: M07 parked by owner on rebuild/m07-time-baseline at 2de3255. Three new Drive Optimal overruns and stopwatch calibration remain open.
 - 2026-12-19: M06 · F1.03, F1.10 and F1.11 checked. All 12 Engine sessions and guided mobility verified. Approved one pass per clip with verbatim caption instructions. Node 20 npm test 576/576, lint and npm run build passed. [PR #6](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/6). Next: M07.
 
 - 2026-12-19: M05 including R18 · program lookup, labels, assessment, retest, saved beginner track selection and Week 13 direct lookup. No new FEATURES rows ticked. [Remaining proofs for F1.01, F1.04 and F1.05](tests/M05-coverage.md). Node 20 npm test 525/525, lint and npm run build passed. [PR #5](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/5). Next: M06.
