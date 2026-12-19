@@ -1,3 +1,5 @@
+import instructions from "./mobilityInstructions.json";
+
 // mobilityRoutine.ts — Derek's standard studio mobility routine, the SAME on
 // every training day (his rule, Jul 17): after a brief cardio warm-up, work
 // head to toe so it's easy to remember, then move to the floor.
@@ -28,10 +30,13 @@ export const MOBILITY_SECTIONS: MobilitySection[] = [
  * Standard warm-up checklist: the day's brief cardio (kept from the authored
  * session when it specifies one) + the standard head-to-toe mobility sections.
  */
-export function standardWarmupItems(cardioLabel?: string): { label: string; done: boolean; videoUrl?: string }[] {
+export function standardWarmupItems(cardioLabel?: string): { label: string; done: boolean; videoUrl?: string; note?: string }[] {
   return [
     { label: cardioLabel || "Easy cardio — 3–5 min (bike, row, or jog)", done: false },
-    ...MOBILITY_SECTIONS.map((s) => ({ label: s.label, done: false, videoUrl: s.videoUrl })),
+    ...MOBILITY_SECTIONS.map((s) => ({
+      label: s.label, done: false, videoUrl: s.videoUrl,
+      note: "Follow the guided clip once. " + instructions[s.slug as keyof typeof instructions],
+    })),
   ];
 }
 
