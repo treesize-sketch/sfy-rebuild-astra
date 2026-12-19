@@ -30,7 +30,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] **Performance scoring against norms** (squat, bench, deadlift, VO2 only). Files: `performanceScoring.ts`, `scoringProfile.ts`, `bracketCelebration.ts`, `exerciseMetricMap.ts`. Tests: `performanceScoring`, `scoringProfile`.
 - [ ] **VO2 from the 12-minute run (Cooper)**. Files: `vo2Estimate.ts`, `cooperResults.ts`. Tests: `vo2Estimate`, `cooperResults`.
 - [ ] **Streaks and gamification.** Files: `gamification.ts`, `streakVoice.ts`. Tests: `streakVoice`.
-- [ ] **Saved history still loads.** Tests: `firestoreSafe`, plus a new test that loads `src/lib/fixtures/c-history-session.json` and `c-progress-profile.json` through the rebuild's load path.
+- [x] **Saved history still loads.** Tests: `firestoreSafe`, plus a new test that loads `src/lib/fixtures/c-history-session.json` and `c-progress-profile.json` through the rebuild's load path.
 
 ## 3. Member screens (phone check each)
 

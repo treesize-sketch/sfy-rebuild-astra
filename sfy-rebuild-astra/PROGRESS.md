@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-19: M12 · Serialize session saves and protect completion stamps. F2.08 checked. [M09–M12 review](tests/review-M09-M12.md). Node 20 npm test 655/655, local emulator matrix, lint and build passed. [PR #11](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/11). Next: M13.
 - 2026-12-19: M11 · Keep set entry and history hints unit-aware. No new FEATURES rows ticked. Node 20 npm test 639/639, local emulator matrix, lint and build passed. [PR #10](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/10). Next: M12.
 - 2026-12-19: M10 · Load legacy and adjusted sessions and invalidate stale caches. No new FEATURES rows ticked. Node 20 npm test 600/600, local emulator matrix, lint and build passed. [PR #9](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/9). Next: M11.
 - 2026-12-19: M09 · [Proposed rules](tests/M09-rules.md), emulator clients, verified identity, profile round trips and billing protections. Node 20 npm test 591/591, test:rules, lint and build passed. No new FEATURES rows ticked. Live rules comparison open for M57. [PR #8](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/8). Next: M10.
