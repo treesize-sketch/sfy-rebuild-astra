@@ -7,6 +7,15 @@ export default defineConfig([
   ...next,
   ...typescript,
   {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ group: ["**/demoAssets", "**/demoAssets.*"], message: "Use localDemo for playback." }],
+      }],
+    },
+  },
+  {
     files: ["src/**/*.{js,jsx,ts,tsx,mjs,mts}"],
     ignores: ["src/server/environment.ts", "src/instrumentation.ts"],
     rules: {

@@ -1,0 +1,207 @@
+{
+  "air-bench": [
+    "air-bench.mp4",
+    3.6,
+    18.5
+  ],
+  "archer-push-up": [
+    "archer-push-up.mp4",
+    2.8,
+    19.8
+  ],
+  "b-stance-hip-thrust": [
+    "b-stance-hip-thrust.mp4",
+    3,
+    47.5
+  ],
+  "back-squat": [
+    "back-squat.mp4.mp4"
+  ],
+  "bench-press": [
+    "bench-press.mp4.mp4"
+  ],
+  "bent-knee-inverted-row": [
+    "bent-knee-inverted-row.mp4",
+    5.3,
+    28.6
+  ],
+  "bird-dog": [
+    "bird-dog.mp4",
+    4.85,
+    26.7
+  ],
+  "bodyweight-good-morning": [
+    "bodyweight-goodmorning.mp4",
+    4.35,
+    34.4
+  ],
+  "cable-woodchop": [
+    "cable-woodchop-high-low.mp4"
+  ],
+  "chair-squat": [
+    "chair-squat.mp4",
+    2.5,
+    26.6
+  ],
+  "contralateral-arnold-press": [
+    "contralateral-arnold-press.mp4",
+    6.2,
+    33.8
+  ],
+  "contralateral-bicep-curl": [
+    "contralateral-bicep-curl.mp4",
+    3.9,
+    25.6
+  ],
+  "decline-push-up": [
+    "decline-push-up.mp4",
+    3.2,
+    24.8
+  ],
+  "depth-jump": [
+    "depth-jump.mp4.mp4"
+  ],
+  "elevated-push-up": [
+    "elevated-push-up.mp4",
+    2,
+    27.3
+  ],
+  "feet-elevated-inverted-row": [
+    "feet-elevated-inverted-row.mp4",
+    4.9,
+    27.5
+  ],
+  "front-squat": [
+    "front-squat.mp4.mp4"
+  ],
+  "full-depth-bench-press": [
+    "full-depth-bench-press.mp4.mp4"
+  ],
+  "full-squat": [
+    "full-squat.mp4.mp4"
+  ],
+  "glute-marches": [
+    "glute-marches.mp4",
+    3.4,
+    20.4
+  ],
+  "hamstring-slide": [
+    "hamstring-slide.mp4",
+    3.5,
+    55.4
+  ],
+  "knee-push-up": [
+    "push-up.mp4",
+    17.45,
+    27
+  ],
+  "lateral-lunge-plate-slide": [
+    "lateral-lunge-plate-slide.mp4.mp4"
+  ],
+  "lateral-plate-raise": [
+    "lateral-plate-raise.mp4.mp4"
+  ],
+  "leg-extension": [
+    "leg-extension.mp4.mp4"
+  ],
+  "nordic-leg-curls": [
+    "nordic-leg-curls.mp4.mp4"
+  ],
+  "pike-push-up": [
+    "PXL_20260927_195045225.mp4",
+    3.2,
+    30.6
+  ],
+  "pin-bench": [
+    "pin-bench.mp4.mp4"
+  ],
+  "pin-squat": [
+    "pin-squat.mp4.mp4"
+  ],
+  "plank-walkout": [
+    "plank-walkout.mp4",
+    4.2,
+    28.5
+  ],
+  "pogo-hop": [
+    "pogo-hops.mp4",
+    2.7,
+    22.6
+  ],
+  "prone-y-t-raise": [
+    "prone-y-t-raise.mp4",
+    5.95,
+    28.7
+  ],
+  "rebounder": [
+    "rebounder.mp4",
+    2.6,
+    29
+  ],
+  "reverse-grip-ez-curl": [
+    "reverse-grip-easy-curl.mp4"
+  ],
+  "single-leg-rdl": [
+    "single-leg-rdl.mp4",
+    3,
+    26.8
+  ],
+  "snap-down": [
+    "snap-down.mp4",
+    2.3,
+    25.6
+  ],
+  "split-squat-iso-hold": [
+    "split-squat-iso-hold.mp4",
+    3.3,
+    18.7
+  ],
+  "squat-jump": [
+    "jump-squat.mp4",
+    2.8,
+    15
+  ],
+  "step-down": [
+    "step-down.mp4.mp4"
+  ],
+  "swiss-ball-sa-db-press": [
+    "swiss-ball-sa-bench-press.mp4",
+    6.2,
+    28.6
+  ],
+  "mobility/ankle": [
+    "mobility-routine.mp4",
+    194.4,
+    222.2
+  ],
+  "mobility/cat-cow": [
+    "mobility-routine.mp4",
+    222.2,
+    242.4
+  ],
+  "mobility/fish-eyed-baby": [
+    "mobility-routine.mp4",
+    264.4,
+    317
+  ],
+  "mobility/hip-knee": [
+    "mobility-routine.mp4",
+    100.6,
+    194.4
+  ],
+  "mobility/neck": [
+    "mobility-routine.mp4",
+    6.7,
+    57.4
+  ],
+  "mobility/shin-box": [
+    "mobility-routine.mp4",
+    242.4,
+    264.4
+  ],
+  "mobility/shoulder-wrist": [
+    "mobility-routine.mp4",
+    57.4,
+    100.6
+  ]
+}
