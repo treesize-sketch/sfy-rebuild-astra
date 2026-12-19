@@ -1,0 +1,41 @@
+{
+  "derek": {
+    "name": "Derek",
+    "primaryGoal": "longevity",
+    "trainingStatus": "moderate",
+    "ageBand": "45-64",
+    "timeTier": "efficient",
+    "equipmentTier": "full_gym",
+    "skillTier": "foundation",
+    "regressionsOn": false,
+    "assessmentCompleted": true,
+    "programStartDate": "2026-09-29T04:00:00.000Z",
+    "completedBlocks": [],
+    "weightUnit": "lb",
+    "subscriptionStatus": "active",
+    "subscriptionPlan": "monthly",
+    "createdAt": "2026-08-14T13:22:41.512Z"
+  },
+  "onrampNew": {
+    "name": "New",
+    "primaryGoal": "longevity",
+    "trainingStatus": "light",
+    "ageBand": "30-44",
+    "timeTier": "efficient",
+    "equipmentTier": "full_gym",
+    "onRamp": true,
+    "assessmentCompleted": false,
+    "programStartDate": "2026-10-22T15:00:00.000Z"
+  },
+  "onrampFourWeeks": {
+    "name": "Four",
+    "primaryGoal": "longevity",
+    "trainingStatus": "sedentary",
+    "ageBand": "30-44",
+    "timeTier": "efficient",
+    "equipmentTier": "full_gym",
+    "onRamp": true,
+    "assessmentCompleted": false,
+    "programStartDate": "2026-10-13T12:00:00.000Z"
+  }
+}

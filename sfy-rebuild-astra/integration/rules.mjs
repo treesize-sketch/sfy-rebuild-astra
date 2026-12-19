@@ -1,0 +1,101 @@
+import { createRequire } from "node:module";
+const requireSdk = createRequire(import.meta.url);
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+const { initializeTestEnvironment, assertFails, assertSucceeds } = requireSdk("@firebase/rules-unit-testing");
+const { doc, collection, setDoc, getDoc, getDocs, updateDoc, deleteDoc, deleteField, increment, setLogLevel } = requireSdk("firebase/firestore");
+const { billingFields, loadProfile, patchProfile } = requireSdk("../src/stores/profile.ts");
+const { localAdmin, verifiedMember } = requireSdk("../src/server/identity.ts");
+const { requireLocalFirebase } = requireSdk("../src/server/environment.ts");
+
+requireLocalFirebase();
+setLogLevel("error");
+const projectId = "demo-sfy-rebuild";
+const env = await initializeTestEnvironment({
+  projectId,
+  firestore: { host: "127.0.0.1", port: 8080, rules: readFileSync("firestore.rules", "utf8") },
+});
+const a = env.authenticatedContext("a").firestore();
+const b = env.authenticatedContext("b").firestore();
+const guest = env.unauthenticatedContext().firestore();
+const yes = assertSucceeds, no = assertFails;
+try {
+  const { db } = localAdmin();
+  const signup = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=local-fixture", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }),
+  });
+  const { idToken, localId } = await signup.json();
+  assert.ok(idToken && localId);
+  const req = token => new Request("http://localhost", { headers: { authorization: "Bearer " + token, uid: "other" } });
+  assert.equal((await verifiedMember(req(idToken)))?.uid, localId);
+  assert.equal(await verifiedMember(req("invalid")), null);
+  assert.equal(await verifiedMember(new Request("http://localhost")), null);
+
+  const fixtures = JSON.parse(readFileSync("src/lib/fixtures/c-progress-profile.json", "utf8"));
+  for (const [id, fixture] of Object.entries(fixtures)) {
+    const client = env.authenticatedContext(id).firestore();
+    await db.doc("users/" + id).set({ ...fixture, unknownField: null, subscriptionStatus: "active" });
+    const result = await loadProfile(client, id);
+    assert.deepEqual(result.stored, { ...fixture, unknownField: null, subscriptionStatus: "active" });
+    assert.equal(result.weightUnit, fixture.weightUnit ?? "lb");
+    await patchProfile(client, id, { programCursorWeek: 4, onRamp: false });
+    const changed = await loadProfile(client, id);
+    assert.deepEqual(changed.stored, { ...result.stored, programCursorWeek: 4, onRamp: false });
+    assert.equal(changed.onRamp, false);
+  }
+  const user = doc(a, "users/a");
+  for (const key of billingFields) await no(setDoc(user, { [key]: "fake" }));
+  await yes(setDoc(user, { name: "Pat" }));
+  await db.doc("users/a").update(Object.fromEntries(billingFields.map(k => [k, "server"])));
+  for (const key of billingFields) {
+    await no(updateDoc(user, { [key]: "fake" }));
+    await no(updateDoc(user, { [key]: deleteField() }));
+    await assert.rejects(patchProfile(a, "a", { [key]: "fake" }), /Billing/);
+  }
+  await no(setDoc(user, { name: "replacement" }));
+  await no(deleteDoc(user));
+  await no(getDocs(collection(a, "users")));
+  await no(getDoc(doc(b, "users/a")));
+  await no(setDoc(doc(b, "users/a"), { name: "other" }));
+  await no(getDoc(doc(guest, "users/a")));
+
+  for (const path of ["workouts/a/sessions/week2_push_d0", "workouts/a/sessionHistory/pass",
+    "workouts/a/meta/prs", "longevity_tests/a/sessions/test", "gamification/a", "chats/a", "chats/a/conversations/id"]) {
+    await yes(setDoc(doc(a, path), { value: 1 }));
+    await yes(getDoc(doc(a, path)));
+    for (const stranger of [b, guest]) {
+      await no(setDoc(doc(stranger, path), { value: 2 }));
+      await no(getDoc(doc(stranger, path)));
+    }
+  }
+  await yes(getDocs(collection(a, "workouts/a/sessions")));
+  await no(getDocs(collection(b, "workouts/a/sessions")));
+  await no(setDoc(doc(a, "workouts/a/sessions/invalid"), {}));
+  await yes(deleteDoc(doc(a, "workouts/a/sessions/week2_push_d0")));
+  for (const path of ["community_members/a", "community_posts/post"]) {
+    const data = { uid: "a", reactions: {}, text: "Test" };
+    await yes(setDoc(doc(a, path), data));
+    await yes(getDoc(doc(b, path)));
+    await no(getDoc(doc(guest, path)));
+    await no(updateDoc(doc(b, path), { text: "overwrite" }));
+  }
+  await yes(updateDoc(doc(b, "community_posts/post"), { "reactions.fire": increment(1) }));
+  await no(updateDoc(doc(b, "community_posts/post"), { "reactions.fire": increment(2) }));
+  await yes(setDoc(doc(a, "feedback/one"), { uid: "a", text: "check", status: "open" }));
+  await no(setDoc(doc(b, "feedback/two"), { uid: "a", text: "check", status: "open" }));
+  await no(getDoc(doc(a, "feedback/one")));
+  await yes(setDoc(doc(guest, "leads/l"), { email: "a@example.com", source: "test" }));
+  await no(getDoc(doc(guest, "leads/l")));
+  await no(setDoc(doc(guest, "leads/l"), { email: "b@example.com", source: "test" }));
+  for (const path of ["messages", "stripeEvents", "funnel_events", "snapshot_handoffs", "unknown"]) {
+    await db.doc(path + "/x").set({ check: true });
+    for (const client of [a, guest]) {
+      await no(getDoc(doc(client, path + "/x")));
+      await no(setDoc(doc(client, path + "/y"), { check: true }));
+    }
+  }
+  console.log("Auth, profile round trips, billing and Firestore path matrix passed.");
+} finally {
+  await env.cleanup();
+  await localAdmin().db.terminate();
+}

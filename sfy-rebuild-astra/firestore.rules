@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function billing() {
+      return ['subscriptionStatus', 'subscriptionPlan', 'stripeCustomerId', 'trialEndsAt', 'currentPeriodEnd'];
+    }
+    match /users/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && !request.resource.data.keys().hasAny(billing());
+      allow update: if owner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(billing());
+    }
+    match /workouts/{uid}/sessions/{id} {
+      allow read: if owner(uid);
+      allow write: if owner(uid) && id.matches('week[0-9]+_(assessment|push|pull|engine|drive|balance|retest)_d[0-9]+');
+    }
+    match /workouts/{uid}/sessionHistory/{id} { allow read, create, update: if owner(uid); }
+    match /workouts/{uid}/meta/prs { allow read, create, update: if owner(uid); }
+    match /longevity_tests/{uid}/sessions/{id} { allow read, write: if owner(uid); }
+    match /gamification/{uid} { allow read, create, update: if owner(uid); }
+    match /chats/{uid} { allow read, write: if owner(uid); }
+    match /chats/{uid}/conversations/{id} { allow read, write: if owner(uid); }
+    match /community_members/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owner(uid) && request.resource.data.uid == uid;
+    }
+    match /community_posts/{id} {
+      function bumped(key) {
+        let old = resource.data.get('reactions', {});
+        let next = request.resource.data.reactions;
+        return next.diff(old).affectedKeys().hasOnly([key]) &&
+          next.get(key, 0) == old.get(key, 0) + 1;
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid &&
+        request.resource.data.reactions == {};
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) &&
+        (bumped('cheer') || bumped('strong') || bumped('fire') || bumped('heart'));
+    }
+    match /feedback/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid &&
+        request.resource.data.status == 'open' && request.resource.data.text is string;
+    }
+    match /leads/{id} {
+      allow create: if request.resource.data.email is string && request.resource.data.email.size() <= 254 &&
+        request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.source is string;
+    }
+    // Admin SDK only. Unmatched document paths are also denied.
+    match /messages/{id} { allow read, write: if false; }
+    match /funnel_events/{id} { allow read, write: if false; }
+    match /snapshot_handoffs/{id} { allow read, write: if false; }
+    match /stripeEvents/{id} { allow read, write: if false; }
+  }
+}
