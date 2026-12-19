@@ -18,7 +18,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [x] **Cooldown and mobility rows** each with a dose and description. Tests: `cooldownRoutine`.
 - [x] **Rest timers** never start at 0 seconds. Tests: `restTimer`.
 - [ ] **Progress (Next Up)** moves only on finished work; the cursor is stored on the profile. Files: `program.ts` (`programPositionFor`), `sessionDone.ts`, `sessionArchive.ts`. Tests: `cursorWeek`, `nextUpProgress`, `progressWiring`, `intervalNextUp`, `sessionDone`, `sessionArchive`, `sessionArchiveStore`, `untickWiring`.
-- [ ] **Maintenance cardio** (1 HIIT + 1 LISS a week in lifting blocks). Files: `cardioMaintenance.ts`, `cardioLog.ts`. Tests: `cardioMaintenance`.
+- [x] **Maintenance cardio** (1 HIIT + 1 LISS a week in lifting blocks). Files: `cardioMaintenance.ts`, `cardioLog.ts`. Tests: `cardioMaintenance`.
 - [ ] **Progression and ladders** for bodyweight subs. Tests: `progression`.
 
 ## 2. Logging and records

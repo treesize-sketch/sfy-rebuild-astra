@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-19: M15 · Preserve device progress and standalone cardio. F1.13 checked. [M13–M15 review](tests/review-M13-M15.md). Node 20 npm test 805/805, local emulator matrix, lint and build passed. [PR #14](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/14). Next: M16.
 - 2026-12-19: M14 · Archive prior passes and guard concurrent cycle restarts. No new FEATURES rows ticked. Node 20 npm test 740/740, local emulator matrix, lint and build passed. [PR #13](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/13). Next: M15.
 - 2026-12-19: M13 · Resolve Next Up, legacy cursors and the progress map. No new FEATURES rows ticked. Node 20 npm test 695/695, local emulator matrix, lint and build passed. [PR #12](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/12). Next: M14.
 - 2026-12-19: M12 · Serialize session saves and protect completion stamps. F2.08 checked. [M09–M12 review](tests/review-M09-M12.md). Node 20 npm test 655/655, local emulator matrix, lint and build passed. [PR #11](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/11). Next: M13.
