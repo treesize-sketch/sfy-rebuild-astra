@@ -46,7 +46,10 @@
     "programs/week22_retest_celebration.md": "6dda07e9d1657642156a0a0f8cb1bbf5e929a9e267c2bc41cd14c08248c632a3",
     "src/data/engineBlock.ts": "1fe581bd6834d0f99e4d2f4bb010c3b7c21a9f4f18d4cb2e0876238b94c763d6",
     "src/lib/blockData.ts": "a7783bc5798e1f2772bbc35cbe65160f204d92eccd3ac0f20fb5b0bf0066eb51",
-    "tools-node/expected_block_keys.json": "19f7120a65697326ce750b314388e4289c4fd4770bf1f084f5473b6dc9661f5b"
+    "tools-node/expected_block_keys.json": "19f7120a65697326ce750b314388e4289c4fd4770bf1f084f5473b6dc9661f5b",
+    "GEMINI.md": "62a4b2a0bdf73927dfc5625fbefb9e6044c53db0a139b555629c67a4c84f7689",
+    "src/lib/canon.ts": "cbd1248bb2b6b4e8ac8cca1a346e2e4acff343ca58150694756c6f19c06eae7a",
+    "src/lib/knowledge-data.ts": "2f05f0d3992ddff0db916a4331ce6d862348bffb7bff8653137dad554984a351"
   },
   "pairs": {
     "push_optimal": {
