@@ -1,7 +1,69 @@
+// sessionPlan.ts — pure (server-safe) helpers to locate the right week/day inside
+// Derek's curated block files, so the session engine reformats the EXACT authored
+// session (no invention). Used by /api/session.
+
+import { BLOCKS, positionFromWeek, type BlockKey } from "./program";
+import { effectiveTimeTier, isOnRampBlock, onRampRequestFields, onRampSourceKey, type OnRampProfile } from "./onRamp";
+
+export type Tier = "optimal" | "efficient";
+
+/** Which embedded source key holds a block's sessions for a tier.
+ * On-ramp members (audit item 23) get the on-ramp file for Push and Pull,
+ * picked by equipment; every other block is unchanged for them. */
+export function sourceKeyFor(
+  blockKey: BlockKey,
+  tier: Tier,
+  opts?: { onRamp?: boolean; equipmentTier?: string | null }
+): string | null {
+  if (opts?.onRamp && isOnRampBlock(blockKey)) return onRampSourceKey(blockKey, opts.equipmentTier);
+  if (blockKey === "push" || blockKey === "pull" || blockKey === "drive" || blockKey === "balance")
+    return `${blockKey}_${tier}`;
+  // Engine block serves the curated VO2 hybrid sessions (weeks 9–12). Single
+  // authored tier (efficient) is served to both tiers. The old "engine_maintenance"
+  // doc (VO2 upkeep during lifting blocks) is not a per-session source and produced
+  // garbage in the tracker — do not point the Workout tab at it.
+  if (blockKey === "engine") return "engine_efficient";
+  if (blockKey === "assessment") return "assessment";
+  if (blockKey === "retest") return "retest";
+  return null;
+}
+
+/** Resolve a requested program week without advancing the saved cursor.
+ * Week 13 retains its identity while drawing from Engine's fourth week.
+ * Equipment stays available for downstream swaps. Skill is recorded separately. */
+export function trackForWeek(profile: OnRampProfile, week: number, now: Date) {
+  const position = positionFromWeek(week, now);
+  const { block, weekInBlock } = position;
+  const fields = onRampRequestFields(profile);
+  const tier = effectiveTimeTier(profile, position.week);
+  return {
+    ...fields,
+    tier,
+    blockKey: block.key,
+    week: position.week,
+    weekInBlock,
+    sourceKey: sourceKeyFor(block.key, tier, fields),
+    sourceWeek: absWeekFor(block.key, weekInBlock),
+  };
+}
+
+/** Authored week (0–22) for a block + week-in-block. */
+export function absWeekFor(blockKey: BlockKey, weekInBlock: number): number {
+  const b = BLOCKS.find((x) => x.key === blockKey);
+  if (!b) return weekInBlock;
+  if (blockKey === "assessment") return 0;
+  if (blockKey === "retest") return 22;
+  if (blockKey === "engine" && weekInBlock === 5) return b.endWeek;
+  return b.startWeek + (weekInBlock - 1);
+}
+
 /** Extract the markdown section for a given absolute week. Robust to files where
  * the DAY headers also contain "WEEK n" (e.g. "### WEEK 18 — MONDAY") — we end the
  * section only at the next week header with a DIFFERENT number. */
 export function sliceWeek(text: string, absWeek: number): string {
+  // Week 13 is a buffer. Direct requests for it use the final authored
+  // Engine week, never all four weeks. Keep unrelated documents untouched.
+  if (absWeek === 13 && !/^#{1,4}[ \t]*WEEK[ \t]*13\b/im.test(text)) absWeek = 12;
   const startRe = new RegExp(`^#{1,4}\\s*WEEK\\s*${absWeek}\\b.*$`, "im");
   const m = text.match(startRe);
   if (!m || m.index == null) return text; // fall back to whole file

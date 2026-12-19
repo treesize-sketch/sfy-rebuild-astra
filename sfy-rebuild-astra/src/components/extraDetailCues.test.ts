@@ -1,5 +1,4 @@
 import { exercisesToSegments, type ClassicExercise } from "@/lib/classicSegments";
-import { absWeekFor } from "../../tests/classicWeeks";
 // extraDetailCues.test.ts — Marcella contract for More detail (#62).
 //
 // 390px repro (issue #62): SA DB Snatch with Hide detail open showed
@@ -12,7 +11,7 @@ import { extraDetailCues } from "./extraDetailCues";
 import { shortCue } from "@/lib/cueText";
 import { BLOCK_SOURCES } from "@/lib/blockData";
 import { parseDay } from "@/lib/parseSession";
-import { listDays, sliceDay, sliceWeek } from "@/lib/sessionPlan";
+import { absWeekFor, listDays, sliceDay, sliceWeek } from "@/lib/sessionPlan";
 
 const SNATCH_W2_MON =
   "SA DB Snatch — 3×6/arm @ RPE 7, rest 90s — HEAVY BALLISTIC, PR: SNATCH 8RM/arm (first PR). Explosive, catch locked out.";

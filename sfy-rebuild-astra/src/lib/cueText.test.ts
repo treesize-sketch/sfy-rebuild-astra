@@ -1,10 +1,9 @@
 import { exercisesToSegments, type ClassicExercise } from "./classicSegments";
-import { absWeekFor } from "../../tests/classicWeeks";
 import { describe, it, expect } from "vitest";
 import { shortCue, fullCue, setsLine } from "./cueText";
 import { extraDetailCues } from "@/components/extraDetailCues";
 import { BLOCK_SOURCES } from "./blockData";
-import { listDays, sliceDay, sliceWeek } from "./sessionPlan";
+import { absWeekFor, sourceKeyFor, listDays, sliceDay, sliceWeek } from "./sessionPlan";
 import { parseDay } from "./parseSession";
 
 // The verbatim strings the beta tester quoted, with word counts. Derek's brief:
@@ -331,13 +330,12 @@ describe("shortCue — author notes must not bleed onto the card face (#32)", ()
 describe("shortCue — no authored day paints HEAVY BALLISTIC / PR: on the face", () => {
   it("walks every classic day × tier", () => {
     const leaks: string[] = [];
-    const firstWeek = { push: 1, pull: 5, drive: 14, balance: 18 };
     let days = 0;
-    for (const [block, start] of Object.entries(firstWeek)) {
-      for (const tier of ["efficient", "optimal"]) {
-        const src = BLOCK_SOURCES[block + "_" + tier];
+    for (const block of ["push", "pull", "drive", "balance"] as const) {
+      for (const tier of ["efficient", "optimal"] as const) {
+        const src = BLOCK_SOURCES[sourceKeyFor(block, tier)!];
         for (let w = 1; w <= 4; w++) {
-          const weekText = sliceWeek(src, start + w - 1);
+          const weekText = sliceWeek(src, absWeekFor(block, w));
           for (const d of listDays(weekText)) {
             days++;
             for (const e of parseDay(sliceDay(weekText, d.id)).exercises) {
