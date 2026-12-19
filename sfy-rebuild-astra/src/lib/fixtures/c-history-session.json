@@ -1,0 +1,114 @@
+{
+  "week": 2,
+  "block": "push",
+  "dayId": 0,
+  "updatedAt": "2026-09-12T14:22:08.000Z",
+  "finishedAt": "2026-09-12T15:01:44.000Z",
+  "declinedMovements": ["Plyo Push-Up"],
+  "loggedOnDevice": "pixel-8",
+  "restNote": null,
+  "exercises": [
+    {
+      "name": "Back Squat",
+      "sets": 3,
+      "reps": 5,
+      "rest": "180s",
+      "cue": "Brace before you unrack",
+      "prTracked": true,
+      "weight": "185",
+      "actualReps": "5",
+      "completed": true
+    }
+  ],
+  "originalSegments": [
+    {
+      "kind": "exercises",
+      "id": "a",
+      "title": "Strength",
+      "subtitle": "Squat",
+      "durationMin": 12,
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "logType": "weights",
+          "cues": ["Brace before you unrack"],
+          "prTracked": true,
+          "restSec": 180,
+          "sets": [
+            { "targetReps": 5, "repsLabel": "5", "weight": "", "actualReps": "", "completed": false },
+            { "targetReps": 5, "repsLabel": "5", "weight": "", "actualReps": "", "completed": false },
+            { "targetReps": 5, "repsLabel": "5", "weight": "", "actualReps": "", "completed": false }
+          ]
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "kind": "checklist",
+      "id": "warm",
+      "title": "Warm-up",
+      "subtitle": "",
+      "durationMin": 8,
+      "items": [
+        { "label": "Bike 5 min", "done": true },
+        { "label": "Bodyweight squat ×10", "done": true, "note": "Easy pace" }
+      ]
+    },
+    {
+      "kind": "exercises",
+      "id": "strength",
+      "title": "Strength",
+      "subtitle": "Squat",
+      "durationMin": 12,
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "intensity": "heavy",
+          "logType": "weights",
+          "cues": ["Brace before you unrack", "Knees track over toes"],
+          "prTracked": true,
+          "restSec": 180,
+          "sets": [
+            { "targetReps": 5, "repsLabel": "5", "weight": "135", "actualReps": "5", "completed": true },
+            { "targetReps": 5, "repsLabel": "5", "weight": "185", "actualReps": "5", "completed": true },
+            { "targetReps": 5, "repsLabel": "5", "weight": "155", "actualReps": "5", "completed": true }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "superset",
+      "id": "ss",
+      "title": "Superset",
+      "subtitle": "",
+      "rounds": 3,
+      "restAfterPairSec": 60,
+      "a": {
+        "name": "Dumbbell Bench Press",
+        "logType": "weights",
+        "cues": ["Shoulder blades set"],
+        "prTracked": false,
+        "restSec": 0,
+        "original": {
+          "name": "Barbell Bench Press",
+          "cues": ["Feet planted"],
+          "prTracked": true
+        },
+        "sets": [
+          { "targetReps": 8, "repsLabel": "8", "weight": "50", "actualReps": "8", "completed": true }
+        ]
+      },
+      "b": {
+        "name": "Dumbbell Row",
+        "logType": "weights",
+        "cues": ["Pause at the hip"],
+        "prTracked": false,
+        "restSec": 0,
+        "sets": [
+          { "targetReps": 10, "repsLabel": "10", "weight": "40", "actualReps": "10", "completed": true }
+        ]
+      }
+    }
+  ]
+}

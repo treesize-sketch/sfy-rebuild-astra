@@ -43,6 +43,12 @@ try {
     assert.deepEqual(changed.stored, { ...result.stored, programCursorWeek: 4, onRamp: false });
     assert.equal(changed.onRamp, false);
   }
+  const { loadDay } = requireSdk("../src/stores/history.ts");
+  const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
+  await db.doc("workouts/a/sessions/week2_push_d0").set(history);
+  const loaded = await loadDay(a, "a", history, history.originalSegments);
+  assert.deepEqual(loaded.saved, history);
+  assert.deepEqual(loaded.segments, history.segments);
   const user = doc(a, "users/a");
   for (const key of billingFields) await no(setDoc(user, { [key]: "fake" }));
   await yes(setDoc(user, { name: "Pat" }));
