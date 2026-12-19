@@ -6,13 +6,14 @@ The trackParity suite checks both time tiers across all three equipment choices 
 
 R18 keeps the displayed week at 13. Direct lookup serves only the three sessions of Engine week four (absolute week 12). There is no authored fifth Engine week. M13 owns Flex on the map and the Next Up jump to Drive.
 
+M06 runs the duplicate-title check on all 12 assembled Engine days.
+
 ## Reference assertions still requiring later surfaces
 
 Paths below are relative to reference/src/lib. Keep these checks when the corresponding consumers land.
 
 | Milestone | Reference suite lines | Remaining coverage |
 |---|---|---|
-| M06 | programLabels.test.ts 318–324 | Run the duplicate-title guard on assembled Engine segments. Engine headings already run in M05. |
 | M14, M30 | program.test.ts 206–213 | Verify cycle restart membership at the archive and dashboard callers. |
 | M27, M30–31 | onRamp.test.ts 414–425 | Verify the Workout, Home and Today callers. M05 exercises program position fallback directly. |
 | M30, M43 | onRamp.test.ts 211–226 | Save membership once at onboarding and first Home load. Check Home uses beginner session counts. |

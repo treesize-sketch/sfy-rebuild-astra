@@ -8,6 +8,8 @@ through sourceKeyFor and absWeekFor, retaining the 112-day coverage assertion.
 M04 now runs both Balance Week 2 cases through classic segment construction
 (lib/cueText.test.ts 320–352 and components/extraDetailCues.test.ts 51–78 in the snapshot).
 
+M06 covers Engine titles and displayed versus stored warmup labels.
+
 ## Remaining integration assertions
 
 These cases still count toward parity. Port every assertion from the indicated
@@ -16,7 +18,6 @@ tests or placeholder consumers are used.
 
 | Owner | Reference suite and lines | Required proof |
 |---|---|---|
-| M06 | lib/holdFixes.test.ts 110–119, 146–169 | Engine titles and warmup display versus stored labels. |
 | M15 | lib/holdFixes.test.ts 180–219 | Cardio nudges and protocol text across all weeks. |
 | M21 | lib/holdFixes.test.ts 310–324 | Deterministic adjustment responses. |
 | M26 | lib/holdFixes.test.ts 325–end | Compact navigation layout. |

@@ -26,7 +26,7 @@ import { BLOCK_SOURCES } from "./blockData";
 import { sourceKeyFor, absWeekFor, sliceWeek, listDays, sliceDay, type Tier } from "./sessionPlan";
 import { parseDay } from "./parseSession";
 import { classicSegmentsFor } from "./classicDay";
-import { listEngineDays, type Segment } from "./engineSession";
+import { buildEngineSession, listEngineDays, type Segment } from "./engineSession";
 
 const NOW = new Date("2026-10-11T12:00:00Z");
 /** A position on absolute program week `w` (0–22). */
@@ -277,6 +277,13 @@ describe("guard: no two cards in a session share a title", () => {
             for (const dup of duplicateTitles(segs)) found.push(`${key} W${w} ${d.label}: ${dup}`);
           }
         }
+      }
+    }
+    for (let w = 1; w <= 4; w++) {
+      for (const d of listEngineDays(w)) {
+        days++;
+        const sess = buildEngineSession(w, d.id);
+        for (const dup of duplicateTitles(sess?.segments ?? [])) found.push(`engine W${w} ${d.label}: ${dup}`);
       }
     }
     expect(days, "walked no days: the pipeline broke, not the titles").toBeGreaterThan(100);
