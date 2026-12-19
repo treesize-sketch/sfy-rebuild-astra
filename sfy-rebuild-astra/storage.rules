@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Demo clips and captions: anonymous read of single objects only.
+    match /demos/{allPaths=**} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+    // Everything else is closed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

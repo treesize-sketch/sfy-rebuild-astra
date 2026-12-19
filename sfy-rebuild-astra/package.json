@@ -13,21 +13,27 @@
     "postbuild": "node tools-node/check-build.mjs",
     "start": "next start",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:rules": "firebase emulators:exec --project demo-sfy-rebuild --only firestore,auth \"node --import tsx integration/rules.mjs\"",
+    "emulators": "firebase emulators:start --project demo-sfy-rebuild --only firestore,auth"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
+    "firebase": "^12.15.0",
+    "firebase-admin": "^13.10.0",
     "next": "^16.2.9",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.2.9",
+    "firebase-tools": "^14.27.0",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.1",
     "tsx": "^4.23.16",

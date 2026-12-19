@@ -24,6 +24,11 @@ jobs:
       - name: Verify authored block keys
         run: node tools-node/assert_block_keys.mjs
       - run: npm test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm run test:rules
       - name: Audit delivered movements from a fresh block dump
         run: |
           node tools-node/dump_block_sources.mjs "$RUNNER_TEMP/block-sources"

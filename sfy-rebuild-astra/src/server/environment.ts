@@ -15,6 +15,8 @@ export function assertTestEnvironment(env: Environment) {
       }
       continue;
     }
+    if (key === "FIREBASE_AUTH_EMULATOR_HOST" && value === "127.0.0.1:9099") continue;
+    if (key === "FIRESTORE_EMULATOR_HOST" && value === "127.0.0.1:8080") continue;
     if (key === "GEMINI_EMULATOR_URL" && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(value) && URL.canParse(value)) continue;
     if (key === "STRIPE_SECRET_KEY" && /^sk_test_[a-zA-Z0-9]+$/.test(value)) continue;
     if (key === "NEXT_PUBLIC_FIREBASE_PROJECT_ID" && value === "demo-sfy-rebuild") continue;
@@ -26,7 +28,7 @@ export function assertTestEnvironment(env: Environment) {
           ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
           !url.username && !url.password) continue;
     }
-    if (/^(NEXT_PUBLIC_)?(STRIPE_|FIREBASE_|GOOGLE_|GCLOUD_|GEMINI_|MAILCHIMP_|RESEND_|META_|SENTRY_|APP_URL$)/.test(key)) {
+    if (/^(NEXT_PUBLIC_)?(STRIPE_|FIREBASE_|FIRESTORE_|GOOGLE_|GCLOUD_|GEMINI_|MAILCHIMP_|RESEND_|META_|SENTRY_|APP_URL$)/.test(key)) {
       throw new Error("Unapproved service configuration: " + name);
     }
   }
@@ -48,4 +50,13 @@ export function geminiEmulator(env: Environment = process.env) {
   const snapshot = { ...env };
   assertTestEnvironment(snapshot);
   return snapshot.GEMINI_EMULATOR_URL;
+}
+
+export function requireLocalFirebase(env: Environment = process.env) {
+  if (env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080" ||
+      env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099" ||
+      env.GOOGLE_APPLICATION_CREDENTIALS || env.FIREBASE_ADMIN_CREDENTIALS ||
+      (env.GCLOUD_PROJECT && env.GCLOUD_PROJECT !== "demo-sfy-rebuild")) {
+    throw new Error("Local Auth and Firestore emulators required");
+  }
 }
