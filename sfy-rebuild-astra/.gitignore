@@ -7,5 +7,7 @@ next-env.d.ts
 .vercel
 
 .firebase/
+/public/demos/**/*.mp4
+/public/demos/*.mp4
 *-debug.log
 *-debug.*.log
