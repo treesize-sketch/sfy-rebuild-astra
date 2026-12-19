@@ -49,6 +49,14 @@ try {
   const loaded = await loadDay(a, "a", history, history.originalSegments);
   assert.deepEqual(loaded.saved, history);
   assert.deepEqual(loaded.segments, history.segments);
+  assert.equal(loaded.unit, "lb");
+  const kg = structuredClone(history);
+  kg.weightUnit = "kg";
+  kg.segments[1].exercises[0].sets[0].weight = "62.50";
+  await setDoc(doc(a, "workouts/a/sessions/week2_push_d0"), kg);
+  const reopened = await loadDay(a, "a", history, history.originalSegments, "lb");
+  assert.equal(reopened.unit, "kg");
+  assert.equal(reopened.segments[1].exercises[0].sets[0].weight, "62.50");
   const user = doc(a, "users/a");
   for (const key of billingFields) await no(setDoc(user, { [key]: "fake" }));
   await yes(setDoc(user, { name: "Pat" }));
