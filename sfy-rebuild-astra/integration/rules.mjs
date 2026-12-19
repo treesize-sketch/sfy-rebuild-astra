@@ -43,6 +43,17 @@ try {
     assert.deepEqual(changed.stored, { ...result.stored, programCursorWeek: 4, onRamp: false });
     assert.equal(changed.onRamp, false);
   }
+  const { refreshProgress } = requireSdk("../src/stores/progress.ts");
+  const member = env.authenticatedContext("legacy").firestore();
+  const legacy = fixtures.derek;
+  await db.doc("users/legacy").set(legacy);
+  const later = new Date("2026-10-20T05:00:00Z");
+  const seed = await refreshProgress(member, "legacy", legacy, later);
+  assert.equal(seed.week, 1);
+  assert.equal((await loadProfile(member, "legacy")).stored.programCursorWeek, 1);
+  await patchProfile(member, "legacy", { programCursorWeek: 5 });
+  await assert.rejects(refreshProgress(member, "legacy", legacy, later), /Program changed/);
+  assert.equal((await loadProfile(member, "legacy")).stored.programCursorWeek, 5);
   const { loadDay } = requireSdk("../src/stores/history.ts");
   const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
   await db.doc("workouts/a/sessions/week2_push_d0").set(history);
