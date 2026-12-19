@@ -1,0 +1,20 @@
+node_modules/
+.next/
+
+# Secrets — never commit any env file
+.env
+.env.*
+cloudrun.env.yaml
+
+*.tsbuildinfo
+next-env.d.ts
+
+.vercel
+
+# Accidental double-extension image duplicates
+*.jpg.jpg
+
+# Temp audit/scratch scripts
+audit-tmp.mts
+*.tmp.mts
+tsconfig.check.json

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Assert BLOCK_SOURCES keys
+        run: node tools-node/assert_block_keys.mjs
+      - name: Dump live BLOCK_SOURCES
+        run: node tools-node/dump_block_sources.mjs "$RUNNER_TEMP/block-sources"
+      - name: Check for silent drops
+        run: npx --yes tsx tools-node/silent_drops.mjs "$RUNNER_TEMP/block-sources"

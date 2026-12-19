@@ -1,0 +1,3 @@
+Read-only snapshot of treesize-sketch/sfy-app, branch main, commit 6fcf0b1 (2026-11-03).
+Removed: .git, .claude/, .b1-probe/, and every public/demos/**/*.mp4 (clips are served from the Firebase Storage bucket; see src/lib/demoAssets.ts). Caption .vtt files are kept.
+No .env files were ever in the repo. Test files contain only the placeholder key sk_test_placeholder.

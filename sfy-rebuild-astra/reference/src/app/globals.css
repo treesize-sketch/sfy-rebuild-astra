@@ -1,0 +1,660 @@
+@import "tailwindcss";
+
+/* ============================================================
+   SFY DESIGN SYSTEM  (v2 — brighter, bigger, phone-first)
+   Ported from the v3 mobile app: deep forest green base, vibrant
+   lime accent, gold highlights, and white/cream "hero" cards.
+   Tuned up for legibility on phones and for older users.
+   ============================================================ */
+:root {
+  --sfy-green: #0c4a2a;        /* brand base (slightly brighter than v1) */
+  --sfy-green-deep: #072e1c;   /* gradient depth */
+  --sfy-lime: #a7f432;         /* primary accent — CTAs, energy, "complete" */
+  --sfy-lime-deep: #062417;    /* text color on lime/gold surfaces */
+  --sfy-gold: #ffd84a;         /* highlights, headings, premium accents */
+  --sfy-red: #ff7a7a;          /* skipped / warnings */
+  --sfy-dark: #0c4a2a;         /* alias kept for back-compat */
+  --sfy-light: #ffffff;        /* primary text on green */
+  --sfy-ink: #0a3320;          /* primary text on light/cream cards */
+  --sfy-muted: rgba(255, 255, 255, 0.72);
+
+  --sfy-surface: rgba(255, 255, 255, 0.10);  /* default card fill (brighter) */
+  --sfy-surface-2: rgba(255, 255, 255, 0.10);
+  --sfy-border: rgba(167, 244, 50, 0.38);    /* lime-tinted border */
+  --sfy-gray: rgba(255, 255, 255, 0.10);     /* alias kept for back-compat */
+}
+
+/* Scale the whole rem-based UI up ~12% — the single biggest legibility win
+   for phones and older eyes. Everything sized in rem grows proportionally. */
+html { font-size: 112.5%; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(1100px 560px at 50% -8%, rgba(167, 244, 50, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 216, 74, 0.07), transparent 55%),
+    linear-gradient(180deg, var(--sfy-green) 0%, var(--sfy-green-deep) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: var(--sfy-light);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Primary CTA — lime, the brand's "go" color. Bigger tap target. */
+.btn-primary {
+  background: var(--sfy-lime);
+  color: var(--sfy-lime-deep);
+  padding: 0.85rem 1.6rem;
+  border-radius: 0.75rem;
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 6px 18px rgba(167, 244, 50, 0.28);
+}
+.btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(167, 244, 50, 0.38); }
+.btn-primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* Gold secondary — premium / highlight actions */
+.btn-gold {
+  background: var(--sfy-gold);
+  color: var(--sfy-lime-deep);
+  padding: 0.85rem 1.6rem;
+  border-radius: 0.75rem;
+  font-weight: 800;
+  font-size: 1.02rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 6px 18px rgba(255, 216, 74, 0.22);
+}
+.btn-gold:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-gold:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* Outline / ghost button on the green field */
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--sfy-light);
+  padding: 0.85rem 1.6rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 1.02rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 1.5px solid var(--sfy-border);
+}
+.btn-ghost:hover { background: rgba(167, 244, 50, 0.10); }
+
+/* Default card — frosted, brighter than v1, on the green field */
+.card {
+  background: var(--sfy-surface);
+  border-radius: 1.1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+/* /vs comparison tables. A 3-column table is wider than the card from 320
+   through 390 (diy is the widest). Stack each row under 640px so the card
+   fits the phone. sm+ keeps the table; overflow-x is only a safety net. */
+.compare-table-wrap {
+  overflow-x: visible;
+}
+@media (min-width: 640px) {
+  .compare-table-wrap {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 639px) {
+  .compare-table,
+  .compare-table thead,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .compare-table thead {
+    display: none;
+  }
+  .compare-table tr {
+    padding: 0.85rem 0;
+  }
+  .compare-table tbody tr:first-child {
+    padding-top: 0;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 0;
+  }
+  .compare-table th {
+    margin-bottom: 0.35rem;
+  }
+  .compare-table td {
+    margin-top: 0.55rem;
+    overflow-wrap: break-word;
+  }
+  .compare-table td::before {
+    content: attr(data-col);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.55;
+    margin-bottom: 0.1rem;
+  }
+  .compare-table td[data-col="SFY Coach"]::before {
+    color: var(--sfy-lime);
+    opacity: 1;
+  }
+}
+
+/* Light "hero" card — white/cream with dark-green ink, like the v3 app.
+   Use for marquee surfaces (today brief, scores). Text inside should use
+   var(--sfy-ink) or the .on-light helpers. */
+.card-light {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(10, 51, 32, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  color: var(--sfy-ink);
+}
+.card-light .muted-ink { color: rgba(10, 51, 32, 0.6); }
+
+.input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.6rem;
+  padding: 0.8rem 1rem;
+  color: var(--sfy-light);
+  width: 100%;
+  font-size: 1.02rem;
+}
+.input::placeholder { color: rgba(255, 255, 255, 0.45); }
+/* Set-row boxes (lbs / reps) are 64px wide. .input's 1rem side padding left
+   26px for text, so the "reps" placeholder showed as "rep". Same box, same
+   height and font, less side padding: about 48px of text room fits "reps"
+   and a weight like 142.5. */
+.input.set-box {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+}
+.input:focus { outline: none; border-color: var(--sfy-lime); box-shadow: 0 0 0 3px rgba(167, 244, 50, 0.18); }
+
+/* High-contrast input for the dark green field. Same box metrics as .input --
+   an inverted surface, not a different control -- for the places where the
+   field itself has to read as an obvious, inviting target rather than a subtle
+   frame. .input's 8%-white fill is right inside a form the visitor is already
+   committed to (the Snapshot's own test screens); it is wrong for a single
+   optional field sitting in the middle of a results page, where it vanished
+   into the background (2026-08-31 preview review: "dark-on-dark email field").
+   Height clears the 44px touch minimum. */
+.input-light {
+  background: #ffffff;
+  border: 1.5px solid rgba(10, 51, 32, 0.15);
+  border-radius: 0.6rem;
+  padding: 0.8rem 1rem;
+  color: var(--sfy-ink);
+  width: 100%;
+  font-size: 1.02rem;
+}
+.input-light::placeholder { color: rgba(10, 51, 32, 0.45); }
+.input-light:focus { outline: none; border-color: var(--sfy-lime); box-shadow: 0 0 0 3px rgba(167, 244, 50, 0.35); }
+
+/* Tap-friendly minimum for small pill buttons on touch screens */
+button { touch-action: manipulation; }
+
+/* ============================================================
+   V3 DESIGN LANGUAGE (July 2026 beautification pass)
+   Signature elements from Derek's v3 phone app: big bold page
+   headers with lime subtitles, white hero cards, activity rings,
+   pastel icon chips, pill chips, dark CTA with lime arrow, and
+   a native-feeling bottom tab bar.
+   ============================================================ */
+
+/* --- Page header: huge title + lime subtitle --- */
+.page-title {
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--sfy-light);
+}
+.page-sub {
+  color: var(--sfy-lime);
+  font-weight: 600;
+  font-size: 1.02rem;
+  margin-top: 0.35rem;
+}
+
+/* --- Uppercase lime section label --- */
+.section-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sfy-lime);
+  margin-bottom: 0.7rem;
+}
+
+/* --- Pill chip (day / duration / meta) — for light cards --- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(10, 51, 32, 0.22);
+  background: rgba(10, 51, 32, 0.04);
+  color: var(--sfy-ink);
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+/* Dark label chip ("NEXT UP") */
+.chip-dark {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.8rem;
+  border-radius: 0.55rem;
+  background: var(--sfy-green-deep);
+  color: var(--sfy-lime);
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Status chip (ACTIVE / OPTIMAL) */
+.chip-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: var(--sfy-lime);
+  color: var(--sfy-lime-deep);
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* --- Big dark CTA (v3 "START WORKOUT →") — for light cards --- */
+.btn-dark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  background: var(--sfy-green-deep);
+  color: #ffffff;
+  padding: 1.05rem 1.4rem;
+  border-radius: 1rem;
+  border: none;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 22px rgba(6, 36, 23, 0.35);
+}
+.btn-dark:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.btn-dark:disabled { opacity: 0.55; cursor: default; transform: none; }
+.btn-dark .arrow { color: var(--sfy-lime); font-weight: 900; }
+
+/* Secondary action on a light card — the quieter of two real choices.
+   Same footprint as .btn-dark so a pair reads as two doors, not one button
+   and an afterthought. */
+.btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  background: transparent;
+  color: var(--sfy-ink);
+  padding: 1.05rem 1.4rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(10, 51, 32, 0.28);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-outline:hover { background: rgba(10, 51, 32, 0.06); transform: translateY(-1px); }
+.btn-outline:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* --- Activity ring (conic gradient donut) ---
+   Usage: <div class="ring" style="--pct: 81; --ring: var(--sfy-lime)">
+            <span class="ring-value">13/16</span></div>
+          <div class="ring-label">This block</div>            */
+.ring {
+  --pct: 0;
+  --ring: var(--sfy-lime);
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) calc(var(--pct) * 1%), rgba(255, 255, 255, 0.14) 0);
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 0 auto;
+}
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--sfy-green);
+}
+.ring-value {
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--sfy-light);
+}
+.ring-label {
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sfy-muted);
+  margin-top: 0.5rem;
+}
+
+/* --- Pastel icon chip (v3 longevity list) --- */
+.icon-chip {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.9rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+/* --- Light list card with colored left edge --- */
+.card-edge {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(7px);
+  border-radius: 1.1rem;
+  padding: 1.1rem 1.25rem;
+  color: var(--sfy-ink);
+  border-left: 5px solid var(--edge, var(--sfy-lime));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Locked card state --- */
+.card-locked {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+  position: relative;
+}
+
+/* --- Segmented toggle (OPTIMAL / EFFICIENT) --- */
+.seg {
+  display: flex;
+  gap: 0.35rem;
+  border: 1.5px solid var(--sfy-border);
+  border-radius: 1.1rem;
+  padding: 0.3rem;
+}
+.seg-btn {
+  flex: 1;
+  padding: 0.75rem 0.5rem;
+  border-radius: 0.85rem;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.3;
+}
+.seg-btn .seg-sub {
+  display: block;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.8;
+}
+.seg-btn.active {
+  background: var(--sfy-lime);
+  color: var(--sfy-lime-deep);
+  box-shadow: 0 4px 14px rgba(167, 244, 50, 0.35);
+}
+
+/* --- Progress bars --- */
+.bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(10, 51, 32, 0.1); /* on light cards */
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sfy-green-deep);
+  transition: width 0.4s ease;
+}
+.bar-dark { background: rgba(255, 255, 255, 0.12); }
+.bar-dark > i { background: var(--sfy-lime); }
+
+/* --- Bottom tab bar (v3 native feel) --- */
+.sfy-tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  background: rgba(6, 36, 23, 0.92);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(167, 244, 50, 0.16);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.sfy-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0.65rem 0 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.sfy-tab svg { width: 23px; height: 23px; }
+.sfy-tab.active { color: var(--sfy-lime); }
+/* Narrow phones (320 to 374px): six equal tabs leave "Youthspan" and
+   "Community" touching. Size each tab to its label and share the spare width
+   evenly, with a slightly smaller label. The next rule carries the label
+   sizing up to 480px and adds a 44px floor. */
+@media (max-width: 374px) {
+  .sfy-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.62rem;
+  }
+}
+/* Tap targets and label gaps, 320 to 480px. Every tab is at least 44px wide.
+   From 375 to 480px the six equal tabs were narrower than "Youthspan" and
+   "Community" (they touched at 390px), so the tabs size to their labels here
+   too and share the spare width evenly. Below 375px the labels sit a touch
+   tighter so the 44px floor still leaves a gap. Above 480px equal tabs fit. */
+@media (max-width: 480px) {
+  .sfy-tab {
+    flex: 1 1 auto;
+    min-width: 44px;
+  }
+}
+@media (max-width: 374px) {
+  .sfy-tab span { letter-spacing: -0.02em; }
+}
+/* Reserve space for the fixed bar on app screens */
+body:has(.sfy-tabbar) { padding-bottom: 92px; }
+
+/* While the rest timer is on screen it floats ABOVE the tab bar. Without extra
+   room the page can't scroll past it, so it sat on top of "Finish Workout" and
+   made that button unreachable for the whole 2-3 minute rest after every set
+   (2026-07-26 beta test — verified causal: skipping the timer restored it). */
+body:has(.sfy-resting) { padding-bottom: 188px; }
+
+/* --- Light-card element overrides: inputs & ghost buttons restyle
+       automatically when placed on a white card --- */
+.card-light .input,
+.card-edge .input {
+  background: rgba(10, 51, 32, 0.05);
+  border-color: rgba(10, 51, 32, 0.25);
+  color: var(--sfy-ink);
+}
+.card-light .input::placeholder,
+.card-edge .input::placeholder { color: rgba(10, 51, 32, 0.4); }
+.card-light .btn-ghost,
+.card-edge .btn-ghost {
+  color: var(--sfy-ink);
+  border-color: rgba(10, 51, 32, 0.3);
+  background: rgba(10, 51, 32, 0.04);
+}
+.card-light .btn-ghost:hover,
+.card-edge .btn-ghost:hover { background: rgba(10, 51, 32, 0.09); }
+
+/* --- Atmospheric photo layer (v3 signature look) ---
+   Full-bleed photo pinned behind the page with a green overlay so
+   white/lime text stays readable. Gracefully absent if the image 404s.
+   Usage: <div class="page-photo" style="background-image:url(/heroes/today.jpg)" /> */
+.page-photo {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center 22%;
+  pointer-events: none;
+}
+.page-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 61, 34, 0.42) 0%,
+    rgba(7, 46, 28, 0.64) 58%,
+    rgba(6, 36, 23, 0.9) 100%
+  );
+}
+
+/* Subtle "breathing" ring for the marquee NEXT UP card — noticeable, not obnoxious. */
+@keyframes sfyBreathe {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--sfy-lime), 0 10px 30px rgba(0, 0, 0, 0.22); }
+  50% { box-shadow: 0 0 0 3px var(--sfy-lime), 0 12px 36px rgba(167, 244, 50, 0.30); }
+}
+.breathe { animation: sfyBreathe 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .breathe { animation: none; box-shadow: 0 0 0 2px var(--sfy-lime), 0 10px 30px rgba(0, 0, 0, 0.22); } }
+
+/* --- Slim top brand bar --- */
+.sfy-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+}
+
+/* FAQ accordion — native <details>, matches card type hierarchy (title / body). */
+.faq-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.faq-item:first-of-type {
+  border-top: none;
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-weight: 700;
+  opacity: 0.55;
+}
+.faq-item[open] summary::after {
+  content: "–";
+}
+
+@keyframes snapshot-build {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Plan reveal pause. Same fill as the Snapshot beat, on its own name so the
+   two waits can change length independently. Reduced motion shows the bar
+   full; the timer still decides when the plan appears. */
+@keyframes reveal-build {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-build-bar { animation: none; transform: scaleX(1); }
+}
+
+/* Homepage vertical rhythm — one gap between sections, one gap from
+   heading to the first card/body. Uneven mt-12/mt-16/mt-20 stacks were
+   the irregular whitespace on the 2026-09-19 polish snapshots.
+
+   Alignment (Marcella 2026-09-20): hero stays centered. Every other
+   section H2 + body shares one left-aligned content column. */
+.home-hero {
+  width: 100%;
+  max-width: 48rem;
+  text-align: center;
+}
+.home-content {
+  width: 100%;
+  max-width: 42rem;
+  text-align: left;
+}
+.home-section {
+  width: 100%;
+  margin-top: 3rem;
+  text-align: left;
+}
+.home-section-heading {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+.home-section-heading:has(+ .home-section-body) {
+  margin-bottom: 0.75rem;
+}
+.home-section-body {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
