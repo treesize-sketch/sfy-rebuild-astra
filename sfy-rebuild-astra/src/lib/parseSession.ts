@@ -6,6 +6,8 @@
 // The /api/session route only falls back to AI when this yields too little.
 
 export interface ParsedExercise {
+  /** Source slot, local to this day. Adjacent slots are never partners. */
+  pairSlot?: number;
   name: string;
   role: string;
   sets: number;
@@ -77,6 +79,7 @@ function cleanName(n: string): string {
     // Drop a trailing " — <tag>" (em/en-dash separates the name from its
     // prescription: "Pin Bench — 3RM TEST" → "Pin Bench"). Exercise names never
     // contain a spaced em-dash; hyphenated names ("Close-Grip Bench") are safe.
+    .replace(/\([^()]*[—–][^()]*\)/g, " ")
     .replace(/\s+[—–]\s+.*$/, "")
     .replace(/\(.*$/, "")
     .replace(/\s+/g, " ")
@@ -192,6 +195,20 @@ function ladderOf(text: string): { sets: number; reps: number; rest: string; rep
 }
 
 function setsReps(text: string): { sets: number; reps: number; rest: string; repsText: string; setReps?: { reps: number; label: string }[] } {
+  // A staged working prescription may sit inside an outer count or a PR note.
+  const stages = /(?:(\d+)\s*[×x]\s*\(\s*)?(\d+)\s*[×x]\s*(\d+)\s+then\s+(\d+)\s*[×x]\s*(\d+)\s+heavier(\/(?:arm|leg|side))?/i.exec(text);
+  if (stages && !inWarmupClause(text, stages.index) &&
+      (!parenDepthAt(text, stages.index) || /\(PR:[^()]*$/i.test(text.slice(0, stages.index))) &&
+      !workingNxM(text.slice(0, stages.index)).length) {
+    const sets = +stages[2] + +stages[4];
+    if (sets <= 8 && (!stages[1] || +stages[1] === sets)) {
+      const setReps = Array.from({ length: sets }, (_, i) => {
+        const reps = +(i < +stages[2] ? stages[3] : stages[5]);
+        return { reps, label: reps + (stages[6] ?? "") };
+      });
+      return { sets, reps: +stages[3], repsText: setReps[0].label, rest: restOf(text), setReps };
+    }
+  }
   const ladder = ladderOf(text);
   if (ladder) return ladder;
   // C-reps: the displayed sets/reps are the FIRST working N×M after the
@@ -217,10 +234,25 @@ function setsReps(text: string): { sets: number; reps: number; rest: string; rep
   const repsText = best[2].replace(/\s+/g, "").replace(/sec$/i, "s");
   return { sets: +best[1], reps: parseInt(best[2], 10) || 10, rest: restOf(text), repsText };
 }
+// A shared trailing list indexes the partners in order. Keep slashes in
+// per-side targets and inside coaching notes out of that decision.
+function pairTarget(parts: string[], index: number, fallback: string) {
+  if (parts.length === 2 && !workingNxM(parts[0]).length) {
+    const doses = workingNxM(parts[1]);
+    if (doses.length === 2) {
+      const [a, b] = doses;
+      const between = parts[1].slice(a.index! + a[0].length, b.index).trim();
+      if (between === "/") return setsReps(doses[index][0] + parts[1].slice(b.index! + b[0].length));
+    }
+  }
+  return setsReps(fallback);
+}
+
 function roleOf(text: string, pr: boolean): string {
   const t = text.toLowerCase();
   if (/heavy power/.test(t)) return "power-primary";
   if (/primer/.test(t) || /light power/.test(t)) return "power-primer";
+  if (/\bnever supersetted\b/.test(t)) return "strength-primary";
   if (/\bss\d|superset|finisher|closing/.test(t)) return "superset";
   if (/cool ?-?down/.test(t)) return "cooldown";
   if (/throw|slam|\bjump|snatch|\bclean\b|ballistic|pogo|bound/.test(t)) return "power-primary";
@@ -300,6 +332,10 @@ function sepPositions(s: string, isSep: (c: string, k: number) => boolean): numb
     else if (depth === 0 && isSep(c, k)) at.push(k);
   }
   return at;
+}
+
+function dashPartsOf(text: string): string[] {
+  return cutAt(text, sepPositions(text, c => c === "—"));
 }
 
 function cutAt(s: string, at: number[]): string[] {
@@ -411,14 +447,14 @@ function pushItem(raw: string): ParsedExercise[] {
     const lifts = parts.filter(
       (p) => HAS_SETS.test(p) || (shared && looksLikeMovement(p))
     );
-    return lifts.map((p) => {
+    return lifts.map((p, index) => {
       const hasOwn = HAS_SETS.test(p);
       // "+ lengthened partials (technique)" is a note, not a lift — it has no
       // sets AND no shared tail to inherit, so it never reaches here.
       return {
         name: cleanName(hasOwn ? p.split(/\d+\s*[×x]/)[0] : p),
         role: "superset",
-        ...setsReps(hasOwn ? p : (shared as string)),
+        ...pairTarget(lifts, index, hasOwn ? p : (shared as string)),
         // Each half carries its OWN half of the line. Handing both of them the
         // whole thing meant every superset card printed its partner's name and
         // prescription underneath itself — the "way too many words" Derek
@@ -436,7 +472,7 @@ function pushItem(raw: string): ParsedExercise[] {
   // never the name — the old "first bold wins" grabbed those by mistake.
   const beforeSets = clean.split(/\d+\s*[×x]/)[0];
   const nmBold = beforeSets.match(/\*\*(.+?)\*\*/);
-  const segs = clean.replace(/\*\*/g, "").split("—").map((s) => s.trim()).filter(Boolean);
+  const segs = dashPartsOf(clean.replace(/\*\*/g, "")).map((s) => s.trim()).filter(Boolean);
   const setsIdx = segs.findIndex((s) => /\d+\s*[×x]\s*\d/.test(s));
   let name: string;
   if (nmBold) {
@@ -527,8 +563,11 @@ function isSentenceName(name: string): boolean {
 export function parseDay(dayText: string): ParsedDay {
   const lines = dayText.split("\n");
   const title = (lines[0] || "").replace(/^#+\s*/, "").replace(/\s*[·(]\s*~?\d+\s*min.*$/, "").trim();
-  const ex: ParsedExercise[] = [];
+  const slots: ParsedExercise[][] = [];
   for (let i = 0; i < lines.length; i++) {
+    // A single pass consumes one heading and all of its detail bullets.
+    const ex: ParsedExercise[] = [];
+    slots.push(ex);
     const l = lines[i];
     if (/^\*\*Warm/i.test(l)) {
       ex.push({ name: "Warm-up", role: "warmup", sets: 1, reps: 1, rest: "-", cue: l.replace(/\*\*/g, "").replace(/^Warm[^—:]*[—:]/i, "").trim(), prTracked: false });
@@ -565,7 +604,7 @@ export function parseDay(dayText: string): ParsedDay {
       const noteSubs = subs.filter((s) => !itemSubs.includes(s));
       const full = [title, after, ...noteSubs.map((s) => s.replace(/\*/g, ""))].join(" · ");
       const secRest = restOf(full);
-      const itemName = (s: string) => cleanName(s.replace(/^-\s*[A-Z]?\d\s*[:.]\s*/, "").split(/\s+\d+\s*[×x]/)[0].split("—")[0]);
+      const itemName = (s: string) => cleanName(dashPartsOf(s.replace(/^-\s*[A-Z]?\d\s*[:.]\s*/, "").split(/\s+\d+\s*[×x]/)[0])[0]);
       const itemOf = (s: string, role: string): ParsedExercise => {
         const sr = setsReps(s);
         return {
@@ -629,11 +668,11 @@ export function parseDay(dayText: string): ParsedDay {
           (p) => !isNote(p) && (HAS_SETS.test(p) || (!!shared && looksLikeMovement(p)))
         );
         if (lifts.length > 1) {
-          for (const p of lifts) {
+          for (const [index, p] of lifts.entries()) {
             const hasOwn = HAS_SETS.test(p);
-            const sr = setsReps(hasOwn ? p : (shared as string));
+            const sr = pairTarget(lifts, index, hasOwn ? p : (shared as string));
             ex.push({
-              name: cleanName(p.split(/\d+\s*[×x]/)[0].split("—")[0]),
+              name: cleanName(dashPartsOf(p.split(/\d+\s*[×x]/)[0])[0]),
               role: "superset",
               ...sr,
               rest: sr.rest !== "-" ? sr.rest : secRest,
@@ -645,7 +684,7 @@ export function parseDay(dayText: string): ParsedDay {
           // Only one real lift behind a pair label — fall back to the section's
           // single-exercise handling rather than emitting a half-pair.
           const pr = prIn(full);
-          const cand = cleanName(after.split(/\s+\d+\s*[×x]/)[0].split("—")[0]);
+          const cand = cleanName(dashPartsOf(after.split(/\s+\d+\s*[×x]/)[0])[0]);
           if (cand.length >= 3) {
             const sr = setsReps(full);
             ex.push({ name: cand, role: roleOf(full, pr), ...sr, cue: (after || title), prTracked: pr });
@@ -661,7 +700,7 @@ export function parseDay(dayText: string): ParsedDay {
         // Carry — 3×40 yd/arm" titled the member's row "Carry" and dropped the
         // movement (balance/efficient, every week; found 2026-08-07).
         if (/^(power|strength|secondary|accessory|finisher|primary|carry|holds|circuit)\b/i.test(cand) || cand.length < 3) {
-          cand = cleanName(after.split(/\s+\d+\s*[×x]/)[0].split("—")[0]);
+          cand = cleanName(dashPartsOf(after.split(/\s+\d+\s*[×x]/)[0])[0]);
         }
         if (cand && cand.length >= 3) {
           const sr = setsReps(full);
@@ -732,7 +771,8 @@ export function parseDay(dayText: string): ParsedDay {
         items.forEach((s, idx) => {
           const short = ssItemName(s);
           // A name-only part inherits the pair's shared prescription.
-          const sr = /\d+\s*[×x]\s*\d/.test(s) ? setsReps(s) : setsReps(inlineShared ?? s);
+          const target = /\d+\s*[×x]\s*\d/.test(s) ? s : inlineShared ?? s;
+          const sr = exSubs.length ? setsReps(target) : pairTarget(items, idx, target);
           ex.push({
             name: fullName(short, idx),
             role: "superset",
@@ -750,7 +790,7 @@ export function parseDay(dayText: string): ParsedDay {
         const nm = block.match(/\*\*(.+?)\*\*/);
         const name = afterLabel
           ? cleanName(afterLabel.split(/\d+\s*[×x]/)[0])
-          : cleanName(nm ? nm[1] : block.split("—")[0]);
+          : cleanName(nm ? nm[1] : dashPartsOf(block)[0]);
         const full = block + " " + exSubs.join(" ");
         const pr = prIn(full);
         // A numbered line with NO sets×reps anywhere is authoring prose, not a
@@ -779,7 +819,9 @@ export function parseDay(dayText: string): ParsedDay {
   // prose. A sentence has clause punctuation or the word "the" (the audit's
   // own rule: a movement name never contains "the"). Those still go. A name
   // that is only long does not.
-  const cleaned = ex.filter(
+  const cleaned = slots.flatMap((rows, pairSlot) => rows.map(row =>
+    row.role === "superset" ? { ...row, pairSlot } : row
+  )).filter(
     (e) =>
       e.name &&
       e.name.length >= 2 &&

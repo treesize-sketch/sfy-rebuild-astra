@@ -1,3 +1,5 @@
+import { exercisesToSegments, type ClassicExercise } from "@/lib/classicSegments";
+import { absWeekFor } from "../../tests/classicWeeks";
 // extraDetailCues.test.ts — Marcella contract for More detail (#62).
 //
 // 390px repro (issue #62): SA DB Snatch with Hide detail open showed
@@ -58,5 +60,34 @@ describe("extraDetailCues — More detail must not restate the card face (#62)",
     const extra = extraDetailCues([lift!.cue], options);
     expect(extra).toEqual([]);
     expect(extra.join(" ")).not.toMatch(/3\s*[×x]\s*6|SA DB Snatch/i);
+  });
+});
+
+describe("Classic segment cue delivery", () => {
+  it("reproduces from live Balance Efficient W2 Monday SA DB Snatch", () => {
+    const wk = sliceWeek(BLOCK_SOURCES.balance_efficient, absWeekFor("balance", 2));
+    const monday = listDays(wk).find((d) => /monday/i.test(d.label));
+    expect(monday, "Balance Efficient week 2 must have a Monday").toBeTruthy();
+    const parsed = parseDay(sliceDay(wk, monday!.id));
+    const snatch = parsed.exercises.find((e) => /snatch/i.test(e.name));
+    expect(snatch, "Monday must still carry SA DB Snatch").toBeTruthy();
+    const classic: ClassicExercise[] = parsed.exercises.map((e) => ({
+      name: e.name,
+      role: e.role,
+      rest: e.rest,
+      coachingCue: e.cue,
+      prTracked: e.prTracked,
+      sets: [{ targetReps: e.reps, weight: "", actualReps: "", completed: false }],
+    }));
+    const card = exercisesToSegments(classic).find(
+      (s) => s.kind === "exercises" && s.exercises.some((e) => /snatch/i.test(e.name))
+    );
+    expect(card?.kind).toBe("exercises");
+    if (card?.kind !== "exercises") return;
+    const ex = card.exercises.find((e) => /snatch/i.test(e.name))!;
+    const extra = extraDetailCues(ex.cues, { exerciseName: ex.name });
+    expect(extra).toEqual([]);
+    expect(extra.join(" ")).not.toMatch(/3\s*[×x]\s*6/i);
+    expect(extra.join(" ")).not.toMatch(/SA DB Snatch/i);
   });
 });
