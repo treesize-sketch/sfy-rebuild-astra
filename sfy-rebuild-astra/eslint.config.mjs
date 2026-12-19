@@ -3,7 +3,7 @@ import next from "eslint-config-next/core-web-vitals";
 import typescript from "eslint-config-next/typescript";
 
 export default defineConfig([
-  globalIgnores(["reference/**", ".next/**", "next-env.d.ts", "coverage/**"]),
+  globalIgnores(["reference/**", "programs/**", "src/lib/blockData.ts", "src/data/engineBlock.ts", ".next/**", "next-env.d.ts", "coverage/**"]),
   ...next,
   ...typescript,
   {

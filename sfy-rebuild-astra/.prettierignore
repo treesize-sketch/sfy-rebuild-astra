@@ -1,3 +1,6 @@
 reference/
+programs/
+src/lib/blockData.ts
+src/data/engineBlock.ts
 .next/
 node_modules/
