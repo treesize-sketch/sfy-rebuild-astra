@@ -1,4 +1,5 @@
-import type { IntervalProtocol } from "@/data/engineBlock";
+import type { DayRef } from "./sessionPlan";
+import { VO2_MAX_BUILDING_BLOCK, type HybridWorkout, type IntervalProtocol } from "@/data/engineBlock";
 
 // ---------- Segment model (rendered by the Workout tab's guided flow) ----------
 
@@ -107,4 +108,18 @@ export interface EngineSession {
   subtitle: string;
   totalDurationMin: number;
   segments: Segment[];
+}
+
+const DAY_TITLES: Record<string, string> = { monday: "Monday", wednesday: "Wednesday", friday: "Friday" };
+
+function workoutsForWeek(weekInBlock: number): HybridWorkout[] {
+  const wk = Math.min(4, Math.max(1, weekInBlock));
+  return VO2_MAX_BUILDING_BLOCK.workouts.filter((w) => w.week === wk);
+}
+
+export function listEngineDays(weekInBlock: number): DayRef[] {
+  return workoutsForWeek(weekInBlock).map((w, id) => ({
+    id,
+    label: `${DAY_TITLES[w.day] ?? w.day} — ${w.session_name.split("—")[1]?.trim() ?? w.session_name}`,
+  }));
 }

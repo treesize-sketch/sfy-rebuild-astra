@@ -3,8 +3,7 @@ import { adoptAuthored, coreMovements, exercisesToSegments, isMemberAdjusted, me
 import type { Segment } from "./engineSession";
 import { MOBILITY_SECTIONS } from "./mobilityRoutine";
 import { BLOCK_SOURCES } from "./blockData";
-import { listDays, sliceDay, sliceWeek } from "./sessionPlan";
-import { absWeekFor } from "../../tests/classicWeeks";
+import { listDays, sliceDay, sliceWeek, absWeekFor } from "./sessionPlan";
 import { parseDay } from "./parseSession";
 
 const set = (over: Partial<ClassicExercise["sets"][number]> = {}) => ({

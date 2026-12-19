@@ -7,8 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { BLOCK_SOURCES } from "./blockData";
-import { listDays, sliceDay, sliceWeek } from "./sessionPlan";
-import { sourceKeyFor, absWeekFor, type Tier } from "../../tests/classicWeeks";
+import { listDays, sliceDay, sliceWeek, sourceKeyFor, absWeekFor, type Tier } from "./sessionPlan";
 import { parseDay, liftCount } from "./parseSession";
 import { exercisesToSegments, type ClassicExercise } from "./classicSegments";
 import { MOBILITY_SECTIONS } from "./mobilityRoutine";
