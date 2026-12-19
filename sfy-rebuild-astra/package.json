@@ -6,8 +6,11 @@
     "node": "20.x"
   },
   "scripts": {
+    "predev": "node tools-node/check-graph.mjs",
     "dev": "next dev",
+    "prebuild": "node tools-node/check-graph.mjs",
     "build": "next build",
+    "postbuild": "node tools-node/check-build.mjs",
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint ."

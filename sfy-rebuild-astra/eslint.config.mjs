@@ -6,4 +6,15 @@ export default defineConfig([
   globalIgnores(["reference/**", ".next/**", "next-env.d.ts", "coverage/**"]),
   ...next,
   ...typescript,
+  {
+    files: ["src/**/*.{js,jsx,ts,tsx,mjs,mts}"],
+    ignores: ["src/server/environment.ts", "src/instrumentation.ts"],
+    rules: {
+      "no-restricted-properties": ["error", {
+        object: "process",
+        property: "env",
+        message: "Use validated configuration from src/server/environment.ts.",
+      }],
+    },
+  },
 ]);

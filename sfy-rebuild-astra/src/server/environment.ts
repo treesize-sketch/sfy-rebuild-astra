@@ -3,16 +3,23 @@ type Environment = Readonly<Record<string, string | undefined>>;
 // No integrations are active yet. Admit only explicitly verifiable test
 // settings. Add each provider's validation with its adapter, before use.
 export function assertTestEnvironment(env: Environment) {
-  if (env.VERCEL_ENV === "production" || env.VERCEL_TARGET_ENV === "production") {
-    throw new Error("Production deployment is disabled for the rebuild.");
-  }
-
   for (const [name, value] of Object.entries(env)) {
-    if (!value) continue;
     const key = name.toUpperCase();
+    if (/^NEXT_PUBLIC_(ADMIN|COMP|COACHING)_EMAILS$/.test(key)) {
+      throw new Error("Public allowlists are disabled: " + name);
+    }
+    if (!value) continue;
+    if (key === "VERCEL_ENV" || key === "VERCEL_TARGET_ENV") {
+      if (!["development", "preview"].includes(value)) {
+        throw new Error("Unapproved deployment environment: " + name);
+      }
+      continue;
+    }
     if (key === "STRIPE_SECRET_KEY" && /^sk_test_[a-zA-Z0-9]+$/.test(value)) continue;
     if (key === "NEXT_PUBLIC_FIREBASE_PROJECT_ID" && value === "demo-sfy-rebuild") continue;
     if (key === "NEXT_PUBLIC_APP_URL") {
+      // Native URL errors carry the original input, including credentials.
+      if (!URL.canParse(value)) throw new Error("Invalid application URL");
       const url = new URL(value);
       if (["http:", "https:"].includes(url.protocol) &&
           ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
@@ -22,4 +29,16 @@ export function assertTestEnvironment(env: Environment) {
       throw new Error("Unapproved service configuration: " + name);
     }
   }
+}
+
+// Provider adapters must obtain configuration here at initialization,
+// including when launched outside Next. Never hand out process.env itself.
+export function readServiceConfig(env: Environment = process.env) {
+  const snapshot = { ...env };
+  assertTestEnvironment(snapshot);
+  return Object.freeze({
+    appUrl: snapshot.NEXT_PUBLIC_APP_URL,
+    firebaseProjectId: snapshot.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    stripeSecretKey: snapshot.STRIPE_SECRET_KEY,
+  });
 }
