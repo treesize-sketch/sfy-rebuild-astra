@@ -2,6 +2,8 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-19: M06 · F1.03, F1.10 and F1.11 checked. All 12 Engine sessions and guided mobility verified. Approved one pass per clip with verbatim caption instructions. Node 20 npm test 576/576, lint and npm run build passed. [PR #6](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/6). Next: M07.
+
 - 2026-12-19: M05 including R18 · program lookup, labels, assessment, retest, saved beginner track selection and Week 13 direct lookup. No new FEATURES rows ticked. [Remaining proofs for F1.01, F1.04 and F1.05](tests/M05-coverage.md). Node 20 npm test 525/525, lint and npm run build passed. [PR #5](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/5). Next: M06.
 - 2026-12-19: M04 review R07–R17 and R19 · corrected classic prescriptions, pairing, saved progress and independent movement checks. [21 reviewed day changes](tests/M04-audit.md), 112 classic days checked, 1,155 scanner candidates and zero unresolved. Node 20 npm test 345/345, lint and npm run build passed. No new FEATURES rows ticked. [PR #4](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/4). R18 stays with M05. R20–R21 deferred.
 - 2026-12-19: M04 (e6229a8) classic assembly and [112-day audit](tests/M04-audit.md). Approved pairing rule resolved six Drive days. All 46 candidates accounted for. No new FEATURES rows ticked, F1.01 open. Node 20 npm test 312/312, lint and npm run build passed. [PR #4](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/4). Next: M05.

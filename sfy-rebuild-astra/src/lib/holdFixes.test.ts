@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BLOCK_SOURCES } from "./blockData";
-import { dashFreeText, dayDuration, dayTitleForDisplay } from "./dashFree";
+import { dashFreeText, dayDuration, dayTitleForDisplay, warmupItemLabel } from "./dashFree";
+import { buildEngineSession, listEngineDays } from "./engineSession";
+import { standardWarmupItems, cardioFromWarmupCue, MOBILITY_SECTIONS } from "./mobilityRoutine";
 import { parseDay } from "./parseSession";
 import { listDays, sliceDay, sliceWeek } from "./sessionPlan";
 
@@ -12,6 +14,16 @@ const ARROW = "\u2192";
 const DASHY = /\u2014|\u2192|\s-\s|\s\u2013\s/;
 
 describe("day titles from authored markdown", () => {
+  it("every Engine title and day label displays clean", () => {
+    for (let wk = 1; wk <= 4; wk++) {
+      listEngineDays(wk).forEach((d) => {
+        expect(dayTitleForDisplay(d.label)).not.toMatch(DASHY);
+        const s = buildEngineSession(wk, d.id);
+        if (s) expect(dayTitleForDisplay(s.title)).not.toMatch(/\u2014|\u2192|^Session\s/i);
+      });
+    }
+  });
+
   it("reads Derek's headings without dashes, minutes or markdown", () => {
     expect(dayTitleForDisplay(`Monday ${EM} Lower Body`)).toBe("Monday: Lower Body");
     expect(dayTitleForDisplay(`Session A ${EM} Total Body + Tempo Intervals (Foundation)`)).toBe(
@@ -89,5 +101,30 @@ describe("day titles from authored markdown", () => {
 describe("display-only punctuation", () => {
   it("the French Press note reads naturally", () => {
     expect(dashFreeText(`2\u00d712${EN}15 @ RPE 7 (W1 tricep ${EM} fly runs W2/W4)`)).toBe(`2\u00d712${EN}15 @ RPE 7 (W1 tricep; fly runs W2/W4)`);
+  });
+});
+
+describe("3. the Warmup card", () => {
+  it("shows each row without a dash and spells out the range", () => {
+    expect(warmupItemLabel(`Easy cardio ${EM} 3${EN}5 min (bike, row, or jog)`)).toBe("Easy cardio: 3 to 5 min (bike, row, or jog)");
+    expect(warmupItemLabel(`Cat/Cow ${EM} spine & scapula`)).toBe("Cat/Cow: spine & scapula");
+    expect(warmupItemLabel(`Shin box ${EM} hip rotation`)).toBe("Shin box: hip rotation");
+    expect(warmupItemLabel(`Fish-Eyed Baby ${EM} thoracic rotation`)).toBe("Fish-Eyed Baby: thoracic rotation");
+    expect(warmupItemLabel(cardioFromWarmupCue("10 min: bike/row, band pull-aparts")!)).toBe("Easy cardio: 10 min, bike/row");
+    expect(warmupItemLabel(`Bike ${EM} 5 min, RPE 4`)).toBe("Bike: 5 min, RPE 4");
+    expect(warmupItemLabel("Neck mobility")).toBe("Neck mobility");
+  });
+
+  it("every default warmup row displays clean", () => {
+    for (const it of standardWarmupItems()) {
+      const shown = warmupItemLabel(it.label);
+      expect(shown).not.toMatch(DASHY);
+      expect(shown).not.toContain(EN);
+    }
+  });
+
+  it("leaves the stored labels alone (they are the done-state keys)", () => {
+    expect(MOBILITY_SECTIONS.find((s) => s.slug === "cat-cow")!.label).toBe(`Cat/Cow ${EM} spine & scapula`);
+    expect(standardWarmupItems()[0].label).toBe(`Easy cardio ${EM} 3${EN}5 min (bike, row, or jog)`);
   });
 });
