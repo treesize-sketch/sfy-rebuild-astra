@@ -21,6 +21,8 @@ jobs:
           cache: npm
           cache-dependency-path: sfy-rebuild-astra/package-lock.json
       - run: npm ci
+      - name: Verify authored block keys
+        run: node tools-node/assert_block_keys.mjs
       - run: npm test
       - run: npm run lint
       - run: npm run build

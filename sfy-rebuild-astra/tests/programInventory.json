@@ -1,0 +1,126 @@
+{
+  "snapshot": "6fcf0b1",
+  "sha256": {
+    "programs/HIGH_REP_PR_SPEC (1).md": "43e38ac7148824af49d893f9dca163ea4cec3df776d10d6ae803b82cd8bec60d",
+    "programs/SFY_Nutrition_Blueprint (1).docx": "670dd596b67e21e1b2dba0fc4e7d4d117a087951c0009b3facb71f533df2d56e",
+    "programs/SFY_Nutrition_Knowledge_Base.md": "baf699953559125374656680efab73c6c2779ff6f78adf29ec3fc77dc575389e",
+    "programs/SFY_Single_Mandate_Supplements.docx": "19a9da77898a399e5425f9345db6dbee34d7a74e5c06000eebfb13755ca9ae9c",
+    "programs/SFY_Training_Knowledge_Base.json": "31885d03757a070b1df5174719365aa0c627dd25062e1b8c5f46ec341c491faa",
+    "programs/Supplement_Guide_Stronger_Faster_Younger (1).docx": "980c16e8dffbf68a462abb772982d1b950af529ce3ca1ad5a3f01d8f949a7325",
+    "programs/assessment_week.md": "1995840d41da4fc8d310543eb7025a9d837b5338a8bda47f22660b9e0a1da0e3",
+    "programs/balance_block_unilateral_efficient (1).md": "b00be80d9c65ffce6bb17ba8c83d55bb9e25002894a34eec18a3155374d0581a",
+    "programs/balance_block_unilateral_optimal (1).md": "2ce8de8fc6549a7105a99453f73cf18b7441742e5238770e2051403931de2a92",
+    "programs/drive_block_ohp_hip_thrust_efficient (1).md": "a0249712ddf0b8a33ad9399c9e4a6f98c3f3c09edf85b5c68db4dd131c4a0650",
+    "programs/drive_block_ohp_hip_thrust_optimal (1).md": "6af9e3d246b8d52875ddd4a6a445f4618ddf44ed54ae546279dd99ce69506967",
+    "programs/engine_block_efficient_v3.1.1.md": "1f97e29a45c165647457011bbab9589dd084dd44ea7f5449a02697237c932689",
+    "programs/engine_block_efficient_v3.1.1.xlsx": "1c5109bdc90b8b32adecf8a38400c8abb1dc751e5e0d5b0878a0b2365d50df0a",
+    "programs/engine_block_vo2MaxBlock_v3.ts": "1fe581bd6834d0f99e4d2f4bb010c3b7c21a9f4f18d4cb2e0876238b94c763d6",
+    "programs/exerciseLibrary (1).ts": "9aacf1e2e1aa38cf68b6a9275dfb942b34ad1ef0ea3194ba5e972ed8784c97b0",
+    "programs/progression_regression_guide (1).md": "1d88d93fe238d81ac3192b40d0347aad4bfefae85ca96c9eda17f7171d324f3d",
+    "programs/pull_block_deadlift_pullup_efficient (1).md": "c22456e832b56fe7b80d131e0363e39006394f5d933392ca2e09ea4856099144",
+    "programs/pull_block_deadlift_pullup_optimal.md": "a95437ac9725dcfc9a283b2b8bbc444edf6f572882db65db393f9682f46ddaaa",
+    "programs/push_block_efficient (1).md": "4168611869a7f071f79c20bf9e133ebbcdc45e1b1327884aec6e416e6af290e6",
+    "programs/push_block_optimal (1).md": "e89027cc6f69dd9270818587fbd15808118740ef261c35fe8b79d72d77ce4151",
+    "programs/sfy_program_audit_v1_4.md": "d5597a0e84eb7a8d474f87bd164ebd409be6188b0426b8c444876888366e5e9d",
+    "programs/sfy_program_audit_v1_5.md": "10329a523647fdc5e0151e823bfcf70cdfe8934caa94deeac7e54acfd220de77",
+    "programs/v2-timed/APP_PATCHES.md": "7cb7715e2c465b3bca7fb7558775ad145c7750b6ff899bbe27b980fbf5976188",
+    "programs/v2-timed/HANDOFF.md": "e92e8f8ddc593ac04478abb5606432342cf8cef2bd306900ae740634341f4d1c",
+    "programs/v2-timed/REBUILD_PLAN.md": "e6e6f3d16c84991e15088c2a589f1aab397a8511fd5207d47f64abf9dbb50635",
+    "programs/v2-timed/balance_efficient.md": "33426e3a2618f1bd8dcead42f5813933f11cb14f0934c7f6297e1323d0becd58",
+    "programs/v2-timed/balance_optimal.md": "7c5b95537842e6359fee05cae2152589ffc08e34b9bdfac994a03665dc601706",
+    "programs/v2-timed/drive_block_ohp_hip_thrust_efficient.md": "b5d771057a4d8bffc8ac25a3bbdbc80f145bd4f5d5d031c6ba1007560cf3c2a2",
+    "programs/v2-timed/drive_block_ohp_hip_thrust_optimal.md": "23cb3548bee1d8180501c7369c6300c4f8c8d3481098f707f748e486a69dc799",
+    "programs/v2-timed/drive_efficient.md": "1a42efa3f4e82e2468364fc9e3dc45bae05ccb869c1302b118461e5c578a34f9",
+    "programs/v2-timed/drive_optimal.md": "13925570f2297d787425ff8121b52b9df9f217499c5bcacefb1aeda82d7ad0ca",
+    "programs/v2-timed/engine_efficient.md": "60ff19f3ed97d1b920a360374baaf3638d6296c7a9703098bc40909ee31dea74",
+    "programs/v2-timed/pull_efficient.md": "697fa6c7dc30a127de161b0c33170db369fe0647c3cd3738718b084e4afaddae",
+    "programs/v2-timed/pull_onramp_gym.md": "921f6f046de59ca42b5826fe4098fff370b80acfc35bfd7c8f305efc2ef18c36",
+    "programs/v2-timed/pull_onramp_home.md": "50eacbcfad9bfcc6cbccac11d555200661233a9520ddde7397af36dd7e11278f",
+    "programs/v2-timed/pull_optimal.md": "086a2e5c820219e4c7724f8d83ead951d52f411e35d273ac732abce9b53268a7",
+    "programs/v2-timed/push_efficient.md": "ed55adb502170f25a0406866a20e498c18b196078f3202cb95886b83a4b31454",
+    "programs/v2-timed/push_onramp_gym.md": "5da6ef77cc45e18dda8232725edd966ec742eb32ccb6e00328eb15fe90f681a2",
+    "programs/v2-timed/push_onramp_home.md": "8cf46805d5cddac9206acd7738fa6b9eac0a07a669b1944f975a02e441216512",
+    "programs/v2-timed/push_optimal.md": "72078ea720423bee7d49bb483fb1b67d75f831c7e9dcf7fe773825d7ccedf9cd",
+    "programs/v2-timed/sfy_program_audit_v1_5.md": "10329a523647fdc5e0151e823bfcf70cdfe8934caa94deeac7e54acfd220de77",
+    "programs/vo2_maintenance_integration.md": "c7d630738a3c4fdea089c4efc0fb8e0d1faf0b2e3947e3bfa6a8e442a0449e0a",
+    "programs/week22_retest_celebration.md": "6dda07e9d1657642156a0a0f8cb1bbf5e929a9e267c2bc41cd14c08248c632a3",
+    "src/data/engineBlock.ts": "1fe581bd6834d0f99e4d2f4bb010c3b7c21a9f4f18d4cb2e0876238b94c763d6",
+    "src/lib/blockData.ts": "a7783bc5798e1f2772bbc35cbe65160f204d92eccd3ac0f20fb5b0bf0066eb51",
+    "tools-node/expected_block_keys.json": "19f7120a65697326ce750b314388e4289c4fd4770bf1f084f5473b6dc9661f5b"
+  },
+  "pairs": {
+    "push_optimal": {
+      "markdown": "programs/v2-timed/push_optimal.md",
+      "status": "exact"
+    },
+    "push_efficient": {
+      "markdown": "programs/v2-timed/push_efficient.md",
+      "status": "exact"
+    },
+    "pull_optimal": {
+      "markdown": "programs/v2-timed/pull_optimal.md",
+      "status": "exact"
+    },
+    "pull_efficient": {
+      "markdown": "programs/v2-timed/pull_efficient.md",
+      "status": "exact"
+    },
+    "drive_optimal": {
+      "markdown": "programs/v2-timed/drive_optimal.md",
+      "status": "exact"
+    },
+    "drive_efficient": {
+      "markdown": "programs/v2-timed/drive_efficient.md",
+      "status": "exact"
+    },
+    "balance_optimal": {
+      "markdown": "programs/v2-timed/balance_optimal.md",
+      "status": "exact"
+    },
+    "balance_efficient": {
+      "markdown": "programs/v2-timed/balance_efficient.md",
+      "status": "exact"
+    },
+    "engine_maintenance": {
+      "markdown": "programs/vo2_maintenance_integration.md",
+      "status": "exact"
+    },
+    "engine_efficient": {
+      "markdown": "programs/v2-timed/engine_efficient.md",
+      "status": "drift",
+      "embeddedSha256": "8ce58ce69d4b24db716b5ed50f714ed16a9b4e4e948e6fa3493c3d96aa3e0324"
+    },
+    "pr_spec": {
+      "markdown": "programs/HIGH_REP_PR_SPEC (1).md",
+      "status": "exact"
+    },
+    "progression": {
+      "markdown": "programs/progression_regression_guide (1).md",
+      "status": "exact"
+    },
+    "assessment": {
+      "markdown": "programs/assessment_week.md",
+      "status": "exact"
+    },
+    "retest": {
+      "markdown": "programs/week22_retest_celebration.md",
+      "status": "exact"
+    },
+    "push_onramp_gym": {
+      "markdown": "programs/v2-timed/push_onramp_gym.md",
+      "status": "exact"
+    },
+    "push_onramp_home": {
+      "markdown": "programs/v2-timed/push_onramp_home.md",
+      "status": "exact"
+    },
+    "pull_onramp_gym": {
+      "markdown": "programs/v2-timed/pull_onramp_gym.md",
+      "status": "exact"
+    },
+    "pull_onramp_home": {
+      "markdown": "programs/v2-timed/pull_onramp_home.md",
+      "status": "exact"
+    }
+  }
+}

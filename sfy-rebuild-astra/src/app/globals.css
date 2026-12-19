@@ -1,2 +1,4 @@
 @import "tailwindcss" source(none);
 @source "../";
+@source not "../lib/blockData.ts";
+@source not "../data/engineBlock.ts";

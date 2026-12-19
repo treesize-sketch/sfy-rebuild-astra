@@ -7,7 +7,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 ## 1. Workout engine (no UI)
 
 - [ ] **Program delivery from Derek's files.** A day's markdown in `BLOCK_SOURCES` → structured session, with no model call. Gemini reformat is a fallback only when fewer than 3 lifts parse. Files: `src/lib/blockData.ts`, `parseSession.ts`, `sessionPlan.ts`, `classicSegments.ts`, `src/app/api/session/route.ts`. Tests: `parseSession`, `classicSegments`, `programAudit`, `programTime`, `program`, `programLabels`, `programMap`, `cueText`, `extraDetailCues`, `setTarget`, `holdFixes`. Plus the CI scripts `tools-node/assert_block_keys.mjs` and `tools-node/silent_drops.mjs`.
-- [ ] **18 block keys.** Exactly the list in `tools-node/expected_block_keys.json`, none empty.
+- [x] **18 block keys.** Exactly the list in `tools-node/expected_block_keys.json`, none empty.
 - [ ] **Engine block from structured data.** `src/data/engineBlock.ts` → segments (warm-up, core, supersets, interval, cooldown). Files: `engineSession.ts`. Tests: `engineSession`.
 - [ ] **Assessment week (Week 0) and Retest week (Week 22).** Files: `programs/assessment_week.md`, `programs/week22_retest_celebration.md`, `cycleRestartConfirm.ts`. Tests: `assessmentWeek`, `retestWeek`, `cycleRestartConfirm`.
 - [ ] **Beginner on-ramp.** Tests: `onRamp`, `onRampHomeCopy`, `onRampSliderPhaseRing`.

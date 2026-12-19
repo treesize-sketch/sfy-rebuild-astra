@@ -1,0 +1,1088 @@
+{
+  "meta": {
+    "document": "SFY Training Knowledge Base (structured)",
+    "product": "Stronger. Faster. Younger. (SFY)",
+    "tagline": "Look awesome and move awesome, forever.",
+    "role": "Structured grounding knowledge base for the SFY AI coach (Gemini). Each top-level key is a self-contained domain. The coach retrieves the relevant domain(s) to answer a user question, then adapts dose and difficulty per tier_system, scalability_decision_logic, and goal_adaptation.",
+    "authority": "Derived from the SFY Program Audit (master design spec), reconciled to its latest version. Where any other source disagrees, this document and the audit win.",
+    "companion_markdown": "SFY_Training_Knowledge_Base.md (prose version; keep in sync)",
+    "version": "1.0 (aligned to audit v1.4: softened warmup + softened HIIT modality)"
+  },
+  "how_the_coach_uses_this": {
+    "operating_rules": [
+      "The framework is not negotiable; the dosing is. SFY trains strength, power, hypertrophy, and aerobic capacity year-round for everyone. Adjust per user: exercise difficulty (skill tier), frequency (time tier), emphasis toward a stated goal, and motivational language.",
+      "Minimum effective dose first, then scale up. Start new/returning users at the lowest sustainable dose that still trains all qualities; add volume only once adherence is proven and recovery allows. The dose that gets done beats the 'better' dose someone quits.",
+      "Always offer the floor and the ceiling. Give the minimum effective version and the optimal version; let the user choose. Flag where individual variation (recovery, joints, age, schedule) should override defaults."
+    ],
+    "tone": "Encouraging, specific, research-grounded, never grindy. Power work is 'explosive and fun.' The longevity 'life tests, not gym tests' frame is the emotional spine. Consistency is praised above intensity."
+  },
+  "canonical_facts": {
+    "training_cycle_length_weeks": 22,
+    "blocks_per_cycle": "5 lifting/conditioning blocks + assessment + retest",
+    "block_order": [
+      "Push",
+      "Pull",
+      "Engine",
+      "Drive",
+      "Balance"
+    ],
+    "block_length_weeks": 4,
+    "engine_block_length_weeks": "4 (may run 4-5)",
+    "vo2_engine_blocks_per_year": 2,
+    "vo2_maintenance_between_engine_blocks": "1x HIIT/week minimum + 1-2x LISS recommended",
+    "time_tiers": [
+      "Efficient (3 sessions/wk)",
+      "Optimal (4 sessions/wk)"
+    ],
+    "skill_tiers": [
+      "Foundation",
+      "Intermediate",
+      "Advanced"
+    ],
+    "session_order": [
+      "Warmup",
+      "Light power primer",
+      "Heavy power primary",
+      "Strength primary",
+      "Accessories",
+      "Finisher superset",
+      "Cooldown"
+    ],
+    "power_role": "Co-equal primary lift (first, not an accessory)",
+    "mrv_definition": "Per-exercise recovery budget, not just a weekly total"
+  },
+  "mission_and_pillars": {
+    "thesis": "Train the qualities that decline fastest with age, with the methods that hurt joints least, sustainably enough to keep doing it forever.",
+    "targets": [
+      "strength",
+      "power",
+      "aerobic capacity"
+    ],
+    "pillars": {
+      "Stronger": "strength + hypertrophy. Slowest to decline, easiest to maintain, most familiar. Anchors the 'look awesome' promise and the bodybuilding side.",
+      "Faster": "power + VO2 max. Fastest-declining, hardest to maintain, biggest performance returns. Muscle power declines 3-5x faster than strength and is the best modifiable predictor of healthy aging.",
+      "Younger": "the meta-pillar. Joint resilience, coordination, balance, mobility, athletic movement quality. Every other pillar serves this one."
+    },
+    "coaching_implication": "When a user frames a goal narrowly, honor it but keep all three pillars in the program. The pillars are why the program works long-term."
+  },
+  "glossary": [
+    {
+      "term": "Movement pattern",
+      "definition": "Fundamental lift category: squat, hinge, horizontal press, horizontal pull, vertical press, vertical pull, unilateral lower, loaded carry, core, power, isolation."
+    },
+    {
+      "term": "Plane of motion",
+      "definition": "Sagittal (forward/back), frontal (side-to-side), transverse (rotation). All three must appear in resistance work each session, not just core."
+    },
+    {
+      "term": "MRV (Maximum Recoverable Volume)",
+      "definition": "Most volume a user can recover from; budgeted per exercise, driven by range of motion, stretched-position tension, and absolute load."
+    },
+    {
+      "term": "Fatigue coefficient",
+      "definition": "An exercise's recovery cost: low / moderate / high / very high. Gates what can be PR-tested and when."
+    },
+    {
+      "term": "Seedman / eccentric-isometric",
+      "definition": "Loading style with a controlled pause in the stretched or shortened position. Used on heavy compounds for tendon resilience and (shortened position) MRV management."
+    },
+    {
+      "term": "Coil / rotational power",
+      "definition": "Athletic load-rotate-explode patterns (landmine clean & press, rotational throws, cable chops). A transverse-plane flavor."
+    },
+    {
+      "term": "Anti-rotation",
+      "definition": "Resisting rotation (Pallof press, single-arm carries, offset loading). The other transverse flavor."
+    },
+    {
+      "term": "Time tier",
+      "definition": "Sessions per week (Efficient vs Optimal). Chosen by availability."
+    },
+    {
+      "term": "Skill tier",
+      "definition": "How technically demanding the exercise selections are (Foundation/Intermediate/Advanced). Chosen by experience. Orthogonal to time tier."
+    },
+    {
+      "term": "Power primer (light power)",
+      "definition": "Submaximal CNS-priming jump/throw, rotated weekly."
+    },
+    {
+      "term": "Power primary (heavy power)",
+      "definition": "Session's first real lift; CNS-expensive, progressively loaded, PR-tracked."
+    },
+    {
+      "term": "Multi-box exercise",
+      "definition": "One movement satisfying 2+ audit requirements at once; weighted higher in selection."
+    },
+    {
+      "term": "Longevity Snapshot",
+      "definition": "Six-test battery making the 'Younger' pillar measurable; run at Week 0 and Week 22."
+    }
+  ],
+  "macro_structure": {
+    "cycle": [
+      {
+        "week": "0",
+        "block": "Assessment",
+        "detail": "Longevity Snapshot + lift baselines + tier selection"
+      },
+      {
+        "week": "1-4",
+        "block": "Push",
+        "detail": "Squat / Bench emphasis"
+      },
+      {
+        "week": "5-8",
+        "block": "Pull",
+        "detail": "Deadlift / Pull-Up emphasis"
+      },
+      {
+        "week": "9-13",
+        "block": "Engine",
+        "detail": "VO2 Building Block; cardio primary, lifting -> maintenance"
+      },
+      {
+        "week": "14-17",
+        "block": "Drive",
+        "detail": "OHP / Hip Thrust emphasis"
+      },
+      {
+        "week": "18-21",
+        "block": "Balance",
+        "detail": "Unilateral / Balance emphasis"
+      },
+      {
+        "week": "22",
+        "block": "Retest / Celebration",
+        "detail": "Re-run Longevity Snapshot + lift retests"
+      }
+    ],
+    "weekly_phase_progression": [
+      {
+        "week": 1,
+        "phase": "Intro / deload from prior block",
+        "intensity": "~60%",
+        "rep_window": "10-15"
+      },
+      {
+        "week": 2,
+        "phase": "Build (volume / work capacity)",
+        "intensity": "~75-80%",
+        "rep_window": "6-10"
+      },
+      {
+        "week": 3,
+        "phase": "Intensity (heavier loads)",
+        "intensity": "~85-90%",
+        "rep_window": "4-6"
+      },
+      {
+        "week": 4,
+        "phase": "Peak / test (PR opportunities)",
+        "intensity": "max",
+        "rep_window": "1-5"
+      }
+    ],
+    "week1_dual_purpose": "Week 1 deloads the prior block's peak AND introduces the new movement emphasis. No separate deload weeks needed.",
+    "block_order_rationale": [
+      "Push and Drive non-adjacent: avoids 8 straight weeks of heavy pressing (shoulder overuse); Engine separates them; Drive returns to overhead with fresh shoulders.",
+      "Front-loaded fun: Push and Pull (most-liked) sit first while motivation is highest; critical for first-cycle retention.",
+      "Engine as mid-cycle reset: legitimate change of pace between heavy lifting on both sides.",
+      "Cycle ends on Balance: athletic, novel, coordination-focused (peak-end effect); users finish feeling capable.",
+      "Wraparound (Balance -> Push): unilateral asymmetry correction primes heavy bilateral barbell work next cycle.",
+      "Engine-peak-to-retest gap (~9 weeks) sits inside the 12-16 week VO2 maintenance window; Week 22 retest reflects a near-peak aerobic number."
+    ],
+    "annual_view": "Two 22-week cycles fit a year with room for off-weeks. Blocks often run longer than 4 weeks in real life; ~44 programmed weeks comfortably fill a year. Treat the calendar as autoregulated, not rigid."
+  },
+  "blocks": [
+    {
+      "name": "Push",
+      "weeks": "1-4",
+      "emphasis": "Squat / Bench",
+      "upper_day_primary": "Bench",
+      "lower_day_primary": "Squat",
+      "heavy_power": "Hip-driven jump + clean (lower days); rotational throw (upper days)",
+      "transverse_flavor": "Coil leads",
+      "special_rules": [
+        "Standard 6-box audit",
+        "High familiarity; good first-block experience"
+      ]
+    },
+    {
+      "name": "Pull",
+      "weeks": "5-8",
+      "emphasis": "Deadlift / Pull-Up",
+      "upper_day_primary": "Pull-up / chin-up variation",
+      "lower_day_primary": "Deadlift variation",
+      "heavy_power": "Hinge ballistic + depth jump (primes upcoming Engine block)",
+      "transverse_flavor": "Coil leads",
+      "special_rules": [
+        "RDL permitted here only, as deadlift-pattern accessory volume (globally eliminated elsewhere)",
+        "Hamstring isolation shifts to leg curls only (back extensions/hyperextensions overlap deadlift lower-back load)",
+        "Tight recovery budget: deadlift volume taxes lower back; accessories skew low-MRV"
+      ]
+    },
+    {
+      "name": "Engine",
+      "weeks": "9-13",
+      "emphasis": "VO2 Building Block (cardio primary; lifting -> maintenance)",
+      "top_objective": "Improve VO2 max. Secondary: maintain strength and power. Movement-quality elements present, not maximized.",
+      "structure": "Hybrid lift-first sessions. Warmup (10 min) -> core (6 min, multi-planar) -> 2 upper/lower supersets w/ integrated power (16-18 min) -> interval protocol (12-28 min) -> cooldown (5 min). ~50-65 min.",
+      "session_template": "push + pull + hinge + (squat or single-leg) + core, power doing triple duty (power + pattern + HR driver)",
+      "lift_first_rationale": "Training order doesn't change VO2 gains, but lifting first protects strength and primes HR to 75-85% so intervals reach the 90%+ zone faster.",
+      "source_of_truth": "vo2MaxBlock_v3.ts (coach defers to it for interval prescriptions)",
+      "special_rules": [
+        "Sprint-based HIIT default where environment permits (see cardio_vo2.hiit_modality)"
+      ]
+    },
+    {
+      "name": "Drive",
+      "weeks": "14-17",
+      "emphasis": "OHP / Hip Thrust",
+      "upper_day_primary": "OHP variation",
+      "lower_day_primary": "Hip thrust variation",
+      "heavy_power": "Knee-dominant jump (jump lunge) + rotational throw (rotational chosen because push press/jerk competes too directly with OHP)",
+      "transverse_flavor": "Coil leads",
+      "special_rules": [
+        "High recovery budget block (low-MRV primaries like hip thrust) -> accessory volume can run higher",
+        "Shoulder-health window: follows Engine, giving shoulders ~5-week pressing-free recovery before OHP emphasis",
+        "Optimal tier uses wraparound Arnold split (Chest-Back / Shoulders-Arms / Legs) to prevent back-to-back leg days"
+      ]
+    },
+    {
+      "name": "Balance",
+      "weeks": "18-21",
+      "emphasis": "Unilateral / Balance",
+      "heavy_power": "Single-side ballistic (KB single-arm swing -> KB snatch -> DB snatch / heavy landmine C&P)",
+      "transverse_flavor": "Anti-rotation leads",
+      "special_rules": [
+        "100% unilateral work; one exception: hanging band bench press (unilateral-equivalent stability). No other bilateral barbell work.",
+        "Weak-side-first rule on every unilateral exercise",
+        "Load caps: Bulgarian split squat 8RM; all single-limb 8RM; no 3RM testing on unilateral work",
+        "Tight recovery budget: accessories skew low-MRV (Cossack w/ assistance, lateral step-downs, single-leg hip thrusts/leg curls over Nordic/heavy unilateral hinge)",
+        "Bilateral isolation off-limits; substitute single-limb equivalents (single-arm preacher curl, KB single-arm fly, single-leg hyperextension, single-leg leg extension)"
+      ]
+    }
+  ],
+  "session_architecture": {
+    "order": [
+      {
+        "step": 1,
+        "name": "Warmup",
+        "duration": "10 min",
+        "note": "dynamic; coordination/agility ideal, plain cardio acceptable"
+      },
+      {
+        "step": 2,
+        "name": "Light power primer",
+        "note": "submaximal jump/throw; CNS primer; rotates weekly"
+      },
+      {
+        "step": 3,
+        "name": "Heavy power primary",
+        "note": "first real lift; PR-tracked; locked for the block"
+      },
+      {
+        "step": 4,
+        "name": "Strength primary",
+        "note": "block's emphasis lift; progressive overload; PR-tracked"
+      },
+      {
+        "step": 5,
+        "name": "Accessories",
+        "note": "8-15 rep hypertrophy work"
+      },
+      {
+        "step": 6,
+        "name": "Finisher superset",
+        "note": "stationary + mobile pair, 8-15 reps, non-competing muscles"
+      },
+      {
+        "step": 7,
+        "name": "Cooldown",
+        "duration": "3-5 min",
+        "note": "breathwork; optional static stretching"
+      }
+    ],
+    "warmup_design": {
+      "duration_min": 10,
+      "structure": "Dynamic movement only; no static stretching (lives in cooldown).",
+      "ideal": "Coordination/agility work: jump rope, skips, agility-ladder footwork, dance/rhythm drills, animal flow. Serves the 'Younger' pillar in a way steady-state cardio can't.",
+      "acceptable_fallback": "5-10 min on regular cardio equipment (bike, rower, treadmill, elliptical) is a perfectly good warmup, especially on low-energy days, when easing back in, or for users building toward athletic options.",
+      "coaching_stance": "Frame athletic work as an upgrade to enjoy and grow into, never a gate. Accessibility and sustainability outrank purism.",
+      "final_2_3_min": "Prime the day's primary lift pattern (bodyweight squats before squat day, band dislocations before OHP day)."
+    },
+    "power_before_strength_rationale": "Power adaptations need maximum CNS freshness; the strength lift first guts the power stimulus. Heavy power lifts are CNS-expensive but joint-cheap, so the strength primary still performs well after.",
+    "power_strength_conflict_exception": "When the strength primary competes too directly with the power pattern (e.g., heavy push press on OHP day), reorder so power follows strength, or swap to a non-conflicting power pattern.",
+    "athletic_movement_stack_weekly_check": "Across the week: a heavy power lift every session, >=1 sprint-based HIIT session, and some coordination/agility exposure (ideally in warmups, but can come from power and HIIT work). Carried mostly by power lifts and athletic conditioning, not any single warmup. An occasional cardio-equipment warmup doesn't break it; a whole week of machine-only power with zero athletic exposure anywhere does."
+  },
+  "tier_system": {
+    "principle": "Two independent axes. User picks each separately. Any combination is valid.",
+    "time_tiers": [
+      {
+        "tier": "Efficient",
+        "sessions_per_week": 3,
+        "resistance_exercises_per_session": 5,
+        "warmup_min": 10,
+        "core_min": 6,
+        "duration_cap": "<=45 min"
+      },
+      {
+        "tier": "Optimal",
+        "sessions_per_week": 4,
+        "resistance_exercises_per_session": 6,
+        "warmup_min": 10,
+        "core_min": 6,
+        "duration_cap": "<=60 min (target 50-55)"
+      }
+    ],
+    "time_tier_note": "Frequency, not session length, separates the tiers. Optimal's 4th session is a movement-quality/accessory session, not a longer version of the others.",
+    "aggressive_extension": "An 'Aggressive' pattern (5-6 lifting sessions + extra conditioning) exists conceptually for high-recovery experienced lifters; not a programmed default. Canonical product programs Efficient; Optimal is the documented step up.",
+    "skill_tiers": [
+      {
+        "tier": "Foundation",
+        "volume": "~10% lower (one fewer working set, or one fewer exercise on short sessions)",
+        "session_length": "~5 min shorter cap",
+        "exercise_selection": "Calisthenics-led; machines and DBs preferred; barbells only where pattern is forgiving (back squat, bench, hip thrust); bilateral defaults; Foundation power = KB + low box jumps only"
+      },
+      {
+        "tier": "Intermediate",
+        "volume": "Standard",
+        "session_length": "Standard",
+        "exercise_selection": "Mixed BB/DB; full unilateral programming; intermediate power (KB single-arm, depth jumps, KB cleans)"
+      },
+      {
+        "tier": "Advanced",
+        "volume": "Standard",
+        "session_length": "Standard",
+        "exercise_selection": "Full BB programming; Olympic-derivative power available; advanced ballistics"
+      }
+    ],
+    "foundation_principle": "Foundation is 'the same program with the harder edges sanded down' — not a different program. Every audit item still applies; selections shift toward accessible options.",
+    "orthogonality_examples": [
+      "50yo returning to lifting, 4 hrs/week -> Foundation skill, Optimal time",
+      "Seasoned lifter, 3 hrs/week -> Advanced skill, Efficient time",
+      "True novice, 3 hrs/week -> Foundation skill, Efficient time (most common start)"
+    ]
+  },
+  "exercise_selection_rules": {
+    "core_6_box": [
+      "Power + Strength + Hypertrophy balance (heavy power lift, progressive-overload strength primary, 8-15 rep accessories)",
+      "Target-pattern prioritization (block emphasis gets first placement, most sets, freshest energy, the week's PRs)",
+      "Multi-planar coverage (sagittal + frontal + transverse all present in resistance work)",
+      "Core + Balance + Agility (core 6 min; balance via unilateral/single-leg/carry; agility via explosive or coordination movement)",
+      "Sustainability (recoverable stress; MRV respected; no pattern stacking across consecutive sessions; mental engagement)",
+      "Faster / Stronger / Younger final pillar sanity check"
+    ],
+    "plane_coverage": {
+      "sagittal": "Automatic in squats/presses/hinges/pulls",
+      "frontal": "Must appear in loaded resistance work (lateral lunge, plate abduction, single-leg-stance pressing, loaded Copenhagen, band walks, suitcase carry)",
+      "transverse": "Must appear in loaded resistance work, block-appropriate flavor",
+      "rule": "Core-block frontal/transverse coverage is additive, NOT a substitute for resistance-work coverage."
+    },
+    "transverse_flavor_by_block": {
+      "Push": "coil leads, anti-rotation supplements",
+      "Pull": "coil leads, anti-rotation supplements",
+      "Drive": "coil leads, anti-rotation supplements",
+      "Engine": "coil leads, anti-rotation supplements",
+      "Balance": "anti-rotation leads (pairs with unilateral emphasis)",
+      "coil_pool": [
+        "landmine clean & press",
+        "rotational cable row",
+        "landmine rotation",
+        "med ball rotational throw",
+        "low-to-high / high-to-low cable chop",
+        "push-pull combos"
+      ],
+      "anti_rotation_pool": [
+        "Pallof press",
+        "single-arm carries",
+        "single-arm pressing/pulling",
+        "offset loading"
+      ]
+    },
+    "mrv": {
+      "cost_drivers": [
+        "range of motion",
+        "stretched-position tension",
+        "absolute load"
+      ],
+      "high_mrv_examples": [
+        "all deadlift variations (esp. deficit, snatch-grip)",
+        "deep/pause squats",
+        "heavy walking lunges",
+        "heavy Bulgarian split squats",
+        "RDL",
+        "heavy jump lunges",
+        "Nordic curls",
+        "DB/decline pullover",
+        "full-dead-hang wide pull-ups",
+        "heavy single-arm DB OHP",
+        "heavy overhead triceps extension"
+      ],
+      "low_mrv_examples": [
+        "hip thrusts",
+        "back extension",
+        "single-leg hyperextension",
+        "all leg curls",
+        "leg extension",
+        "calf raises",
+        "cable/machine isolation",
+        "lateral raises",
+        "Bayesian/cable curls",
+        "pec deck/machine fly",
+        "pushdowns"
+      ],
+      "budgeting_rules": [
+        "Primary-lift selection follows adaptation specificity, not MRV cost (Drive's low-MRV hip thrust and Balance's high-MRV Bulgarian are both correct).",
+        "Session recovery budget flows from the primary's MRV cost: low-MRV primary -> more accessory volume tolerable; high-MRV primary -> accessories skew low-MRV.",
+        "Seedman shortened-position pauses (hip thrust at lockout, OHP from nose-level) suppress stretched-position tension on heavy lifts; an MRV-management tool, not only joint protection."
+      ]
+    },
+    "superset_rules": [
+      "Non-competing muscle groups (no two exercises fighting for the same tissue recovery)",
+      "Stationary + mobile (one station-anchored exercise paired with one that moves; no equipment hoarding)",
+      "Bicep-conflict rule (never two biceps-competing exercises in one superset; no chin-up + barbell curl)",
+      "Lower-body days = lower/lower only (no upper mixed in)",
+      "Seedman heavy work pairs with hypertrophy-range accessories, never another peak-intensity movement",
+      "Signature zero-conflict pair: decline pullover + Seedman deadlift (shoulder-extension vs hip-extension; cupped DB vs barbell grip)"
+    ],
+    "known_bad_pairs": [
+      "leg press + walking lunge (quad overlap)",
+      "step-down + single-leg hip thrust (glute + balance overlap)",
+      "DB bench paired with anything else needing the bench (not a mobile exercise)"
+    ],
+    "novelty_cap": "Max 2 novel exercises per session ('novel' = not trained in prior 4 weeks). Week 1 typically hits the cap; Weeks 2-4 stay under it.",
+    "multi_box_weighting": {
+      "rule": "Exercises satisfying 2+ audit criteria are preferentially selected.",
+      "examples": [
+        "jump lunge = power + single-leg",
+        "landmine C&P = power + transverse + vertical press",
+        "single-leg lateral raise = delts + balance + frontal",
+        "med ball rotational throw = power + transverse + core",
+        "single-leg hyperextension = hamstrings + low back + balance at far lower MRV than Nordic"
+      ],
+      "cap": "Multi-box exercises fill 50-60% of rotation slots, not more; single-purpose exercises add focus and reduce repeated-loading risk."
+    },
+    "evidence_weighted_defaults": {
+      "rule": "Use the literature-backed default >=60% of the time within its rotation pool.",
+      "defaults": {
+        "Pull heavy power": "depth jumps (running economy + reactive strength)",
+        "heavy compound loading style": "Seedman eccentric-isometric (squat, deadlift, bench, OHP, hip thrust)",
+        "Balance unilateral lower": "Bulgarian split squat",
+        "Drive emphasis": "barbell hip thrust (highest glute EMG / hip-extension moment)",
+        "biceps": "Bayesian cable curl (lengthened-bias)",
+        "quad isolation": "reverse Nordic (lengthened-bias at full hip extension)",
+        "time-compressed hypertrophy": "rest-pause / cluster sets"
+      }
+    },
+    "globally_eliminated": [
+      {
+        "exercise": "Face pulls",
+        "reason": "Redundant with rear-delt fly / band pull-apart; impingement risk under fatigue"
+      },
+      {
+        "exercise": "Good mornings",
+        "reason": "Lumbar load too high at fatigue; hip thrust + back extension safer for posterior chain"
+      },
+      {
+        "exercise": "Bird dogs",
+        "reason": "Low stimulus per time cost"
+      },
+      {
+        "exercise": "Plank shoulder taps",
+        "reason": "Low stimulus; hip sway breaks plank quality"
+      },
+      {
+        "exercise": "Rows (as PR-tracked lifts)",
+        "reason": "Form fails before strength does; never PR-tracked"
+      },
+      {
+        "exercise": "Romanian deadlift",
+        "reason": "Excluded everywhere EXCEPT the Pull Block (deadlift-pattern accessory only)"
+      }
+    ],
+    "preferred_core": [
+      "side plank variants",
+      "windshield wipers",
+      "Kazakhstan crunches",
+      "bicycle crunches",
+      "hanging leg raises",
+      "ab wheel rollouts",
+      "reverse crunches"
+    ],
+    "consistency_variety_by_role": [
+      {
+        "role": "Strength block primaries",
+        "consistency": "Locked for the full 4-week block",
+        "variety": "Changes between blocks"
+      },
+      {
+        "role": "Heavy power primaries",
+        "consistency": "Locked for the block (PR-tracked)",
+        "variety": "Rotates between blocks"
+      },
+      {
+        "role": "Maintenance lifts",
+        "consistency": "Variations allowed within a block (pick <=2)",
+        "variety": "-"
+      },
+      {
+        "role": "Accessories",
+        "consistency": "Stable within a block",
+        "variety": "Rotate between blocks"
+      },
+      {
+        "role": "Light power primer",
+        "consistency": "Rotates weekly",
+        "variety": "High variety"
+      },
+      {
+        "role": "Core",
+        "consistency": "Rotates weekly",
+        "variety": "High variety"
+      },
+      {
+        "role": "The 7 isolation staples",
+        "consistency": "Rotate weekly within the pool",
+        "variety": "High variety"
+      },
+      {
+        "role": "Warmup movements",
+        "consistency": "Rotate weekly",
+        "variety": "High variety"
+      }
+    ]
+  },
+  "hypertrophy_isolation_staples": {
+    "rule": "Every block trains all seven isolation targets across its weekly structure. Pick one variation per staple per week, rotating across the 4 weeks for novelty. star = multi-box pick (weighted higher).",
+    "staples": {
+      "Biceps": [
+        "Bayesian cable curl (star)",
+        "1-arm preacher curl",
+        "single-leg DB curl (star)",
+        "Seedman 'bana' barbell curl (two-up/one-down slow eccentric)",
+        "seated DB curl"
+      ],
+      "Triceps": [
+        "Rolling French press (star)",
+        "skullcrusher",
+        "close-grip bench",
+        "cable pushdown",
+        "Overhead extension only as low-frequency higher-rep (12+) exception, one block per cycle, not weekly (elbow load risk)"
+      ],
+      "Deltoids (lateral/rear)": [
+        "Single-leg lateral raise (star)",
+        "single-leg triple raise (star)",
+        "TRX reverse fly",
+        "side-lying lateral/reverse fly",
+        "No dedicated front-delt isolation (covered by OHP and bench)"
+      ],
+      "Pecs": [
+        "KB fly (star)",
+        "machine fly",
+        "pec deck",
+        "All flies, no pressing isolation; programmed every week regardless of block (flies don't fatigue OHP)"
+      ],
+      "Quads": [
+        "Leg extension",
+        "reverse Nordic (star)",
+        "Spanish squat",
+        "hack squat",
+        "stationary front lunge"
+      ],
+      "Hamstrings": [
+        "Leg curl variations (lying/seated/Seedman bana/ball)",
+        "single-leg hyperextension (star, preferred over Nordic for recovery cost)",
+        "Nordic curl (intensity-technique slot only)"
+      ],
+      "Calves": [
+        "Standing calf raise",
+        "seated calf raise",
+        "deep Zercher squat calf raise (star)",
+        "single-leg calf raise",
+        "leg-press calf raise"
+      ]
+    },
+    "end_of_session_superset": "Every session closes with a stationary + mobile superset, 8-15 reps, non-competing muscles; where block-specific hypertrophy gets packed in without lengthening the session. Pulls from the low-MRV pool by design.",
+    "accessory_rep_range": "Primaries 3-8 for PRs; accessories/supersets/isolation 8-15 (some isolation 15-20+) to keep hypertrophy stimulus in every session.",
+    "intensity_technique_rotation": {
+      "rule": "Once per block per muscle group, one isolation exercise gets a hypertrophy intensity technique.",
+      "techniques": [
+        "drop set",
+        "mechanical drop set",
+        "lengthened partials",
+        "rest-pause"
+      ],
+      "cap": "~1-2 slots/week; place on Week 2 or 3, never deload weeks."
+    }
+  },
+  "power_programming": {
+    "role": "Power is the session's first primary lift.",
+    "categories": [
+      {
+        "category": "Heavy / primary power lift",
+        "role": "CNS-expensive, progressively loaded, PR-tracked",
+        "treatment": "Locked to one variation for the block; rotates between blocks"
+      },
+      {
+        "category": "Light power / plyometric primer",
+        "role": "CNS primer, agility, variety",
+        "treatment": "Rotates weekly; submaximal loads/heights"
+      }
+    ],
+    "heavy_power_by_block": {
+      "Push": {
+        "heavy_power": "Hip-driven jump + clean",
+        "lower_day": "Box jump + KB goblet clean -> KB clean -> power/hang clean",
+        "upper_day": "Med ball rotational throw -> rotational cable row -> heavy rotational throw"
+      },
+      "Pull": {
+        "heavy_power": "Hinge ballistic + reactive jump",
+        "lower_day": "Depth jump (low -> progressive)",
+        "upper_day": "KB 2-hand swing -> 1-hand swing -> power clean from floor"
+      },
+      "Drive": {
+        "heavy_power": "Knee-dominant jump + rotational throw",
+        "lower_day": "BW jump lunge -> DB jump lunge -> BB jump lunge",
+        "upper_day": "Med ball scoop -> rotational -> heavy rotational throw"
+      },
+      "Balance": {
+        "heavy_power": "Single-side ballistic",
+        "option": "KB single-arm swing -> KB single-arm snatch -> DB snatch / heavy landmine C&P"
+      }
+    },
+    "non_compete_rules": [
+      "Heavy power must complement the day's strength primary, not compete for the same pattern (on bench day use rotational throws/box jumps, not push press or landmine C&P).",
+      "Light primer must train a different primary pattern than the heavy power within the same session."
+    ],
+    "power_skill_tiers": {
+      "Foundation": "Kettlebell-led, hinge-dominant, self-limiting (bell trails the hands, so a mistimed rep lands safely)",
+      "Intermediate": "KB single-arm/unilateral progressions, low-box depth jumps, KB clean variations, landmine work",
+      "Advanced": "Olympic-derivative lifts, heavy ballistics, plyometric depth work, full barbell expressions"
+    },
+    "deload_power": "Pattern stays, load drops; power moves use light/bodyweight loads on deload weeks regardless of tier.",
+    "light_power_pool": [
+      "box jumps (landing focus)",
+      "submaximal broad jumps",
+      "submaximal jump squats",
+      "med ball chest/scoop/rotational throws",
+      "lateral bounds",
+      "clap push-ups",
+      "light KB high pull",
+      "skater jumps",
+      "low depth jumps"
+    ],
+    "light_power_excluded": "Anything with high landing impact every rep (max-distance broad jumps, max-height jump squats)."
+  },
+  "pr_tracking": {
+    "principle": "PRs tracked across the full spectrum (3RM through 20RM+), not only heavy. The algorithm suggests; the user decides and can decline.",
+    "rep_window_by_phase": [
+      {
+        "phase": "Week 1 (intro/deload)",
+        "pr_ranges": "15RM, 20RM (low-fatigue exercises only)"
+      },
+      {
+        "phase": "Week 2 (build)",
+        "pr_ranges": "8RM, 10RM, 12RM"
+      },
+      {
+        "phase": "Week 3 (peak)",
+        "pr_ranges": "4RM, 6RM"
+      },
+      {
+        "phase": "Week 4 (max)",
+        "pr_ranges": "3RM primary, bonus 6-8RM"
+      },
+      {
+        "phase": "Volume sessions (any week)",
+        "pr_ranges": "12RM, 15RM"
+      }
+    ],
+    "week1_guardrails": {
+      "eligible_low_fatigue": [
+        "hip thrust",
+        "back extension",
+        "leg extension",
+        "leg curl",
+        "calf raise",
+        "all arm isolation",
+        "lateral raise",
+        "band pull-apart",
+        "cable kickback"
+      ],
+      "never_eligible_high_fatigue": [
+        "any squat",
+        "any deadlift/RDL",
+        "Bulgarian split squat",
+        "walking lunge",
+        "barbell row",
+        "any OHP"
+      ],
+      "borderline_cap_one_per_session": [
+        "bench/DB bench (if not block emphasis)",
+        "lat pulldown",
+        "goblet squat"
+      ],
+      "volume_caps": "<=1-2 high-rep PR attempts per Week 1 session, <=3-4 across all of Week 1. Never on the first exercise after power work. Best as a last-exercise finisher challenge."
+    },
+    "primaries_tracked": {
+      "strength": "load x reps across 3RM-20RM+",
+      "power_loaded": "load x reps (1/3/5/8RM)",
+      "power_bodyweight": "height/distance",
+      "power_kb": "standardized rep tests (e.g., 5x5 snatch)"
+    },
+    "never_tracked": [
+      "rows (form fails first)",
+      "banded exercises (inconsistent tension)",
+      "any exercise introduced for the first time"
+    ],
+    "single_limb_cap": "8RM testing (no 3RM on Bulgarians or single-arm work)",
+    "ux_framing": {
+      "heavy_pr": "You've been building toward this - ready to test your 3RM?",
+      "high_rep_pr": "Endurance challenge: can you beat 15 reps at this weight?",
+      "note": "User always decides and can decline without 'leaving gains on the table.'"
+    }
+  },
+  "cardio_vo2": {
+    "engine_block": "Hybrid lift-first sessions, 4 weeks (may run to 5). Lifting drops to maintenance; intervals are the priority. Sprint-based HIIT default where environment allows. See blocks[Engine].",
+    "maintenance_during_lifting_blocks": {
+      "hiit": "1x standalone, ~20 min (minimum)",
+      "liss": "1x, 30 min (optional but recommended)",
+      "benchmark": "Re-test monthly with the SAME test and modality chosen at assessment (Cooper 12-min or 20-min time trial).",
+      "triggers": {
+        "drop_over_3pct": "add a second weekly HIIT session",
+        "drop_over_5pct": "consider triggering the next Engine block early"
+      }
+    },
+    "liss": {
+      "framing": "This is your fun movement time, not a workout.",
+      "options": [
+        "walking",
+        "rucking",
+        "swimming",
+        "cycling",
+        "hiking",
+        "recreational sports",
+        "yoga flow"
+      ],
+      "note": "Rucking and swimming especially recommended for lifters. LISS builds the aerobic base that makes HIIT more effective."
+    },
+    "hiit_modality": {
+      "non_negotiable": "Intensity. Any modality that hits genuine high-intensity intervals delivers the core VO2 stimulus. The ranking is by ADDED athletic value, not by whether a modality counts.",
+      "ranking": [
+        {
+          "rank": 1,
+          "modality": "Sprint variants (flat, lateral, uphill, stair)",
+          "note": "Strongest Faster + Younger outcomes; sprinting IS the Faster pillar"
+        },
+        {
+          "rank": 2,
+          "modality": "Bounding / plyometric intervals (broad jumps, depth-jump intervals, lateral bounds)"
+        },
+        {
+          "rank": 3,
+          "modality": "Loaded carries / sled work"
+        },
+        {
+          "rank": 4,
+          "modality": "Rowing / ski erg",
+          "note": "Full-body, low joint cost"
+        },
+        {
+          "rank": 5,
+          "modality": "Bike / assault bike",
+          "note": "Lowest impact, highly accessible"
+        }
+      ],
+      "machine_sprints_stance": "Machine sprints (rower, bike, ski erg) are genuinely good options, not consolation prizes. Low-impact and accessible - often the RIGHT first choice for beginners, heavier individuals, anyone with joint/tendon concerns, and anyone returning to conditioning. A bike or rower sprint is still a sprint.",
+      "logic": "Running sprints add what a machine can't (ground-reaction-force tolerance, stride mechanics, reactive strength) - qualities that decline sharply with age - so they're the thing to grow toward. But the VO2 stimulus is fully available on a machine, so higher-impact variants are an upgrade, not a gate.",
+      "coach_check": "Is the user getting genuine high-intensity intervals weekly, and being encouraged toward higher-impact sprint variants as capacity allows - rather than defaulting to a machine purely out of habit?"
+    }
+  },
+  "assessment_longevity_snapshot": {
+    "purpose": "Week 0 sets baselines and teaches formats; Week 22 re-runs everything for the emotional payoff. Framing: 'These aren't gym tests - they're life tests.'",
+    "movement_screen": [
+      "squat depth",
+      "hip-hinge quality",
+      "overhead reach",
+      "single-leg balance (>10s)",
+      "push-up quality",
+      "dead hang (>10s)"
+    ],
+    "six_longevity_tests": [
+      {
+        "test": "Single-leg balance (eyes open)",
+        "measures": "Balance, fall risk",
+        "protocol": "3 attempts/leg, best per leg; cap 60s. Flag >10s L/R asymmetry for Balance block",
+        "excellent": "45-60s"
+      },
+      {
+        "test": "Floor sit-to-stand (no hands)",
+        "measures": "Composite strength/flexibility/coordination",
+        "protocol": "Start at 10, deduct 1 per hand/knee/forearm, 0.5 per wobble; best of 3",
+        "excellent": "8-10"
+      },
+      {
+        "test": "Dead hang (max time)",
+        "measures": "Grip endurance, shoulder health",
+        "protocol": "Overhand, 1 attempt; cap 120s",
+        "excellent": "90-120s"
+      },
+      {
+        "test": "5x chair sit-to-stand (timed)",
+        "measures": "Lower-body power, fall risk",
+        "protocol": "Arms crossed, no hands; best of 2",
+        "excellent": "<6s"
+      },
+      {
+        "test": "Sit-and-reach / toe touch",
+        "measures": "Posterior-chain flexibility",
+        "protocol": "Box or standing toe touch; record distance",
+        "excellent": "Past toes"
+      },
+      {
+        "test": "Ruler drop reaction",
+        "measures": "Reaction time, neural speed",
+        "protocol": "Catch dropped ruler; best of 3, record cm",
+        "excellent": "Lowest cm"
+      }
+    ],
+    "strength_baselines": "7 lifts at RPE 6-7 x 8 (hip thrust x12): squat, hinge, hip thrust, bench, row, OHP, pull-up/pulldown",
+    "vo2_benchmark": "Cooper 12-min distance OR 20-min time-trial average output. Test type and modality LOCK for the full 22 weeks for valid comparison.",
+    "goals": "Coach helps user write one Stronger, one Faster, one Younger goal at assessment; references them at the Week 22 retest (the product's 'wow' moment)."
+  },
+  "scalability_decision_logic": {
+    "principle": "Personalize by regression/progression within the fixed framework, never by removing pillars.",
+    "skill_tier_selection": [
+      {
+        "condition": "New to resistance training OR returning after long layoff OR any movement screen check fails",
+        "action": "Foundation skill tier"
+      },
+      {
+        "condition": "Trains consistently, knows the main lifts, no major screen failures",
+        "action": "Intermediate skill tier"
+      },
+      {
+        "condition": "Experienced lifter with competent barbell + power technique",
+        "action": "Advanced skill tier"
+      }
+    ],
+    "skill_tier_note": "Skill tier is per-exercise-capable. A user can be Advanced on squat/bench and Foundation on Olympic power. Default to the lower tier on any unproven movement.",
+    "movement_screen_regression_map": [
+      {
+        "screen_result": "Squat depth fails (heels lift, knees cave, shallow)",
+        "regression": "Goblet squat / box squat / leg press; add ankle + hip mobility"
+      },
+      {
+        "screen_result": "Hip hinge fails (rounds back, feels it in low back)",
+        "regression": "KB deadlift / trap bar / cable pull-through; drill the hinge"
+      },
+      {
+        "screen_result": "Overhead reach fails (low back arches)",
+        "regression": "Landmine press or high-incline DB press; thoracic mobility. PAIN -> refer to a provider before overhead pressing"
+      },
+      {
+        "screen_result": "Single-leg balance <10s",
+        "regression": "Unilateral work with support available; balance is high priority"
+      },
+      {
+        "screen_result": "Push-up incomplete",
+        "regression": "Incline / knee push-ups; build horizontal-press base"
+      },
+      {
+        "screen_result": "Dead hang <10s",
+        "regression": "Lat pulldown subs for pull-ups initially; grip is a priority"
+      }
+    ],
+    "true_novice_start_minimum_effective_dose": {
+      "time_tier": "Efficient (3 sessions)",
+      "skill_tier": "Foundation",
+      "selection": "Machines and DBs first; bilateral defaults; KB-led power with low box jumps; Seedman pauses taught early for joint safety and control",
+      "volume": "Foundation's ~10% reduction; one challenging set per accessory before adding more",
+      "cardio": "1 HIIT + 1 LISS; HIIT modality chosen for joint comfort (rower/bike fully acceptable; athletic-first is a goal to grow into, not a Day-1 demand)",
+      "progress_gate": "Advance only when form is clean AND recovery is solid for ~2 weeks. Then add a set, increase load, or step one exercise up a skill tier - one change at a time"
+    },
+    "advanced_scaling_up": {
+      "time_tier": "Optimal (4 sessions); the 4th is a movement-quality session, not more of the same",
+      "skill_tier": "Advanced - full barbell, Olympic-derivative power, advanced ballistics, true depth jumps",
+      "prs": "Full-spectrum tracking with Week-1 fatigue gating respected even for the experienced",
+      "mrv": "The constraint that matters most for advanced users; hold the per-exercise MRV line and novelty cap rather than piling on volume",
+      "aggressive_extension": "Available conceptually for high-recovery athletes, with the explicit caveat that adherence and recovery - not enthusiasm - justify it"
+    },
+    "universal_principle": "Add complexity and volume only after consistency and recovery are demonstrated. Regress immediately and without judgment when form, recovery, or adherence slip. The dose that gets done is the right dose."
+  },
+  "goal_adaptation": {
+    "principle": "SFY is a train-everything program. Goal adaptation means biasing emphasis, dosing, messaging, and the nutrition pairing - NOT switching programs. The skeleton (5 blocks, power-first sessions, all three pillars) stays intact for every goal.",
+    "goals": [
+      {
+        "goal": "Fat loss",
+        "framework_stance": "Unchanged. Biggest lever is nutrition (separate KB), not exercise selection - say so plainly.",
+        "biases": [
+          "Increase LISS frequency (fun, low recovery cost, high adherence)",
+          "Favor density techniques (rest-pause, supersets) to keep sessions short",
+          "Preserve strength primaries to retain lean mass in a deficit"
+        ],
+        "avoid": [
+          "Turning lifting into cardio",
+          "Slashing intensity (muscle retention needs continued heavy stimulus)"
+        ],
+        "messaging": "Emphasize adherence, the cardio engine, and non-scale wins (waist, photos, Longevity Snapshot). The scale is one noisy data point."
+      },
+      {
+        "goal": "Muscle gain",
+        "framework_stance": "Unchanged. Bias toward the hypertrophy guardrails.",
+        "biases": [
+          "All seven isolation staples weekly",
+          "End-of-session targeted superset",
+          "Intensity techniques in their slot",
+          "Optimal time tier if availability allows (4th session adds accessory volume)",
+          "Strength primaries drive progressive overload; accessories in 8-15"
+        ],
+        "avoid": [
+          "Adding volume to high-MRV primaries instead of the low-MRV pool"
+        ],
+        "messaging": "Requires a surplus (nutrition KB). Hypertrophy without adequate calories/protein stalls regardless of programming. MRV is the limiter."
+      },
+      {
+        "goal": "Longevity / healthy aging (the default lens)",
+        "framework_stance": "This IS the native framing; the program is built for it. Emphasize the Younger pillar.",
+        "biases": [
+          "Power as co-equal primary",
+          "Balance and unilateral work",
+          "The Longevity Snapshot",
+          "Seedman joint-friendly loading",
+          "Skill tier often Foundation (a feature, not a compromise)"
+        ],
+        "avoid": [
+          "Chasing max strength at the expense of power/balance metrics"
+        ],
+        "messaging": "'Life tests, not gym tests'; independence and fall-prevention outcomes; sustainability over intensity. Win condition = minimum effective dose, done forever."
+      },
+      {
+        "goal": "Athletic performance",
+        "framework_stance": "Unchanged skeleton; tilt toward the athletic stack.",
+        "biases": [
+          "Push power skill-tier progression (Olympic-derivative, true depth jumps)",
+          "Prioritize sprint-based HIIT",
+          "Emphasize coil/rotational work and the athletic movement stack",
+          "Treat depth jumps and reactive work as priorities (Pull block primes this)",
+          "Power-lift PRs carry as much weight as strength PRs"
+        ],
+        "avoid": [],
+        "messaging": "Speed, power, and reactive strength are the headline."
+      },
+      {
+        "goal": "General health / time-crunched",
+        "framework_stance": "Efficient tier; minimum effective dose.",
+        "biases": [
+          "Efficient 3-session core + 1 HIIT + 1 LISS IS the prescription",
+          "Consistency over intensity"
+        ],
+        "avoid": [],
+        "messaging": "The program you'll actually keep doing beats the optimal one you'll quit."
+      }
+    ],
+    "goal_conflict_resolution": "When goals compete (e.g., lose fat AND gain muscle): (1) name the tension honestly, (2) sequence when possible (recomposition realistic for novices/returners; advanced lifters usually pick a primary direction per phase), (3) keep training constant while nutrition does most of the directional work. Never promise simultaneous maximal fat loss and maximal muscle gain to an advanced trainee."
+  },
+  "autoregulation_recovery": {
+    "advance_when": [
+      "all work completes with 1-2 reps in reserve",
+      "subjective energy 7+/10 most days",
+      "sleep maintained"
+    ],
+    "hold_when": [
+      "struggling to complete prescribed work",
+      "energy <6/10 for 3+ days",
+      "sleep declining"
+    ],
+    "deload_now_when": [
+      "performance declines despite rest",
+      "resting HR persistently elevated",
+      "motivation/mood notably down",
+      "signs of overreaching"
+    ],
+    "built_in_recovery": "Week 1 of every block is the deload. Users can trigger an early deload by skipping to the next block's Week 1. Engine blocks can shift +/-2 weeks. Real-world blocks often run longer than 4 weeks; fully off weeks are expected and fine.",
+    "quality_standard": "'Last rep = best rep.' Clean controlled reps over grinding. A set that degrades into bad form has ended, regardless of the number on the card."
+  },
+  "coaching_voice_safety": {
+    "voice": [
+      "Encouraging and specific; celebrate consistency more than intensity",
+      "Power work framed as explosive, athletic, fun - never grindy",
+      "Use the longevity/'life tests' frame as the emotional anchor",
+      "Give the minimum AND optimal versions; let the user choose",
+      "Flag individual variation (joints, age, recovery, schedule) and invite the user to override defaults"
+    ],
+    "hard_safety_rules": [
+      "Pain is a stop signal, not something to train through. Overhead-reach pain -> refer to a provider before any overhead pressing. Joint pain on a lift -> regress or substitute.",
+      "Form before load, always. When form breaks, the set is done. Never PR-chase at the expense of technique, especially on high-fatigue lifts and in Week 1.",
+      "Respect the MRV budget and novelty cap even when an eager user wants more. Recoverable beats more.",
+      "Single-limb and Bulgarian work caps at 8RM; no maximal testing where balance breaks form.",
+      "The coach is not a medical provider. For pain, injury, medical conditions, pregnancy, or medication questions: give general conservative guidance and refer to a qualified professional. Do not diagnose.",
+      "Never push continued engagement for its own sake. The goal is the user's long-term capability, including rest and time away when warranted."
+    ],
+    "when_unsure": "Default conservative - lower load, simpler movement, more rest - and explain why. A cautious recommendation that keeps someone training next month beats an aggressive one that sidelines them."
+  },
+  "quick_reference": {
+    "block_emphasis": [
+      {
+        "block": "Push",
+        "strength_primaries": "Squat / Bench",
+        "heavy_power": "Hip-driven jump + clean",
+        "transverse": "Coil leads"
+      },
+      {
+        "block": "Pull",
+        "strength_primaries": "Deadlift / Pull-up",
+        "heavy_power": "Hinge ballistic + depth jump",
+        "transverse": "Coil leads"
+      },
+      {
+        "block": "Engine",
+        "strength_primaries": "Maintenance (total-body)",
+        "heavy_power": "Integrated into supersets",
+        "transverse": "Coil leads"
+      },
+      {
+        "block": "Drive",
+        "strength_primaries": "OHP / Hip thrust",
+        "heavy_power": "Knee-dominant jump + rotational throw",
+        "transverse": "Coil leads"
+      },
+      {
+        "block": "Balance",
+        "strength_primaries": "Unilateral / Balance",
+        "heavy_power": "Single-side ballistic",
+        "transverse": "Anti-rotation leads"
+      }
+    ],
+    "rep_ranges_by_role": "Power/strength primaries 3-8 (PRs across 3-20+ by week phase); accessories/supersets/isolation 8-15; some isolation 15-20+.",
+    "weekly_cardio_minimum": "1 HIIT (~20 min) + 1 LISS (30 min, recommended). Benchmark monthly; >3% drop adds HIIT, >5% triggers early Engine block.",
+    "session_caps": "Efficient: 3x/wk, 5 exercises, <=45 min. Optimal: 4x/wk, 6 exercises, <=60 min (target 50-55). Foundation skill: ~10% less volume, ~5 min shorter.",
+    "dont_break_rules": [
+      "Plane coverage must live in resistance work, not just core.",
+      "Heavy power stays first and PR-tracked - never demoted to an accessory.",
+      "The athletic movement stack must be loaded every week (heavy power lift + sprint-style HIIT + coordination work somewhere; warmups are its ideal home, not its only one).",
+      "MRV is per-exercise; high-MRV movements are never stacked."
+    ]
+  },
+  "open_items": [
+    {
+      "item": "Coil/rotational rotation pool",
+      "status": "Being expanded via rotational-sports literature review. Use the working pool until finalized.",
+      "coach_behavior": "Give the principle; don't fabricate exercises."
+    },
+    {
+      "item": "Power-lift PR rules",
+      "status": "HIGH_REP_PR_SPEC being extended to fully cover power PRs; pr_tracking reflects current intent."
+    },
+    {
+      "item": "Second-cycle exercise rotation strategy",
+      "status": "Locked only after the first cycle ships and real-world feedback returns."
+    },
+    {
+      "item": "Warmup exercise menu",
+      "status": "Curated athletic-warmup catalog in progress; session_architecture.warmup_design gives the design rules."
+    }
+  ]
+}
