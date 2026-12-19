@@ -177,19 +177,24 @@ export function coreMovements(cue: string, slotRestSec = 0): SegExercise[] {
     // An em-dash tail on a Drive chunk is coaching, not part of the name:
     // "Kazakhstan Crunch: 2×10/side — oblique-driven, controlled".
     let tail = "";
+    body = body.replace(/\s+[—–]\s+(?=\d+\s*[×x])/, " ");
     const dash = body.match(/\s+[—–]\s+(.+)$/);
     if (dash) {
       tail = dash[1].trim();
       body = body.slice(0, dash.index).trim();
     }
     // "N×target" where target is reps ("12–15", "8–12/side") or a hold ("30s/side", "20–30s").
-    const m = body.match(/(\d+)\s*[×x]\s*(\d+(?:\s*[–-]\s*\d+)?\s*s?(?:\s*\/\s*side)?)/i);
+    const m = body.match(/(\d+)\s*[×x]\s*(\d+(?:\s*[–-]\s*\d+)?\s*(?:s|yds?)?(?:\s*\/\s*side)?)/i);
     let sets = 3;
     let target = "";
     if (m) {
       sets = parseInt(m[1], 10) || 3;
       target = m[2].replace(/\s+/g, "");
-      body = body.replace(m[0], "").trim();
+      const effort = body.slice(m.index! + m[0].length).trim();
+      if (effort.startsWith("@")) {
+        tail = [effort, tail].filter(Boolean).join(" — ");
+        body = body.slice(0, m.index).trim();
+      } else body = body.replace(m[0], "").trim();
     }
     // Also drop a trailing ":" — Drive authors "Hollow Hold: 2×40s", so without
     // this the row title reads "Hollow Hold:".
@@ -245,6 +250,9 @@ export function coreMovements(cue: string, slotRestSec = 0): SegExercise[] {
  * as segments survive a reload (subset-of-authored-ids rule).
  */
 export function exercisesToSegments(exercises: ClassicExercise[]): Segment[] {
+  // Old flat saves predate slot tags and classified a prohibition as a pair.
+  exercises = exercises.map(e => e.role === "superset" && /\bnever supersetted\b/i.test(e.coachingCue)
+    ? { ...e, role: "strength-primary" } : e);
   const segs: Segment[] = [];
   let ssCount = 0;
   for (let i = 0; i < exercises.length; ) {
@@ -347,6 +355,7 @@ export function exercisesToSegments(exercises: ClassicExercise[]): Segment[] {
       const a = exercises[i];
       const b = partner;
       const rounds = Math.min(a.sets.length, b.sets.length);
+      const restAfterPairSec = Math.max(restToSec(a.rest), restToSec(b.rest)) || 90;
       ssCount++;
       segs.push({
         kind: "superset",
@@ -356,7 +365,7 @@ export function exercisesToSegments(exercises: ClassicExercise[]): Segment[] {
         a: toSegExercise({ ...a, sets: a.sets.slice(0, rounds) }, "weights"),
         b: toSegExercise({ ...b, sets: b.sets.slice(0, rounds) }, "weights"),
         rounds,
-        restAfterPairSec: Math.max(restToSec(a.rest), restToSec(b.rest)) || 90,
+        restAfterPairSec,
       });
       const longer = a.sets.length > rounds ? a : b;
       if (longer.sets.length > rounds) {
@@ -366,7 +375,11 @@ export function exercisesToSegments(exercises: ClassicExercise[]): Segment[] {
           title: longer.name,
           subtitle: "Remaining sets",
           durationMin: 0,
-          exercises: [toSegExercise({ ...longer, sets: longer.sets.slice(rounds) }, "weights")],
+          exercises: [toSegExercise({
+            ...longer,
+            rest: restToSec(longer.rest) ? longer.rest : `${restAfterPairSec}s`,
+            sets: longer.sets.slice(rounds),
+          }, "weights")],
         });
       }
       i += 2;
@@ -592,6 +605,7 @@ export function isMemberAdjusted(saved: Segment[]): boolean {
 export function adoptAuthored(authored: Segment[], saved: Segment[]): Segment[] {
   const norm = (s: string) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const savedEx = new Map<string, SegExercise>();
+  const tails = new Map<string, SegExercise>();
   const offsets = remainingOffsets(authored);
   const doneByLabel = new Map<string, boolean>();
   const allDoneIn = new Set<string>();
@@ -599,10 +613,8 @@ export function adoptAuthored(authored: Segment[], saved: Segment[]): Segment[] 
   for (const s of saved) {
     if (s.kind === "exercises") for (const e of s.exercises) {
       const key = norm(e.name);
-      const paired = savedEx.get(key);
-      savedEx.set(key, paired && s.id.endsWith("-remaining")
-        ? { ...paired, sets: [...paired.sets, ...e.sets] }
-        : e);
+      if (s.id.endsWith("-remaining")) tails.set(s.id + ":" + key, e);
+      else savedEx.set(key, e);
     }
     else if (s.kind === "superset") for (const e of [s.a, s.b]) savedEx.set(norm(e.name), e);
     else if (s.kind === "interval") { if (s.completed) doneIntervals.add(s.id); }
@@ -611,6 +623,21 @@ export function adoptAuthored(authored: Segment[], saved: Segment[]): Segment[] 
       // routine has since gained rows — same rule reconcileChecklists uses.
       if (s.items.length > 0 && s.items.every((i) => i.done)) allDoneIn.add(s.id);
       for (const i of s.items) doneByLabel.set(`${s.id}::${i.label}`, i.done);
+    }
+  }
+
+  // Index tails separately so even a partial or reordered save keeps set indices.
+  for (const pair of [...saved, ...authored]) {
+    if (pair.kind !== "superset") continue;
+    for (const row of [pair.a, pair.b]) {
+      const name = norm(row.name);
+      const key = pair.id + "-remaining:" + name;
+      const tail = tails.get(key);
+      if (!tail) continue;
+      const sets = savedEx.get(name)?.sets.slice() ?? [];
+      tail.sets.forEach((set, i) => { sets[pair.rounds + i] = set; });
+      savedEx.set(name, { ...row, sets });
+      tails.delete(key);
     }
   }
 
@@ -637,4 +664,11 @@ export function adoptAuthored(authored: Segment[], saved: Segment[]): Segment[] 
     }
     return a;
   });
+}
+
+/** A saved adjustment owns its layout even when authored slot IDs changed. */
+export function restoreClassicSegments(authored: Segment[], saved: Segment[], originalSegments?: Segment[] | null) {
+  return originalSegments || isMemberAdjusted(saved)
+    ? healRests(authored, reconcileChecklists(authored, saved))
+    : adoptAuthored(authored, saved);
 }

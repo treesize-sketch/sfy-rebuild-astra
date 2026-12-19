@@ -49,7 +49,7 @@
   },
   "push_optimal/w4/d0": {
     "parsed": "5ff2d3f0446a0081f60fb63004e9b79df6ed974278626d78a84dcfa931124791",
-    "segments": "fd7a2cb55ac5cb6e9b0d410a0b5d7b3d0408a175743bd72cf0a649764f13518d"
+    "segments": "221b562717ff15cf9d77c774935ea6d7b532148d77910a7f6806b744120dfe46"
   },
   "push_optimal/w4/d1": {
     "parsed": "e098608a767c572f57846541195e39b0593da27b4dabd1e4bd2dace579bfed57",
@@ -65,15 +65,15 @@
   },
   "push_efficient/w1/d0": {
     "parsed": "41b9bb74c8219820731e1e3944c18a712d0a6d1e4a85e156a0f2a62efd4f30bc",
-    "segments": "508f40f0f724c70226ae30fe463923bbb0a24ca69ec57fd62d22a2ec695c7ec0"
+    "segments": "aa6fde9dc3908b6c405d94fb19e8708a11f4321546f9853ddccf861d2d23cba0"
   },
   "push_efficient/w1/d1": {
     "parsed": "92bcdf2f4d190d344cc60c7b4ceedf7b563a56ccc6ce845e7b07ccc47dbc3351",
-    "segments": "1472f3051a14bf17233fa3e2fcb446f573df7b9f5bb8f626a5efe3b4964e01ce"
+    "segments": "536efae115b3033579e763fa6dee5b2353f1439fc67afc60e0a5a62973404bb5"
   },
   "push_efficient/w1/d2": {
     "parsed": "986067d092452a8dcce5000670a589acf0a8f37be2a79823ef998a551c5a9c4b",
-    "segments": "644a408e938e51a878170b0ea0e8e7c59d15008544a090f7ca5d56076fc9764a"
+    "segments": "68150e443c14d3adaa2195f26199745e578dc67283d621015b6b821d0a38a728"
   },
   "push_efficient/w2/d0": {
     "parsed": "5bd367d419c91954cd4ff5d850da902f74d95893287c101fb1821057598ef5d0",
@@ -109,7 +109,7 @@
   },
   "push_efficient/w4/d2": {
     "parsed": "4331045a0a3e7e3c66da3cf3ab98630796f4d14173c50ebdd79d61de27ddf2f5",
-    "segments": "b14d50befaa2f1ab38fd3899222410079404b206630401a1084a610d2ae80543"
+    "segments": "4a19a1c2a0276eeb21dcb04c10576ce2bce9ad45a5bc96f3272495590c378967"
   },
   "pull_optimal/w5/d0": {
     "parsed": "db6b4ec23dc8b345cff0f9875dfebc13538db7911de886c5479630250c2e57c5",
@@ -161,7 +161,7 @@
   },
   "pull_optimal/w8/d0": {
     "parsed": "b3edb28c310cd4a6237bdb12d7b55499a4c6101ae2dd80745bc5332c820e8e8b",
-    "segments": "0f6b6a8a822cab7135ddad2f3bb4008300871c905a1c046f5266ef605100473f"
+    "segments": "8e7009e9d5db7df137b0c57dee536e60145f249c2c47e2c5ceac208aff86ded7"
   },
   "pull_optimal/w8/d1": {
     "parsed": "ab24f2c4f8e9ea9b6986c729f863ee678c378c4827fa2c90f750e9babe4fc5d6",
@@ -169,7 +169,7 @@
   },
   "pull_optimal/w8/d2": {
     "parsed": "e179830c0ad44d1213cec652fac2900596776c5804bc638a82faa109fd698dcd",
-    "segments": "7a1e3af2c492f25d20a4b5314989b402f8322532eb66673897f1a74bc0da29db"
+    "segments": "4e72ca3a3e67a68bf8151217e801cc51dfd0c4d04989f50ff09beae04c1ffe00"
   },
   "pull_optimal/w8/d3": {
     "parsed": "afce2d63bc556fcd5743a301d964bafad2924e76c2bed53e6862bd25295be3b0",
@@ -217,11 +217,11 @@
   },
   "pull_efficient/w8/d1": {
     "parsed": "d85199330989ee7116c449479fb5f2c5655733492fc0e45e359463656e7490e6",
-    "segments": "dcb1105127663ff8f12d46d7e3f8d783826f9c5c57540a465d5fcbe26a4d550f"
+    "segments": "e26f7feceb12d9b7de9bb7f8f7fc3b1143e5882a10a7713b3548ffcf8653bf7b"
   },
   "pull_efficient/w8/d2": {
     "parsed": "f1ad95b4bcbfc72c96919521b199833f81de5d41bb7e84e4c6c3b3a2d2a80468",
-    "segments": "85150e825aad78d3404ac93d1bc3511668ed67c8d5fd21114d9e02b5d84bdbdd"
+    "segments": "319b70432d9e8001f143bff2f2715d9037649c82bd1b504fe29b347d5792a88e"
   },
   "drive_optimal/w14/d0": {
     "parsed": "f1e14a6ad2810babb184bc614b5f3061fabe94c05da987d95a9dc7698c2f2738",
@@ -232,8 +232,8 @@
     "segments": "20f36170348ab67bef674c2ccafc4cb707c1e5c1c46816ef3f5597d6e5748902"
   },
   "drive_optimal/w14/d2": {
-    "parsed": "6451a06e6c3c68d2bf9dd60aad17c7ef3363ead30fa6e93d6c3c35ce4b42ab57",
-    "segments": "84cf87bd30566eac46ee51df933e5b658bed337579c5733737d053a9ae34a4ef"
+    "parsed": "52c7c699fbe6a11ab8285ba97566d780495ff328d7158ae2cf3f973ce8755b94",
+    "segments": "dcd35e46cbe397485eab94a8eaba4e5957a2ac86534c4da02c6ace7c0cafedc3"
   },
   "drive_optimal/w14/d3": {
     "parsed": "61381209544084b61639bfa5b3bf984222b42ee0b97725ab8b931a471a4663d5",
@@ -244,48 +244,48 @@
     "segments": "e8206691bca7fb39c547369598ee8dbd6dd2b603fe18c3dc076f5843c0116626"
   },
   "drive_optimal/w15/d1": {
-    "parsed": "b634d526ed3409591e80cd2a18030a30d45047aba7bab3ca55b02089fa062ebb",
-    "segments": "9ac0fbeb8b73e15a21db134278850b34a26ef88ff07a065ffddab837546ff973"
+    "parsed": "1e22cc91015f1f0a9c06d4226cb6f70d597ebde38ecb9f718aab2cab17f94156",
+    "segments": "57d172b3dce4215a2c82320588de1a84eb5c61215003034794300f16589eb1e8"
   },
   "drive_optimal/w15/d2": {
     "parsed": "06212a9bf6bdf20e060e75113714998e0f6a4e11a4570acedcfe3e6c884db8c0",
     "segments": "8e4e37cdd7da6b56c9754b17a1e35d5d59624c759f4c18d7bdb6210a50c9c856"
   },
   "drive_optimal/w15/d3": {
-    "parsed": "295c723dad98cf200cd0e3915097006674d1a8035d0906acd62727152229632d",
-    "segments": "07519723588d82fb02a015098f72a6fd9b08e7b403a90e4486caff47fd1a570e"
+    "parsed": "29e2f297514b2d6e7380b52ea3c9df17a6ca7855708bd85b7fc4f16a30972352",
+    "segments": "b765d89cc9de59045dbfad41fef82f666f310a001f243f8c7f74c3ca5e149b30"
   },
   "drive_optimal/w16/d0": {
     "parsed": "5ac1887c87f66a8cf2eb16bcb6752448b53753aa4f75082dbb2f534a478f3668",
     "segments": "d84511f36ddd600941e464cccab17a452294fb80c18ab4de9febf86b824ee0cc"
   },
   "drive_optimal/w16/d1": {
-    "parsed": "af1d15a2607e399d37a7cb12af8280f55909e1dd66f47cc7496c08d30a6226b6",
-    "segments": "96b94ae812fdf47f780b25eda3e19c6e8739b76f6d5dfeea8315c4eaad32e162"
+    "parsed": "fc3ab57008021b54263e78a2e81dddb1995fef5c143d546a424fa4a33cdfd09b",
+    "segments": "5b7d3322420aabc14ce262b2f5490f840a42e028a35bd281e86644aa2d436f7e"
   },
   "drive_optimal/w16/d2": {
-    "parsed": "ae7607774ca0ecd97f2e0ec0e5c737903ba67cda617b96e05be38c93059c027e",
-    "segments": "bfbb47ec924338362c5c7bef720fe2c483777d047d5c1a0c1b75e4abcd73f4c9"
+    "parsed": "7e1fdb09ea6f2fe84a2b95a13e70d506c1423dd0f9764d186cd59ed32e5f4f0a",
+    "segments": "b83fcff3cad79a281dd472c89b0c2c53efaa544a3e983e3b2e222cbe89128cfb"
   },
   "drive_optimal/w16/d3": {
-    "parsed": "bf7b41400b54382c5ce3063e979fc4d2e640e5cc6a612ce9ad155495f98e94f2",
-    "segments": "364dd0bd758c652153cb033ce63a65cc0c5d0f35353a7d3b17fffbb710a7d112"
+    "parsed": "3b6afc5ba23b278ac89807ef6713fc99b93ce8fc51efa71dc3c940b0f5778a31",
+    "segments": "89f2bc9fc4a24bc56caf8d9760445cee4865399ac909a03ec841d56ad7296c4f"
   },
   "drive_optimal/w17/d0": {
-    "parsed": "5cea377d129c91eba0dab2b4221dcae35322ff910060827eae44928f7ca66335",
-    "segments": "01d6d6a1c3a32999ff9e6014e8e09765e79eb83026cc1e3f8ac78c029f107287"
+    "parsed": "9178c68bbdecf735a6520cd9a2e6e24170ffec3fb8bf8a9c6c09c4e05d5670f5",
+    "segments": "a7c272305e5f4cd5d3d78c8cfe1c76dd3c47bd410074c03907d655a3fb8bb601"
   },
   "drive_optimal/w17/d1": {
-    "parsed": "83cff510027ba1a566de04cf3edf7942c548efe568ac6c7c9a0889ebd3dafc7c",
-    "segments": "028cd583430fb5c2f4f8cad0227c628cb7b4eef27c820e4673da3802a5130eca"
+    "parsed": "a875706aa6e8f22a929ffc1de9a18f60b382f4cbf6aff54e9e57fa2a21c622d3",
+    "segments": "c14d979fb97e592bfc06e3b8b7969ceb60be20dd99e917db3fde42466abe5814"
   },
   "drive_optimal/w17/d2": {
     "parsed": "02ee7cdadce9d74a36e23f5578f4a4dda21352cfda46b662a97663cbe81d31f1",
     "segments": "684a799be9ecc08edcd9e6e4c2282412b28c27604e83385813a12bae4ce975c5"
   },
   "drive_optimal/w17/d3": {
-    "parsed": "f615b50a4baca0dc090a2878bc959acbb52a44adb86b5f79f85dec881c9aca02",
-    "segments": "debd401fea7377467b20b50ca8d411d1c59b4d8b834b309ee43fe24e4fc88fc2"
+    "parsed": "85684c4489462a8714a0d8d906dc9f35d58663fcf3592119c0710ef9645a4e16",
+    "segments": "ae46b84e5d1b83e7529777f792afcc0f96d4fa3eb244c03c56973bb0863599fa"
   },
   "drive_efficient/w14/d0": {
     "parsed": "687efd22e6bcc54f61e773e0f8771f495df5f3e39ca8f590f787871b45835dd6",
@@ -384,16 +384,16 @@
     "segments": "a296f37d9ff0d47c4cf2505f04b8b3967b742d9d9725a6536b2e03e626703565"
   },
   "balance_optimal/w21/d0": {
-    "parsed": "a2bbaf922662c541ba2dbbc8e17d643e023f00ce6a9f0f2531af8b5f897833bc",
-    "segments": "ecb2a43a99748179d7072613c59aab785a5569b6e8f62958a40c90c506be9b4a"
+    "parsed": "316ad7c9dbbdffdaf5177d2775575c4133e7bc55427537d288aec252eb65a407",
+    "segments": "f803576edb1838a914424032b224a827ec22295eeb7bdec9148c832c72edc1ae"
   },
   "balance_optimal/w21/d1": {
-    "parsed": "84ca236ee724fb48bd0ed64dd64a50f304c42507c6f26e7bf36bb2a23b9bd4ab",
-    "segments": "aae1db01b3986c49f763da2aa7cd036bcec304b24c94c11be881c25b0dd068e2"
+    "parsed": "a931c8d377c32c5a3f19e28b795ad9294ddae40c20e7d8c59eb65b9b955c64a6",
+    "segments": "426c76a6197b6817f368431305e3785045d895001fa4da96d1c4f8460671479e"
   },
   "balance_optimal/w21/d2": {
-    "parsed": "e45bdd9479c5491a625cb644b481e48ea0deb41cd0007d3619ca6b30066739fb",
-    "segments": "de3e8f25f5e71c8a1f9f69b7da95705b4119117a59b67ad02a40cb7e6a2e739f"
+    "parsed": "7267215ce3e8bc0e876d8b778288a4d322d56631a3c4b7b3373a7d64de23fbf5",
+    "segments": "6f06dc28159016fb22802c35d5e33badddc9e2b617c6138d318e4e40009f8b1a"
   },
   "balance_optimal/w21/d3": {
     "parsed": "e8ea7df0ffd84036385bc55a4cf8812672281f2e7877321e8c8718ac7196ca85",
