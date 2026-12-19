@@ -5,6 +5,9 @@ The three mixed suites run their pure parser, title and cue cases. The Balance
 Week 2 case checks the parsed cue directly. The all-day cue scan uses fixed
 absolute weeks so it can run before the M05 program selector exists.
 
+M04 now runs both Balance Week 2 cases through classic segment construction
+(lib/cueText.test.ts 320–352 and components/extraDetailCues.test.ts 51–78 in the snapshot).
+
 ## Remaining integration assertions
 
 These cases still count toward parity. Port every assertion from the indicated
@@ -13,7 +16,6 @@ tests or placeholder consumers are used.
 
 | Owner | Reference suite and lines | Required proof |
 |---|---|---|
-| M04 | lib/cueText.test.ts 320–352 and components/extraDetailCues.test.ts 51–78 | Repeat the Balance case through actual classic segment construction, including the exercises card kind, first cue, face and details. |
 | M05 | lib/cueText.test.ts 363–393 | Also exercise sourceKeyFor and absWeekFor in the all-day traversal. |
 | M06 | lib/holdFixes.test.ts 110–119, 146–169 | Engine titles and warmup display versus stored labels. |
 | M15 | lib/holdFixes.test.ts 180–219 | Cardio nudges and protocol text across all weeks. |

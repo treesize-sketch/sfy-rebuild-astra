@@ -1,3 +1,5 @@
+import { exercisesToSegments, type ClassicExercise } from "./classicSegments";
+import { absWeekFor } from "../../tests/classicWeeks";
 import { describe, it, expect } from "vitest";
 import { shortCue, fullCue, setsLine } from "./cueText";
 import { extraDetailCues } from "@/components/extraDetailCues";
@@ -479,5 +481,40 @@ describe("More detail — a PR disclaimer must not leave a fragment", () => {
     );
     expect(fullCue("Heaviest yet. Not PR tracked.")).toBe("Heaviest yet.");
     expect(fullCue("Learn balance, no PR.")).toBe("Learn balance.");
+  });
+});
+
+describe("Classic segment cue delivery", () => {
+  it("reproduces from the live Balance Efficient W2 Monday embed", () => {
+    const src = BLOCK_SOURCES.balance_efficient;
+    expect(src).toBeTruthy();
+    const wk = sliceWeek(src, absWeekFor("balance", 2));
+    const monday = listDays(wk).find((d) => /monday/i.test(d.label));
+    expect(monday, "Balance Efficient week 2 must have a Monday").toBeTruthy();
+    const parsed = parseDay(sliceDay(wk, monday!.id));
+    const snatch = parsed.exercises.find((e) => /snatch/i.test(e.name));
+    expect(snatch, "Monday must still carry SA DB Snatch").toBeTruthy();
+    // Same path the card uses: classic cue → segment → CueToggle shortCue.
+    const classic: ClassicExercise[] = parsed.exercises.map((e) => ({
+      name: e.name,
+      role: e.role,
+      rest: e.rest,
+      coachingCue: e.cue,
+      prTracked: e.prTracked,
+      sets: [{ targetReps: e.reps, weight: "", actualReps: "", completed: false }],
+    }));
+    const segs = exercisesToSegments(classic);
+    const card = segs.find(
+      (s) => s.kind === "exercises" && s.exercises.some((e) => /snatch/i.test(e.name))
+    );
+    expect(card?.kind).toBe("exercises");
+    const ex = card && card.kind === "exercises"
+      ? card.exercises.find((e) => /snatch/i.test(e.name))
+      : undefined;
+    expect(ex?.cues[0]).toBeTruthy();
+    const face = shortCue(ex!.cues[0], { exerciseName: ex!.name });
+    expect(face).not.toMatch(/HEAVY BALLISTIC/i);
+    expect(face).not.toMatch(/\bPR:/i);
+    expect(face).not.toMatch(/8RM/i);
   });
 });

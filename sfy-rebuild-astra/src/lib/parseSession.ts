@@ -6,6 +6,8 @@
 // The /api/session route only falls back to AI when this yields too little.
 
 export interface ParsedExercise {
+  /** Source slot, local to this day. Adjacent slots are never partners. */
+  pairSlot?: number;
   name: string;
   role: string;
   sets: number;
@@ -527,8 +529,11 @@ function isSentenceName(name: string): boolean {
 export function parseDay(dayText: string): ParsedDay {
   const lines = dayText.split("\n");
   const title = (lines[0] || "").replace(/^#+\s*/, "").replace(/\s*[·(]\s*~?\d+\s*min.*$/, "").trim();
-  const ex: ParsedExercise[] = [];
+  const slots: ParsedExercise[][] = [];
   for (let i = 0; i < lines.length; i++) {
+    // A single pass consumes one heading and all of its detail bullets.
+    const ex: ParsedExercise[] = [];
+    slots.push(ex);
     const l = lines[i];
     if (/^\*\*Warm/i.test(l)) {
       ex.push({ name: "Warm-up", role: "warmup", sets: 1, reps: 1, rest: "-", cue: l.replace(/\*\*/g, "").replace(/^Warm[^—:]*[—:]/i, "").trim(), prTracked: false });
@@ -779,7 +784,9 @@ export function parseDay(dayText: string): ParsedDay {
   // prose. A sentence has clause punctuation or the word "the" (the audit's
   // own rule: a movement name never contains "the"). Those still go. A name
   // that is only long does not.
-  const cleaned = ex.filter(
+  const cleaned = slots.flatMap((rows, pairSlot) => rows.map(row =>
+    row.role === "superset" ? { ...row, pairSlot } : row
+  )).filter(
     (e) =>
       e.name &&
       e.name.length >= 2 &&
