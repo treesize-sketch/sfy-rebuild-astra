@@ -8,6 +8,7 @@ import { loadLastSets } from "@/lib/lastSetsStore";
 import { sessionUnit, normalizeUnit } from "@/lib/weightUnits";
 import { equipClassic } from "./equipment";
 import { sessionId, sessionRef, reopenDay, type SavedSession } from "./history";
+import { sessionSaveBlocked,SHELVED_SAVE_MESSAGE } from "@/lib/sessionArchive";
 import { sessionWriter } from "./saveSession";
 import { activityRecorder } from "./gamification";
 
@@ -22,6 +23,7 @@ export async function workoutRequest(profile: Partial<UserProfile>, week: number
 }
 
 export async function openWorkout(uid:string, profile:Partial<UserProfile>, week:number, dayId:number) {
+  const opened = Date.now();
   const { db } = localFirebase();
   const { session,block } = await workoutRequest(profile,week,dayId);
   if (!session) throw Error("Session unavailable.");
@@ -33,7 +35,13 @@ export async function openWorkout(uid:string, profile:Partial<UserProfile>, week
   const dayUnit = sessionUnit(savedDoc, preferred);
   const segments = session.segments ? reopenDay(session.segments,savedDoc) :
     equipClassic(uid,profile.equipmentTier ?? "full_gym",session.exercises,savedDoc).segments;
+  const writer = sessionWriter(db,uid,day,savedDoc);
   return { day, id, title:session.title, subtitle:session.subtitle, dayUnit, segments, last, savedDoc,
-    write:sessionWriter(db,uid,day,savedDoc), activity:activityRecorder(db,uid,"workout") };
+    write:(...args:Parameters<typeof writer>)=>{
+      let blocked=false;
+      try { blocked=sessionSaveBlocked(localStorage,uid,id,opened); } catch { /* Transaction still verifies the revision. */ }
+      if (blocked) throw Error(SHELVED_SAVE_MESSAGE);
+      return writer(...args);
+    }, activity:activityRecorder(db,uid,"workout") };
 }
 export type OpenWorkout = Awaited<ReturnType<typeof openWorkout>>;
