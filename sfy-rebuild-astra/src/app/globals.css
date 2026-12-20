@@ -75,3 +75,12 @@ form input,textarea,.adjust input,.input { display:block; width:100%; min-height
 .fit { border:1px solid var(--sfy-gold); }
 .fit button,.adjust button { min-height:44px; }
 .shell input[type=checkbox] { width:20px; }
+
+.phase-ring { display:grid; place-items:center; height:82px; width:82px; border-radius:50%; flex:none; }
+.phase-ring span { display:grid; place-items:center; width:68px; height:68px; border-radius:50%; background:#15261f; font-size:1.15rem; font-weight:800; }
+.phase-cell { width:42px; line-height:40px; text-align:center; border-radius:10px; border:1px solid #779281; }
+.phase-cell.complete { background:var(--sfy-lime); color:var(--sfy-ink); }
+.phase-cell.partial { color:var(--sfy-gold); border-color:currentColor; }
+.phase-cell.skipped { border-style:dashed; }
+.progress-modal { width:min(390px,94vw); padding:0; margin:auto; }
+.progress-modal::backdrop { background:rgba(0,0,0,.7); }

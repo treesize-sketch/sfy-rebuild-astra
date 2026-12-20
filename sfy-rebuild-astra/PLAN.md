@@ -115,7 +115,7 @@ Every F3 row includes a localhost phone check at about 390 px with fake members.
 | M27 | F3.02, F2.01–03 · workout cards, full-value inputs, demos, Done and spoken sets via /api/parse-set | spokenSet, weightUnitWiring, watchChip, +voiceCorrection, +workoutDensity |
 | M28 | F3.02, F1.03, F1.10–12 · timers, chimes, wake lock, finish and resume | balanceTimer, untickWiring, firstSessionComplete, firstSessionWiring, +intervalAudio, +resumeSplit. Test music and wake lock on a phone |
 | M29 | F3.02, F1.06–09 · inline swap, injury prompt, adjust, reset and chat deep links | injuryWiring, +swapWithoutCollapse, +adjustReloadReset, +injurySurfaceMatrix |
-| M30 | F3.01, F1.05, F1.12–13 · dashboard Next Up, block grid, cardio and beginner entry | focus, homeCopy.pr2, homePolish, homeStructure, progressWiring, onRampHomeCopy, onRampSliderPhaseRing |
+| M30 | F3.01, F1.05, F1.12–13 · dashboard Next Up, block grid, cardio and beginner entry | focus, progressWiring, onRampHomeCopy, onRampSliderPhaseRing |
 | M31 | F3.01, F3.03 · Today brief, block intro, tour and Train browser | brief, todayChrome, appTour, coachNoteSession, +browsePreviewNoWrite, +briefFallback |
 | M32 | F3.04 · meal photo, barcode lookup, Daily Five and weekly note | nutritionTargets, nutritionWeek, +mealFallback, +barcodeDenied, +noNumericTargets, +nutritionReload |
 | M33 | F3.05 · five longevity tests, saved results, Youthspan and optional comparisons | longevity, +longevityRoundTrip, +ageCompareOptOut, +youthspanFallback |
@@ -142,7 +142,7 @@ Every F3 row includes a localhost phone check at about 390 px with fake members.
 
 | ID | FEATURES and session deliverable | Required proof |
 |---|---|---|
-| M47 | F6.01 · home, about, comparisons for diy, sarvita, vora and younger, testimonials and metadata | comparisons, testimonials, site.homeCopy, adCopyDashes, phaseCopyGuard, linkPreviewDescription, +publicRoutes |
+| M47 | F6.01 · home, about, comparisons for diy, sarvita, vora and younger, testimonials and metadata | homeCopy.pr2, homePolish, homeStructure (public homepage source assertions), comparisons, testimonials, site.homeCopy, adCopyDashes, phaseCopyGuard, linkPreviewDescription, +publicRoutes |
 | M48 | F6.01, F4.04 · pricing, FAQ, /faqs redirect, founding seats and mode-aware copy | faq, pricingFaq, foundingSeats, +paywallCopyMatrix, +faqDisclosure, +seatOverrideAndOutage |
 | M49 | F6.02 · public Snapshot, card, questions and carry state | snapshotCarry, snapshotIntro, snapshotSteps, snapshotVaShape, +snapshotCard |
 | M50 | F6.02, F5.01 · email capture, token handoff to onboarding and assigned plan | snapshotHandoff, snapshotWeek1Track, snapshotCapturePlanPath, +handoffExpiry, +snapshotToReveal |

@@ -15,6 +15,7 @@ type Account = {
   error: boolean;
   signOutUser: () => Promise<void>;
   refresh: () => void;
+  mergeProgram: (uid:string,patch:Pick<Partial<UserProfile>,"programCursorWeek"|"programStartDate"|"assessmentCompleted">)=>void;
   updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust">)=>Promise<void>;
 };
 const Auth = createContext<Account | null>(null);
@@ -77,7 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (auth.currentUser?.uid === user.uid) setProfile(p => p && ({...p,...patch}));
   };
 
-  return <Auth.Provider value={{ user, profile, updateProfile, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
+  const mergeProgram:Account["mergeProgram"] = (uid,patch) => {
+    if (localFirebase().auth.currentUser?.uid===uid) setProfile(p=>p && ({...p,...patch}));
+  };
+  return <Auth.Provider value={{ user, profile, updateProfile, mergeProgram, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
     <div key={user?.uid ?? "guest"}>{children}</div>
   </Auth.Provider>;
 }

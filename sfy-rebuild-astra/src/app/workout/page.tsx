@@ -1,4 +1,5 @@
 "use client";
+import { TrainingSchedule } from "@/components/WorkoutBrowser";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
 import { normalizeUnit } from "@/lib/weightUnits";
 
@@ -58,6 +59,7 @@ function Workout() {
     return () => { active = false; };
   },[uid]);
   return <>
+    <TrainingSchedule/>
     <label className="eyebrow">Week {week} · {block.name}
       {days.length > 0 && <select aria-label="Training day" value={dayId} onChange={e => {
         const url = new URL(window.location.href);

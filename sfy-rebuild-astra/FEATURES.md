@@ -10,14 +10,14 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [x] **18 block keys.** Exactly the list in `tools-node/expected_block_keys.json`, none empty.
 - [x] **Engine block from structured data.** `src/data/engineBlock.ts` → segments (warm-up, core, supersets, interval, cooldown). Files: `engineSession.ts`. Tests: `engineSession`.
 - [ ] **Assessment week (Week 0) and Retest week (Week 22).** Files: `programs/assessment_week.md`, `programs/week22_retest_celebration.md`, `cycleRestartConfirm.ts`. Tests: `assessmentWeek`, `retestWeek`, `cycleRestartConfirm`.
-- [ ] **Beginner on-ramp.** Tests: `onRamp`, `onRampHomeCopy`, `onRampSliderPhaseRing`.
+- [x] **Beginner on-ramp.** Tests: `onRamp`, `onRampHomeCopy`, `onRampSliderPhaseRing`.
 - [x] **Equipment tier swaps** (deterministic, Derek's playbook). Files: `equipmentTier.ts`. Tests: `equipmentTier`, `equipmentSwapsDerek`, `equipmentSwapFaces`.
 - [x] **Per-exercise swap menu** (only filmed options, the way back always first). Files: `substituteOptions.ts`. Tests: `substituteOptions`, `declinedMovements`.
 - [x] **Spotter adjustments** (pain, time, missing gear) as a validated mods list, never full regeneration; red flags refer out; "Reset to original" restores the saved snapshot. Files: `adjust.ts`, `adjustPlaybook.ts`, `adjustFallback.ts`, `adjustSegments.ts`, `src/app/api/adjust/route.ts`. Tests: `adjust`, `adjustPlaybook`, `adjustFallback`, `adjustSegments`.
 - [ ] **Saved injuries** shape every surface. Files: `injuries.ts`, `injuryDays.ts`. Tests: `injuries`, `injurySpotter`, `injuryWiring`.
 - [x] **Cooldown and mobility rows** each with a dose and description. Tests: `cooldownRoutine`.
 - [x] **Rest timers** never start at 0 seconds. Tests: `restTimer`.
-- [ ] **Progress (Next Up)** moves only on finished work; the cursor is stored on the profile. Files: `program.ts` (`programPositionFor`), `sessionDone.ts`, `sessionArchive.ts`. Tests: `cursorWeek`, `nextUpProgress`, `progressWiring`, `intervalNextUp`, `sessionDone`, `sessionArchive`, `sessionArchiveStore`, `untickWiring`.
+- [x] **Progress (Next Up)** moves only on finished work; the cursor is stored on the profile. Files: `program.ts` (`programPositionFor`), `sessionDone.ts`, `sessionArchive.ts`. Tests: `cursorWeek`, `nextUpProgress`, `progressWiring`, `intervalNextUp`, `sessionDone`, `sessionArchive`, `sessionArchiveStore`, `untickWiring`.
 - [x] **Maintenance cardio** (1 HIIT + 1 LISS a week in lifting blocks). Files: `cardioMaintenance.ts`, `cardioLog.ts`. Tests: `cardioMaintenance`.
 - [x] **Progression and ladders** for bodyweight subs. Tests: `progression`.
 

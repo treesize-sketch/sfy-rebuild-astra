@@ -67,6 +67,7 @@ function mapLine(currentWeek: number, completeWeeks: number): string {
 export function buildProgramMap(input: {
   currentWeek: number;
   tier: "optimal" | "efficient";
+  daysForWeek?: (week:number,block:BlockKey)=>number;
   tierForWeek?: (week: number) => "optimal" | "efficient";
   finishedIds: ReadonlySet<string>;
   startedIds?: ReadonlySet<string>;
@@ -83,7 +84,7 @@ export function buildProgramMap(input: {
         weeks.push({ absWeek: 13, blockKey: "flex", status, finished: 0, expected: 0 });
         continue;
       }
-      const expected = mapDaysPerWeek(row.blockKey, input.tierForWeek?.(w) ?? input.tier);
+      const expected = input.daysForWeek?.(w,row.blockKey) ?? mapDaysPerWeek(row.blockKey, input.tierForWeek?.(w) ?? input.tier);
       let finished = 0;
       let touched = 0;
       for (let d = 0; d < expected; d++) {
