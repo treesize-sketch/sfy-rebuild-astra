@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-19: M17 · Separate new hip-thrust prescriptions from legacy hinge progress. F1.06 and F1.14 checked. [Equipment coverage](tests/M17-coverage.md). Node 20 npm test 962/962, local emulator matrix, lint and build passed. [PR #16](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/16). Next: M18.
 - 2026-12-19: M16 · Verify local demo playback and isolate the published resolver. [Local media checks](tests/M16-coverage.md) passed for 170 pairs. F6.06 live Storage parity remains open. Node 20 npm test 866/866, local emulator matrix, lint and build passed. [PR #15](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/15). Next: M17.
 - 2026-12-19: M15 · Preserve device progress and standalone cardio. F1.13 checked. [M13–M15 review](tests/review-M13-M15.md). Node 20 npm test 805/805, local emulator matrix, lint and build passed. [PR #14](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/14). Next: M16.
 - 2026-12-19: M14 · Archive prior passes and guard concurrent cycle restarts. No new FEATURES rows ticked. Node 20 npm test 740/740, local emulator matrix, lint and build passed. [PR #13](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/13). Next: M15.

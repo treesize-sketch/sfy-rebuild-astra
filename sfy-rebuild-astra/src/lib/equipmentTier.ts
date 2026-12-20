@@ -776,10 +776,20 @@ function cueLines(sub: Sub, ladder: { rung: number; steps: string[] } | null): {
  * canonical rung. Topping the rep target on every set advances the rung
  * (handled at session save — see maybeAdvanceLadders in workout page).
  */
-export function applyEquipmentTier(
-  exercises: ClassicExercise[],
-  tier: EquipmentTier,
-  rungs?: LadderRungs
+export function applyEquipmentTier(exercises: ClassicExercise[], tier: EquipmentTier, rungs?: LadderRungs) {
+  return adapt(exercises, tier, rungs, false);
+}
+
+// November 5 decision (lesson 25c), applied only to new prescriptions.
+// Keep the October playbook intact for old logs and legacy previews.
+export const hipThrustSteps = ["Glute Bridge", "BW Hip Thrust", "Single-Leg Hip Thrust"];
+
+export function prescribeEquipment(exercises: ClassicExercise[], tier: EquipmentTier, rungs?: LadderRungs) {
+  return adapt(exercises, tier, rungs, true);
+}
+
+function adapt(
+  exercises: ClassicExercise[], tier: EquipmentTier, rungs: LadderRungs | undefined, current: boolean
 ): { exercises: ClassicExercise[]; changes: string[] } {
   if (tier === "full_gym") return { exercises, changes: [] };
   const changes: string[] = [];
@@ -800,6 +810,11 @@ export function applyEquipmentTier(
 
     // Derek's 2026-10-03 answers win over the keyword exemption.
     let sub = findSub(DEREK_SWAPS, name, ex.role, tier);
+    if (current && !sub && /^(?:barbell |bb )?hip thrusts?(?:\s*\(.*\))?$/.test(name.trim())) {
+      const cue = "Drive through the heel. Pause at lockout.";
+      sub = tier === "home_basic" ? { to: "DB Hip Thrust", cue, effort: true }
+        : { to: hipThrustSteps[0], cue, steps: hipThrustSteps, ladderId: "hipThrust", side: "/leg" };
+    }
     if (!sub) {
       // A warmup/cooldown row, or a core row that is just the slot label
       // ("Core"), holds a list of movements: swap inside the text.
@@ -815,7 +830,7 @@ export function applyEquipmentTier(
         out.push(ex);
         continue;
       }
-      sub = findSub(RULES, name, ex.role, tier);
+      sub = findSub(RULES, current ? name.replace(/\brows\b/g, "row") : name, ex.role, tier);
     }
     if (!sub) {
       out.push(ex);

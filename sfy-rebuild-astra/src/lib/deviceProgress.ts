@@ -23,12 +23,12 @@ export function writeLadderRungs(uid: string, rungs: Rungs) {
 
 // Resolve against the equipment playbook. The current session stays untouched.
 export function advanceLadders(uid: string, tier: string, segments: Segment[],
-  ladderForName: (name: string) => Ladder | null) {
+  ladderForName: (name: string, cues: string[]) => Ladder | null) {
   if (!uid || tier !== "bodyweight") return [];
   const rungs = readLadderRungs(uid);
   const changes: { from: string; to: string }[] = [];
   function check(ex: SegExercise) {
-    const ladder = ladderForName(ex.name);
+    const ladder = ladderForName(ex.name, ex.cues);
     if (!ladder || !ex.sets.length) return;
     const { id, index, steps } = ladder;
     if ((rungs[id] ?? index) > index || index >= steps.length - 1) return;
