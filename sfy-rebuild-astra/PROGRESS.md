@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-20: M25 · Count local check-ins and issue milestone badges once. F2.07 checked. Reuse one recorder per action. Week 0 copy dependencies are partial until onboarding. Node 20 npm test 1265/1265, local emulator matrix, lint and build passed. [PR #24](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/24). Next: M26.
 - 2026-12-20: M24 · Keep Cooper results separate from resting pulse estimates. F2.06 checked. [M22–M24 review](tests/review-M22-M24.md). Recheck concurrent record writes at M27. Node 20 npm test 1256/1256, local emulator matrix, lint and build passed. [PR #23](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/23). Next: M25.
 - 2026-12-20: M23 · Score eligible results against the original norms and exact thresholds. F2.05 checked. Preserve raw progress without optional scoring inputs. Node 20 npm test 1209/1209, local emulator matrix, lint and build passed. [PR #22](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/22). Next: M24.
 - 2026-12-20: M22 · Recover personal records from eligible logged sets. F2.04 checked. Explicitly untracked sets remain visible in history and excluded from record recovery. Node 20 npm test 1153/1153, local emulator matrix, lint and build passed. [PR #21](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/21). Next: M23.

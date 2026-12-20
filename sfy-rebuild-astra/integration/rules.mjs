@@ -80,6 +80,16 @@ try {
   assert.equal(afterRun.programCursorWeek, 5);
   assert.equal(afterRun.cooperResults.length, 2);
   assert.equal(afterRun.cooperResults.find(r => r.week === 22).vo2max, 42.4);
+  const { activityRecorder, getGamification } = requireSdk("../src/stores/gamification.ts");
+  const meal = activityRecorder(member, "legacy", "nutrition", firstTest);
+  const workout = activityRecorder(member, "legacy", "workout", firstTest);
+  const changes = await Promise.all([meal(), workout(), meal(), workout()]);
+  assert.deepEqual(changes.flatMap(c => c.newBadges.map(badge => badge.id)), ["first_step"]);
+  assert.deepEqual(await getGamification(member, "legacy"), {
+    currentStreak: 1, longestStreak: 1, totalCheckIns: 1, lastDate: "2026-01-05",
+    workoutCheckIns: 1, nutritionCheckIns: 1, badges: ["first_step"],
+  });
+  await assert.rejects(activityRecorder(b, "legacy", "manual", firstTest)());
   const { loadDay } = requireSdk("../src/stores/history.ts");
   const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
   await db.doc("workouts/a/sessions/week2_push_d0").set(history);
