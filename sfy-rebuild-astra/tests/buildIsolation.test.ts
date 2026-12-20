@@ -87,3 +87,12 @@ it("restricts CSS discovery, tracing, formatting and deployment", () => {
     expect(readFileSync(file, "utf8").split(/\r?\n/)).toContain("reference/");
   }
 });
+
+it("prevents accidental use of the historical bucket in the runtime", async () => {
+  const eslint = new ESLint();
+  for (const path of ["@/lib/demoAssets", "../lib/demoAssets", "./demoAssets"]) {
+    const [result] = await eslint.lintText('export { demoAssetUrl } from "' + path + '";',
+      { filePath: "src/components/Example.tsx" });
+    expect(result.messages.map(m => m.ruleId)).toContain("no-restricted-imports");
+  }
+}, 15000);

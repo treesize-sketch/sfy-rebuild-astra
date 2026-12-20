@@ -1,0 +1,10 @@
+# M16–M18 review
+
+Compared F1.06–07, F1.14 and F6.06 against lessons 14, 18, 19 and 25a–c and invariants 8–10, 13–16.
+
+- M16. src/lib/demoPlayback.ts lines 5–12 and src/components/DemoPlayer.tsx lines 12–24 accept only mapped clips and a loopback bucket. The reference resolver remains isolated. Local Chrome decoded 170 fixtures and loaded the paired captions. Narration timing against the final cuts and live Storage policy remain open. See M16-coverage.md. The ESLint assertion now shares the build isolation test file to avoid loading Next's config in two workers. The same paths and time limits are checked.
+- M17. src/lib/equipmentTier.ts lines 779–817 separates the legacy reference and new hip-thrust defaults. src/stores/equipment.ts lines 21–54 keeps saved rung selection and caches only authored responses. tests/equipmentPrescription.test.ts checks the separate hinge and hipThrust values. The November decision applies to prescriptions. No new unfilmed menu suggestions were added. M44 and M45 must use the appropriate preview and email adapters.
+- M18. reference/src/components/EngineSession.tsx lines 756–787 cleared every matching exercise by name. The approved change at src/lib/manualSwap.ts lines 16–62 identifies the exact slot and rechecks typed reps, weight and completion at confirmation. tests/browseReturn.test.ts covers stale confirmation, repeated exercise names, browsing, refusals, reversal and first snapshot preservation. Reversal is first even when unfilmed. A locked exercise permits preview only.
+- src/components/SwapMenu.tsx lines 17–39 still needs workout integration at M29. Reference declinedMovements.test.ts lines 314–329 checks the old page's state initialization. The pure day-state test runs now. Verify the page reload and switch in M29. Provider adjustments and safe reset are separate M20–21 gates. In particular the old route at reference/src/app/api/adjust/route.ts lines 169–173 allowed a 15% excess. Invariant 8 requires a strict bound. The copied refusal helpers have no active adjustment endpoint.
+
+No persisted schema change. No acceptance sign-off.
