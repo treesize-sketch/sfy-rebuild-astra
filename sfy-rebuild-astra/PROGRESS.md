@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-20: M20 · Validate workout adjustment proposals against the playbook. [Proposal checks](tests/M20-coverage.md) passed. F1.08 awaits route and reset checks. Node 20 npm test 1108/1108, local emulator matrix, lint and build passed. [PR #19](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/19). Next: M21.
 - 2026-12-20: M19 · Carry saved injuries through workout checks and Spotter prompts. [Injury checks](tests/M19-coverage.md) passed. F1.09 awaits screen wiring. Node 20 npm test 1046/1046, local emulator matrix, lint and build passed. [PR #18](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/18). Next: M20.
 - 2026-12-20: M18 · Protect logged work when choosing filmed substitutions. F1.07 checked. [M16–M18 review](tests/review-M16-M18.md). Node 20 npm test 1014/1014, local emulator matrix, lint and build passed. [PR #17](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/17). Next: M19.
 - 2026-12-19: M17 · Separate new hip-thrust prescriptions from legacy hinge progress. F1.06 and F1.14 checked. [Equipment coverage](tests/M17-coverage.md). Node 20 npm test 962/962, local emulator matrix, lint and build passed. [PR #16](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/16). Next: M18.
