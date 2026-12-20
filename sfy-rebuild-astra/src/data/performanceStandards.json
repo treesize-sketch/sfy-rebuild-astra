@@ -1,0 +1,1651 @@
+{
+  "schema_version": "2.0.0",
+  "generated": "2026-08-04",
+  "purpose": "Age- and sex-stratified performance reference data for scoring user results in the SFY coach app.",
+  "breaking_changes_from_v1": [
+    "Percentile tables are now objects keyed by percentile number (string) instead of positional arrays. Read data[sex][band]['50'], not data[sex][band][2].",
+    "Every metric now carries eligibility, minimum_detectable_change and age_bands as machine-readable fields rather than prose notes.",
+    "New top-level scoring_contract block. Its rules are normative, not advisory."
+  ],
+  "usage_notes": {
+    "percentile_lookup": "Each table gives raw values at P5/P25/P50/P75/P95. Interpolate linearly between breakpoints for an approximate percentile; clamp outside P5/P95.",
+    "age_band_warning": "Age bands are NOT harmonized across metrics. Each source uses its own brackets. Resolve the user's age against each metric's own band list, never against a single global band scheme.",
+    "tier_meaning": "tier 1 = published peer-reviewed or institutional percentile norms, safe to describe as reference standards. tier 2 = published norms but on a non-general population (read the population field before comparing a general user to it). tier 3 = practitioner heuristic, NOT validated, must never be presented as a published standard.",
+    "claims_guardrail": "Only tier 1 and tier 2 entries may be cited outwardly as established reference data, and tier 2 must carry its population caveat. Tier 3 ratios are internal estimation scaffolding only."
+  },
+  "sources": {
+    "friend_2022": {
+      "label": "FRIEND Registry",
+      "citation": "Kaminsky LA, et al. Mayo Clinic Proceedings, 2022. Fitness Registry and the Importance of Exercise National Database.",
+      "doi": "10.1016/j.mayocp.2021.08.020",
+      "n": 7783,
+      "population": "US adults undergoing clinical treadmill cardiopulmonary exercise testing (directly measured VO2 max)",
+      "tier": 1
+    },
+    "cooper_acls": {
+      "label": "Cooper Institute Aerobics Center Longitudinal Study",
+      "citation": "The Cooper Institute, reproduced in ACSM's Guidelines for Exercise Testing and Prescription, 11th ed. (2021), Table 4.7.",
+      "n": 80000,
+      "population": "Adults completing maximal treadmill tests with direct gas analysis; Cooper Clinic patients, self-selected for preventive health assessment, so fitter than population average",
+      "tier": 1
+    },
+    "cooper_monograph_2013": {
+      "label": "Cooper Institute 2013 Monograph",
+      "citation": "Physical Fitness Assessments and Norms for Adults and Law Enforcement. Cooper Institute, Dallas TX, 2013.",
+      "population": "Cooper Clinic patients, self-selected for preventive health assessment",
+      "peer_reviewed": false,
+      "tier": 1
+    },
+    "van_den_hoek_2024": {
+      "label": "Global powerlifting norms",
+      "citation": "van den Hoek D, et al. Journal of Science and Medicine in Sport, 2024.",
+      "doi": "10.1016/j.jsams.2024.07.005",
+      "n": 809986,
+      "population": "Drug-tested, unequipped competitive powerlifters worldwide (571,650 male / 238,336 female). NOT the general population.",
+      "tier": 2
+    },
+    "igrips_2025": {
+      "label": "iGRIPS international handgrip norms",
+      "citation": "International norms for adult handgrip strength. Journal of Sport and Health Science, 2025.",
+      "doi": "10.1016/j.jshs.2024.101014",
+      "n": 2400000,
+      "population": "Adults worldwide, pooled across countries and ethnicities",
+      "tier": 1
+    },
+    "csep_path_2000": {
+      "label": "CSEP-PATH push-up norms",
+      "citation": "Payne N, et al. Canadian Journal of Applied Physiology, 2000.",
+      "doi": "10.1139/h00-028",
+      "n": 571,
+      "population": "Canadian adults 20-69, validated against the Canada Fitness Survey (n=23,400)",
+      "tier": 1
+    },
+    "rikli_jones_sft": {
+      "label": "Senior Fitness Test",
+      "citation": "Rikli RE, Jones CJ. Journal of Aging and Physical Activity, 1999; percentile curves from Senior Fitness Test Manual, 2nd ed., 2013.",
+      "doi": "10.1123/JAPA.7.2.162",
+      "n": 7183,
+      "population": "US community-dwelling older adults aged 60-94, 267 sites across 21 states",
+      "tier": 1
+    }
+  },
+  "classification_bands": {
+    "acsm_six_band": {
+      "description": "ACSM percentile-to-category mapping. Applied WITHIN a single age and sex bracket, never across brackets.",
+      "bands": [
+        {
+          "label": "Poor",
+          "percentile_min": 0,
+          "percentile_max": 19
+        },
+        {
+          "label": "Fair",
+          "percentile_min": 20,
+          "percentile_max": 39
+        },
+        {
+          "label": "Average",
+          "percentile_min": 40,
+          "percentile_max": 59
+        },
+        {
+          "label": "Good",
+          "percentile_min": 60,
+          "percentile_max": 79
+        },
+        {
+          "label": "Excellent",
+          "percentile_min": 80,
+          "percentile_max": 94
+        },
+        {
+          "label": "Superior",
+          "percentile_min": 95,
+          "percentile_max": 100
+        }
+      ]
+    }
+  },
+  "scoring_contract": {
+    "status": "NORMATIVE. Implement these rules as written. Where a rule conflicts with a prose note elsewhere in this file, this block wins.",
+    "resolve_age_band": {
+      "rule": "Resolve the user's age against the target metric's own age_bands list. There is no global band scheme and the bands differ between metrics.",
+      "out_of_range": "If the user's age falls outside [age_min, age_max] for a metric, return no percentile. Do not extrapolate, do not clamp to the nearest band, do not fire a celebration. Track the raw value only.",
+      "notable_ranges": "Most tables start at age 20. chair_stand_30s is 60-94 only. push_ups is 20-69 only. vo2max_cooper_acsm ends at 79."
+    },
+    "percentile_interpolation": {
+      "rule": "Linear interpolation between adjacent published breakpoints. Clamp below p5 and above p95; report as '<5th' and '>95th' rather than inventing a value.",
+      "caution": "With only five breakpoints, percentile movement per unit of raw improvement is uneven across a band. Equal effort produces unequal percentile deltas. This is why percentile is not the celebration trigger."
+    },
+    "age_band_transition": {
+      "problem": "Norms decline with age, so a user crossing into an older band gains percentile with no change in performance. Naive delta logic will repeatedly congratulate users for having a birthday.",
+      "rule": "SILENT_REBASELINE. All progress deltas are computed within a single age band. When a user crosses a band boundary, recompute their stored baseline percentile using the NEW band and the OLD raw result, then compare forward from there.",
+      "consequence": "The percentile shown to the user may rise on a birthday. That is fine to display. It must never generate a celebration, a streak, or an improvement notification.",
+      "worst_offenders": "bench_press_ratio_general 20-29 to 30-39 (male p50 drops 1.06 to 0.93). All van_den_hoek tables at the 18-35 to 36-59 boundary, which is a cliff because the bands are so wide."
+    },
+    "celebration_triggers": {
+      "note": "Ordered by strength of story. Percentile is the backing number, never the trigger.",
+      "tiers": [
+        {
+          "id": "age_equivalence_gain",
+          "priority": 1,
+          "description": "User's current result now matches or exceeds the p50 for a younger age band of their own sex.",
+          "example_copy": "Your VO2 max now matches the median 42-year-old.",
+          "requires": "Metric must have at least three age bands. Compute the youngest band whose p50 the user meets or beats.",
+          "cooldown_days": 90
+        },
+        {
+          "id": "category_crossing",
+          "priority": 2,
+          "description": "User crosses into a higher classification_bands.acsm_six_band category within their own age and sex bracket.",
+          "example_copy": "You moved from Fair into Average for your age group.",
+          "requires": "Crossing must survive the minimum_detectable_change check. Fire once per category per direction.",
+          "cooldown_days": 30
+        },
+        {
+          "id": "absolute_improvement",
+          "priority": 3,
+          "description": "Raw result improved by at least the metric's minimum_detectable_change since the last valid test.",
+          "example_copy": "Grip strength up 6 kg since March.",
+          "requires": "Same protocol, same device where requires_same_device is true.",
+          "cooldown_days": 0,
+          "note": "This is the floor. It always works, including for users whose percentile barely moves. Beginners and older users will live here."
+        }
+      ],
+      "hard_blocks": [
+        "Never fire on a change smaller than minimum_detectable_change. That is noise, not progress.",
+        "Never fire on an age band transition (see age_band_transition).",
+        "Never fire on a metric where eligibility.celebration_eligible is false.",
+        "Never fire on a value derived through derived_lift_ratios (tier 3). Those are estimates and must not carry a progress claim.",
+        "Never fire when the user's age is outside the metric's eligible range.",
+        "Never fire on a female push-up result logged as standard rather than modified knee.",
+        "Never fire on a grip result taken with a different dynamometer model than the baseline."
+      ],
+      "rate_limit": "At most one celebration per metric per session, and at most two across all metrics per session. Fire the highest-priority eligible trigger only."
+    },
+    "tier_policy": {
+      "1": "Scoreable and celebratable. May be described outwardly as reference standards.",
+      "2": "Scoreable and celebratable, but the population caveat must accompany any user-facing percentile. Do not use as the default scale for general-population users.",
+      "3": "Estimation scaffolding only. Not scoreable, not celebratable, never surfaced as a standard."
+    },
+    "input_requirements": {
+      "units": "Store and compute in metric (kg, cm). Convert at the display layer only. All tables in this file are metric or unitless ratios.",
+      "bodyweight": "For any metric where eligibility.bodyweight_required is true, use the bodyweight recorded AT THE TIME OF THE TEST, not the user's current bodyweight. Recomputing an old lift against a new bodyweight fabricates progress or erases it.",
+      "sex": "These tables are sex-stratified as published (male/female). If the app supports other values, decide the fallback explicitly rather than defaulting silently."
+    }
+  },
+  "bodyweight_normalization": {
+    "description": "How each metric handles body mass, and which way the residual bias runs. No formula corrects these; document them in copy instead of silently adjusting.",
+    "per_metric": {
+      "vo2max": {
+        "handling": "divided_by_kg",
+        "bias": "A user who loses fat mass with no cardiovascular change scores higher. The improvement is real for outcomes but is body composition, not aerobic adaptation. Say so when explaining a score change or users will credit the wrong training."
+      },
+      "grip_strength": {
+        "handling": "absolute",
+        "bias": "Unadjusted. Relative grip (grip/bodyweight) shows a stronger association with mortality than absolute grip in several analyses, and norms exist for both. Worth a product decision: absolute is what is implemented here."
+      },
+      "1rm_ratio_metrics": {
+        "applies_to": [
+          "bench_press_ratio_general",
+          "bench_press_1rm_powerlifting",
+          "back_squat_1rm",
+          "deadlift_1rm"
+        ],
+        "handling": "divided_by_bodyweight_linear",
+        "bias": "Muscle force scales closer to bodyweight^0.67 than bodyweight^1, so linear division flatters lighter lifters and penalizes heavier ones.",
+        "why_not_fixed": "Allometric or coefficient systems (IPF GL, DOTS) correct this, but the source percentiles are published as linear ratios. Rescaling the metric invalidates the lookup. Accept the bias or lose the validated table; there is no option that gives both."
+      },
+      "bodyweight_loaded_tests": {
+        "applies_to": [
+          "push_ups",
+          "chair_stand_30s"
+        ],
+        "handling": "none",
+        "bias": "A heavier user performs more mechanical work per rep and is scored identically. No published correction exists. Handle in copy, not in a formula."
+      }
+    }
+  },
+  "metrics": {
+    "vo2max": {
+      "label": "VO2 max",
+      "unit": "ml/kg/min",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "friend_2022",
+      "protocol": "Directly measured maximal oxygen uptake via treadmill cardiopulmonary exercise test with metabolic cart.",
+      "notes": "FRIEND is the modern US reference and the recommended default. Wearable estimates typically sit within 3-5 ml/kg/min of a lab value; treat them as estimates, not measurements.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 20,
+        "age_max": null,
+        "bodyweight_required": false,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 2.5,
+        "unit": "ml/kg/min",
+        "basis": "pragmatic",
+        "note": "Lab CPET test-retest variability is roughly 5%. Consumer wearable estimates are far noisier; use 4.0 if the source is a wearable."
+      },
+      "age_bands": [
+        "20-29",
+        "30-39",
+        "40-49",
+        "50-59",
+        "60-69",
+        "70-79",
+        "80+"
+      ],
+      "data": {
+        "male": {
+          "20-29": {
+            "5": 31.1,
+            "25": 37.1,
+            "50": 42.5,
+            "75": 49.0,
+            "95": 57.0
+          },
+          "30-39": {
+            "5": 28.7,
+            "25": 34.5,
+            "50": 40.0,
+            "75": 46.0,
+            "95": 54.3
+          },
+          "40-49": {
+            "5": 25.5,
+            "25": 31.3,
+            "50": 37.0,
+            "75": 43.0,
+            "95": 51.5
+          },
+          "50-59": {
+            "5": 23.5,
+            "25": 29.4,
+            "50": 35.2,
+            "75": 41.0,
+            "95": 49.7
+          },
+          "60-69": {
+            "5": 20.3,
+            "25": 25.7,
+            "50": 31.0,
+            "75": 36.7,
+            "95": 45.0
+          },
+          "70-79": {
+            "5": 17.0,
+            "25": 21.8,
+            "50": 26.5,
+            "75": 32.0,
+            "95": 40.2
+          },
+          "80+": {
+            "5": 14.0,
+            "25": 18.0,
+            "50": 22.0,
+            "75": 27.0,
+            "95": 35.0
+          }
+        },
+        "female": {
+          "20-29": {
+            "5": 24.3,
+            "25": 29.7,
+            "50": 35.2,
+            "75": 41.0,
+            "95": 49.6
+          },
+          "30-39": {
+            "5": 22.0,
+            "25": 27.2,
+            "50": 32.3,
+            "75": 38.0,
+            "95": 46.5
+          },
+          "40-49": {
+            "5": 19.5,
+            "25": 24.5,
+            "50": 29.5,
+            "75": 35.0,
+            "95": 43.5
+          },
+          "50-59": {
+            "5": 17.5,
+            "25": 22.3,
+            "50": 27.0,
+            "75": 32.5,
+            "95": 41.0
+          },
+          "60-69": {
+            "5": 15.0,
+            "25": 19.3,
+            "50": 23.5,
+            "75": 28.5,
+            "95": 36.8
+          },
+          "70-79": {
+            "5": 12.5,
+            "25": 16.3,
+            "50": 20.0,
+            "75": 24.5,
+            "95": 32.0
+          },
+          "80+": {
+            "5": 10.0,
+            "25": 13.2,
+            "50": 16.5,
+            "75": 20.5,
+            "95": 27.5
+          }
+        }
+      }
+    },
+    "vo2max_cooper_acsm": {
+      "label": "VO2 max (Cooper / ACSM alternate)",
+      "unit": "ml/kg/min",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "cooper_acls",
+      "protocol": "Maximal treadmill test with open-circuit spirometry.",
+      "notes": "The legacy table most consumer wearables and 'fitness age' features are calibrated against. Runs 3-6 ml/kg/min higher than FRIEND at the median because the cohort is self-selected preventive-health patients. Included so the app can explain to a user why their watch disagrees with the primary table. Do not mix with FRIEND in the same scoring pass.",
+      "available_percentiles": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        90,
+        95
+      ],
+      "eligibility": {
+        "age_min": 20,
+        "age_max": 79,
+        "bodyweight_required": false,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": false,
+        "celebration_block_reason": "Explanatory/alternate table only. Never score or celebrate against this; it exists to explain wearable disagreement."
+      },
+      "minimum_detectable_change": {
+        "value": 2.5,
+        "unit": "ml/kg/min",
+        "basis": "pragmatic",
+        "note": "Same as primary VO2 max table."
+      },
+      "age_bands": [
+        "20-29",
+        "30-39",
+        "40-49",
+        "50-59",
+        "60-69",
+        "70-79"
+      ],
+      "data": {
+        "male": {
+          "20-29": {
+            "5": 29.0,
+            "10": 32.1,
+            "25": 40.1,
+            "50": 48.0,
+            "75": 55.2,
+            "90": 61.8,
+            "95": 66.3
+          },
+          "30-39": {
+            "5": 27.2,
+            "10": 30.2,
+            "25": 35.9,
+            "50": 42.4,
+            "75": 49.2,
+            "90": 56.5,
+            "95": 59.8
+          },
+          "40-49": {
+            "5": 24.2,
+            "10": 26.8,
+            "25": 31.9,
+            "50": 37.8,
+            "75": 45.0,
+            "90": 52.1,
+            "95": 55.6
+          },
+          "50-59": {
+            "5": 20.9,
+            "10": 22.8,
+            "25": 27.1,
+            "50": 32.6,
+            "75": 39.7,
+            "90": 45.6,
+            "95": 50.7
+          },
+          "60-69": {
+            "5": 17.4,
+            "10": 19.8,
+            "25": 23.7,
+            "50": 28.2,
+            "75": 34.5,
+            "90": 40.3,
+            "95": 43.0
+          },
+          "70-79": {
+            "5": 16.3,
+            "10": 17.1,
+            "25": 20.4,
+            "50": 24.4,
+            "75": 30.4,
+            "90": 36.6,
+            "95": 39.7
+          }
+        },
+        "female": {
+          "20-29": {
+            "5": 21.7,
+            "10": 23.9,
+            "25": 30.5,
+            "50": 37.6,
+            "75": 44.7,
+            "90": 51.3,
+            "95": 56.0
+          },
+          "30-39": {
+            "5": 19.0,
+            "10": 20.9,
+            "25": 25.3,
+            "50": 30.2,
+            "75": 36.1,
+            "90": 41.4,
+            "95": 45.8
+          },
+          "40-49": {
+            "5": 17.0,
+            "10": 18.8,
+            "25": 22.1,
+            "50": 26.7,
+            "75": 32.4,
+            "90": 38.4,
+            "95": 41.7
+          },
+          "50-59": {
+            "5": 16.0,
+            "10": 17.3,
+            "25": 19.9,
+            "50": 23.4,
+            "75": 27.6,
+            "90": 32.0,
+            "95": 35.9
+          },
+          "60-69": {
+            "5": 13.4,
+            "10": 14.6,
+            "25": 17.2,
+            "50": 20.0,
+            "75": 23.8,
+            "90": 27.0,
+            "95": 29.4
+          },
+          "70-79": {
+            "5": 13.1,
+            "10": 13.6,
+            "25": 15.6,
+            "50": 18.3,
+            "75": 20.8,
+            "90": 23.1,
+            "95": 24.1
+          }
+        }
+      }
+    },
+    "grip_strength": {
+      "label": "Handgrip strength",
+      "unit": "kg",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "igrips_2025",
+      "protocol": "Hand dynamometer, dominant hand, best of two or three maximal trials.",
+      "notes": "Strongest single validated strength metric available: n=2.4M, 5-year bands, spans 20 to 100+. Independently associated with sarcopenia, frailty and all-cause mortality, which makes it the best-supported strength input for a longevity product. P25 and P75 are interpolated from source P20/P30 and P70/P80.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 20,
+        "age_max": null,
+        "bodyweight_required": false,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true,
+        "requires_same_device": true
+      },
+      "minimum_detectable_change": {
+        "value": 5.0,
+        "unit": "kg",
+        "basis": "pragmatic",
+        "note": "Jamar and Smedley dynamometers disagree by 3.5-4 kg on the same person. Device must be identical across tests or the comparison is invalid."
+      },
+      "age_bands": [
+        "100+",
+        "20-24",
+        "25-29",
+        "30-34",
+        "35-39",
+        "40-44",
+        "45-49",
+        "50-54",
+        "55-59",
+        "60-64",
+        "65-69",
+        "70-74",
+        "75-79",
+        "80-84",
+        "85-89",
+        "90-94",
+        "95-99"
+      ],
+      "data": {
+        "male": {
+          "20-24": {
+            "5": 33.9,
+            "25": 41.9,
+            "50": 48.0,
+            "75": 54.5,
+            "95": 63.6
+          },
+          "25-29": {
+            "5": 35.5,
+            "25": 43.5,
+            "50": 49.3,
+            "75": 55.3,
+            "95": 64.0
+          },
+          "30-34": {
+            "5": 35.0,
+            "25": 43.6,
+            "50": 49.7,
+            "75": 55.9,
+            "95": 64.9
+          },
+          "35-39": {
+            "5": 33.8,
+            "25": 43.0,
+            "50": 49.5,
+            "75": 56.0,
+            "95": 65.3
+          },
+          "40-44": {
+            "5": 32.3,
+            "25": 42.0,
+            "50": 48.8,
+            "75": 55.5,
+            "95": 65.1
+          },
+          "45-49": {
+            "5": 30.6,
+            "25": 40.6,
+            "50": 47.6,
+            "75": 54.5,
+            "95": 64.4
+          },
+          "50-54": {
+            "5": 28.9,
+            "25": 39.0,
+            "50": 46.2,
+            "75": 53.2,
+            "95": 63.1
+          },
+          "55-59": {
+            "5": 27.2,
+            "25": 37.2,
+            "50": 44.4,
+            "75": 51.5,
+            "95": 61.4
+          },
+          "60-64": {
+            "5": 25.5,
+            "25": 35.2,
+            "50": 42.4,
+            "75": 49.5,
+            "95": 59.3
+          },
+          "65-69": {
+            "5": 23.7,
+            "25": 33.1,
+            "50": 40.1,
+            "75": 47.2,
+            "95": 56.8
+          },
+          "70-74": {
+            "5": 21.9,
+            "25": 30.9,
+            "50": 37.7,
+            "75": 44.7,
+            "95": 54.1
+          },
+          "75-79": {
+            "5": 20.0,
+            "25": 28.4,
+            "50": 35.1,
+            "75": 41.9,
+            "95": 51.1
+          },
+          "80-84": {
+            "5": 18.0,
+            "25": 25.9,
+            "50": 32.3,
+            "75": 39.0,
+            "95": 48.0
+          },
+          "85-89": {
+            "5": 15.9,
+            "25": 23.2,
+            "50": 29.4,
+            "75": 35.9,
+            "95": 44.6
+          },
+          "90-94": {
+            "5": 13.7,
+            "25": 20.4,
+            "50": 26.3,
+            "75": 32.7,
+            "95": 41.2
+          },
+          "95-99": {
+            "5": 11.3,
+            "25": 17.6,
+            "50": 23.1,
+            "75": 29.4,
+            "95": 37.5
+          },
+          "100+": {
+            "5": 8.8,
+            "25": 14.6,
+            "50": 19.8,
+            "75": 25.9,
+            "95": 33.8
+          }
+        },
+        "female": {
+          "20-24": {
+            "5": 19.7,
+            "25": 24.9,
+            "50": 28.6,
+            "75": 32.6,
+            "95": 39.1
+          },
+          "25-29": {
+            "5": 20.0,
+            "25": 25.4,
+            "50": 29.4,
+            "75": 33.6,
+            "95": 39.7
+          },
+          "30-34": {
+            "5": 19.6,
+            "25": 25.4,
+            "50": 29.7,
+            "75": 34.2,
+            "95": 40.4
+          },
+          "35-39": {
+            "5": 19.0,
+            "25": 25.1,
+            "50": 29.7,
+            "75": 34.3,
+            "95": 40.8
+          },
+          "40-44": {
+            "5": 18.3,
+            "25": 24.8,
+            "50": 29.4,
+            "75": 34.1,
+            "95": 40.8
+          },
+          "45-49": {
+            "5": 17.6,
+            "25": 24.1,
+            "50": 28.9,
+            "75": 33.6,
+            "95": 40.4
+          },
+          "50-54": {
+            "5": 16.9,
+            "25": 23.4,
+            "50": 28.2,
+            "75": 32.9,
+            "95": 39.7
+          },
+          "55-59": {
+            "5": 16.1,
+            "25": 22.6,
+            "50": 27.3,
+            "75": 31.9,
+            "95": 38.6
+          },
+          "60-64": {
+            "5": 15.2,
+            "25": 21.6,
+            "50": 26.2,
+            "75": 30.8,
+            "95": 37.4
+          },
+          "65-69": {
+            "5": 14.3,
+            "25": 20.6,
+            "50": 25.0,
+            "75": 29.4,
+            "95": 35.8
+          },
+          "70-74": {
+            "5": 13.2,
+            "25": 19.3,
+            "50": 23.6,
+            "75": 27.9,
+            "95": 34.1
+          },
+          "75-79": {
+            "5": 12.0,
+            "25": 17.9,
+            "50": 22.1,
+            "75": 26.2,
+            "95": 32.2
+          },
+          "80-84": {
+            "5": 10.7,
+            "25": 16.4,
+            "50": 20.4,
+            "75": 24.4,
+            "95": 30.2
+          },
+          "85-89": {
+            "5": 9.3,
+            "25": 14.8,
+            "50": 18.6,
+            "75": 22.4,
+            "95": 28.0
+          },
+          "90-94": {
+            "5": 7.8,
+            "25": 13.1,
+            "50": 16.7,
+            "75": 20.4,
+            "95": 25.7
+          },
+          "95-99": {
+            "5": 6.1,
+            "25": 11.1,
+            "50": 14.6,
+            "75": 18.1,
+            "95": 23.2
+          },
+          "100+": {
+            "5": 4.2,
+            "25": 9.1,
+            "50": 12.4,
+            "75": 15.7,
+            "95": 20.6
+          }
+        }
+      }
+    },
+    "bench_press_ratio_general": {
+      "label": "Bench press, machine (relative to bodyweight)",
+      "unit": "ratio_1rm_to_bodyweight",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "cooper_monograph_2013",
+      "protocol": "1RM on a Universal DVR (dynamic variable resistance) machine, divided by bodyweight.",
+      "notes": "RECOMMENDED DEFAULT for scoring general-population users on horizontal press. Machine protocol, so it is not numerically interchangeable with a free-weight barbell 1RM, but the population is a far better match for SFY users than competitive powerlifters. Female 60+ P95 (0.72) sits above the 50-59 P95 (0.68); this is a sample-size artifact in the source, not a real reversal.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 20,
+        "age_max": null,
+        "bodyweight_required": true,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 0.05,
+        "unit": "pct_of_value",
+        "basis": "pragmatic",
+        "note": "1RM test-retest is roughly 2-5%. Require a 5% change in the ratio."
+      },
+      "age_bands": [
+        "20-29",
+        "30-39",
+        "40-49",
+        "50-59",
+        "60+"
+      ],
+      "data": {
+        "male": {
+          "20-29": {
+            "5": 0.72,
+            "25": 0.9,
+            "50": 1.06,
+            "75": 1.26,
+            "95": 1.63
+          },
+          "30-39": {
+            "5": 0.65,
+            "25": 0.81,
+            "50": 0.93,
+            "75": 1.08,
+            "95": 1.35
+          },
+          "40-49": {
+            "5": 0.59,
+            "25": 0.74,
+            "50": 0.84,
+            "75": 0.96,
+            "95": 1.2
+          },
+          "50-59": {
+            "5": 0.53,
+            "25": 0.66,
+            "50": 0.75,
+            "75": 0.87,
+            "95": 1.05
+          },
+          "60+": {
+            "5": 0.49,
+            "25": 0.6,
+            "50": 0.68,
+            "75": 0.79,
+            "95": 0.94
+          }
+        },
+        "female": {
+          "20-29": {
+            "5": 0.44,
+            "25": 0.53,
+            "50": 0.65,
+            "75": 0.77,
+            "95": 1.01
+          },
+          "30-39": {
+            "5": 0.39,
+            "25": 0.49,
+            "50": 0.57,
+            "75": 0.65,
+            "95": 0.82
+          },
+          "40-49": {
+            "5": 0.35,
+            "25": 0.45,
+            "50": 0.52,
+            "75": 0.6,
+            "95": 0.77
+          },
+          "50-59": {
+            "5": 0.31,
+            "25": 0.41,
+            "50": 0.46,
+            "75": 0.53,
+            "95": 0.68
+          },
+          "60+": {
+            "5": 0.26,
+            "25": 0.39,
+            "50": 0.45,
+            "75": 0.53,
+            "95": 0.72
+          }
+        }
+      }
+    },
+    "bench_press_1rm_powerlifting": {
+      "label": "Barbell bench press 1RM (relative to bodyweight)",
+      "unit": "ratio_1rm_to_bodyweight",
+      "direction": "higher_is_better",
+      "tier": 2,
+      "source": "van_den_hoek_2024",
+      "protocol": "Competition bench press, paused on chest, raw/unequipped, drug-tested meets.",
+      "notes": "TRAINED-ATHLETE SCALE. A general-population user will score near the floor here. Use as an aspirational ceiling or an advanced-user track, not as the default scoring scale. Age bands follow UN classifications and are very wide.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 12,
+        "age_max": null,
+        "bodyweight_required": true,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 0.05,
+        "unit": "pct_of_value",
+        "basis": "pragmatic"
+      },
+      "age_bands": [
+        "12-17",
+        "18-35",
+        "36-59",
+        "60-79",
+        "80+"
+      ],
+      "data": {
+        "male": {
+          "12-17": {
+            "5": 0.85,
+            "25": 1.04,
+            "50": 1.24,
+            "75": 1.44,
+            "95": 1.63
+          },
+          "18-35": {
+            "5": 1.19,
+            "25": 1.36,
+            "50": 1.56,
+            "75": 1.76,
+            "95": 1.96
+          },
+          "36-59": {
+            "5": 1.13,
+            "25": 1.31,
+            "50": 1.51,
+            "75": 1.72,
+            "95": 1.92
+          },
+          "60-79": {
+            "5": 0.88,
+            "25": 1.05,
+            "50": 1.23,
+            "75": 1.42,
+            "95": 1.6
+          },
+          "80+": {
+            "5": 0.61,
+            "25": 0.76,
+            "50": 0.93,
+            "75": 1.15,
+            "95": 1.31
+          }
+        },
+        "female": {
+          "12-17": {
+            "5": 0.56,
+            "25": 0.67,
+            "50": 0.81,
+            "75": 0.97,
+            "95": 1.14
+          },
+          "18-35": {
+            "5": 0.67,
+            "25": 0.8,
+            "50": 0.96,
+            "75": 1.15,
+            "95": 1.35
+          },
+          "36-59": {
+            "5": 0.62,
+            "25": 0.74,
+            "50": 0.9,
+            "75": 1.09,
+            "95": 1.28
+          },
+          "60-79": {
+            "5": 0.49,
+            "25": 0.59,
+            "50": 0.72,
+            "75": 0.89,
+            "95": 1.04
+          },
+          "80+": {
+            "5": 0.41,
+            "25": 0.44,
+            "50": 0.54,
+            "75": 0.68,
+            "95": 0.92
+          }
+        }
+      }
+    },
+    "back_squat_1rm": {
+      "label": "Back squat 1RM (relative to bodyweight)",
+      "unit": "ratio_1rm_to_bodyweight",
+      "direction": "higher_is_better",
+      "tier": 2,
+      "source": "van_den_hoek_2024",
+      "protocol": "Competition back squat to full depth (hip crease below top of knee), raw/unequipped, drug-tested meets.",
+      "notes": "TRAINED-ATHLETE SCALE. This is the only large published age-and-sex stratified squat dataset in existence. There is no general-population equivalent. See derived_general_population_offsets for the recommended workaround.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 12,
+        "age_max": null,
+        "bodyweight_required": true,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 0.05,
+        "unit": "pct_of_value",
+        "basis": "pragmatic"
+      },
+      "age_bands": [
+        "12-17",
+        "18-35",
+        "36-59",
+        "60-79",
+        "80+"
+      ],
+      "data": {
+        "male": {
+          "12-17": {
+            "5": 1.32,
+            "25": 1.6,
+            "50": 1.92,
+            "75": 2.23,
+            "95": 2.5
+          },
+          "18-35": {
+            "5": 1.75,
+            "25": 2.0,
+            "50": 2.28,
+            "75": 2.56,
+            "95": 2.83
+          },
+          "36-59": {
+            "5": 1.48,
+            "25": 1.74,
+            "50": 2.03,
+            "75": 2.31,
+            "95": 2.58
+          },
+          "60-79": {
+            "5": 1.04,
+            "25": 1.3,
+            "50": 1.62,
+            "75": 1.91,
+            "95": 2.16
+          },
+          "80+": {
+            "5": 0.52,
+            "25": 0.85,
+            "50": 1.11,
+            "75": 1.47,
+            "95": 1.72
+          }
+        },
+        "female": {
+          "12-17": {
+            "5": 1.01,
+            "25": 1.21,
+            "50": 1.45,
+            "75": 1.71,
+            "95": 1.95
+          },
+          "18-35": {
+            "5": 1.23,
+            "25": 1.46,
+            "50": 1.72,
+            "75": 1.99,
+            "95": 2.26
+          },
+          "36-59": {
+            "5": 1.01,
+            "25": 1.24,
+            "50": 1.51,
+            "75": 1.78,
+            "95": 2.05
+          },
+          "60-79": {
+            "5": 0.72,
+            "25": 0.93,
+            "50": 1.17,
+            "75": 1.42,
+            "95": 1.65
+          },
+          "80+": {
+            "5": 0.29,
+            "25": 0.41,
+            "50": 0.67,
+            "75": 0.94,
+            "95": 1.01
+          }
+        }
+      }
+    },
+    "deadlift_1rm": {
+      "label": "Deadlift 1RM (relative to bodyweight)",
+      "unit": "ratio_1rm_to_bodyweight",
+      "direction": "higher_is_better",
+      "tier": 2,
+      "source": "van_den_hoek_2024",
+      "protocol": "Conventional or sumo deadlift, lifter's choice, no straps or supportive equipment, drug-tested meets.",
+      "notes": "TRAINED-ATHLETE SCALE. Same caveats as squat and bench from this source.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 12,
+        "age_max": null,
+        "bodyweight_required": true,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 0.05,
+        "unit": "pct_of_value",
+        "basis": "pragmatic"
+      },
+      "age_bands": [
+        "12-17",
+        "18-35",
+        "36-59",
+        "60-79",
+        "80+"
+      ],
+      "data": {
+        "male": {
+          "12-17": {
+            "5": 1.61,
+            "25": 1.93,
+            "50": 2.28,
+            "75": 2.6,
+            "95": 2.9
+          },
+          "18-35": {
+            "5": 2.03,
+            "25": 2.31,
+            "50": 2.63,
+            "75": 2.95,
+            "95": 3.25
+          },
+          "36-59": {
+            "5": 1.75,
+            "25": 2.02,
+            "50": 2.34,
+            "75": 2.66,
+            "95": 2.98
+          },
+          "60-79": {
+            "5": 1.42,
+            "25": 1.68,
+            "50": 2.02,
+            "75": 2.35,
+            "95": 2.64
+          },
+          "80+": {
+            "5": 0.96,
+            "25": 1.18,
+            "50": 1.5,
+            "75": 1.95,
+            "95": 2.3
+          }
+        },
+        "female": {
+          "12-17": {
+            "5": 1.26,
+            "25": 1.49,
+            "50": 1.76,
+            "75": 2.04,
+            "95": 2.3
+          },
+          "18-35": {
+            "5": 1.49,
+            "25": 1.75,
+            "50": 2.05,
+            "75": 2.37,
+            "95": 2.66
+          },
+          "36-59": {
+            "5": 1.32,
+            "25": 1.57,
+            "50": 1.88,
+            "75": 2.2,
+            "95": 2.51
+          },
+          "60-79": {
+            "5": 1.11,
+            "25": 1.33,
+            "50": 1.6,
+            "75": 1.91,
+            "95": 2.19
+          },
+          "80+": {
+            "5": 0.61,
+            "25": 0.73,
+            "50": 1.16,
+            "75": 1.55,
+            "95": 1.68
+          }
+        }
+      }
+    },
+    "push_ups": {
+      "label": "Push-ups (max reps)",
+      "unit": "reps",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "csep_path_2000",
+      "protocol": "Maximum consecutive push-ups to fatigue. CSEP-PATH uses the modified knee position for women; men use the standard position.",
+      "notes": "PROTOCOL ASYMMETRY: female values are knee push-ups. If the app scores women on standard push-ups against this table it will systematically overstate their percentile. Either enforce the knee variant for female scoring or drop the female table. Adult norms cover ages 20-69 only; no peer-reviewed push-up norms exist for 70+. Adult percentiles are estimated from the source's five category boundaries, so treat them as close approximations rather than exact.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 20,
+        "age_max": 69,
+        "bodyweight_required": false,
+        "protocol_varies_by_sex": true,
+        "celebration_eligible": true,
+        "sex_protocol": {
+          "male": "standard",
+          "female": "modified_knee"
+        },
+        "protocol_enforcement": "HARD: female results MUST be recorded as modified knee push-ups. If the logged variant is standard, do not score against the female table and do not celebrate."
+      },
+      "minimum_detectable_change": {
+        "value": 3,
+        "unit": "reps",
+        "basis": "pragmatic"
+      },
+      "age_bands": [
+        "20-29",
+        "30-39",
+        "40-49",
+        "50-59",
+        "60-69"
+      ],
+      "data": {
+        "male": {
+          "20-29": {
+            "5": 8,
+            "25": 22,
+            "50": 25,
+            "75": 29,
+            "95": 40
+          },
+          "30-39": {
+            "5": 5,
+            "25": 17,
+            "50": 19,
+            "75": 22,
+            "95": 35
+          },
+          "40-49": {
+            "5": 4,
+            "25": 13,
+            "50": 15,
+            "75": 17,
+            "95": 30
+          },
+          "50-59": {
+            "5": 3,
+            "25": 10,
+            "50": 11,
+            "75": 13,
+            "95": 26
+          },
+          "60-69": {
+            "5": 2,
+            "25": 8,
+            "50": 9,
+            "75": 11,
+            "95": 22
+          }
+        },
+        "female": {
+          "20-29": {
+            "5": 4,
+            "25": 15,
+            "50": 18,
+            "75": 21,
+            "95": 35
+          },
+          "30-39": {
+            "5": 3,
+            "25": 13,
+            "50": 16,
+            "75": 20,
+            "95": 31
+          },
+          "40-49": {
+            "5": 2,
+            "25": 11,
+            "50": 13,
+            "75": 15,
+            "95": 29
+          },
+          "50-59": {
+            "5": 0,
+            "25": 7,
+            "50": 9,
+            "75": 11,
+            "95": 27
+          },
+          "60-69": {
+            "5": 0,
+            "25": 5,
+            "50": 8,
+            "75": 12,
+            "95": 20
+          }
+        }
+      }
+    },
+    "chair_stand_30s": {
+      "label": "30-second chair stand",
+      "unit": "reps",
+      "direction": "higher_is_better",
+      "tier": 1,
+      "source": "rikli_jones_sft",
+      "protocol": "17-inch straight-back chair against a wall, arms crossed over chest. Maximum full stands in 30 seconds. A partial stand at the buzzer counts if past halfway.",
+      "notes": "Best-validated lower-body strength test for the 60+ cohort, and a far better default than a barbell squat for that group. Correlates with fall risk, stair-climbing ability and independence. All five percentiles are source-reported, no interpolation. US sample; a German cohort scored lower, so treat as US-referenced. No reliable norms below age 60.",
+      "available_percentiles": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ],
+      "eligibility": {
+        "age_min": 60,
+        "age_max": 94,
+        "bodyweight_required": false,
+        "protocol_varies_by_sex": false,
+        "celebration_eligible": true
+      },
+      "minimum_detectable_change": {
+        "value": 2,
+        "unit": "reps",
+        "basis": "published_approx",
+        "note": "Reported MDC in older-adult samples is roughly 2-2.6 reps."
+      },
+      "age_bands": [
+        "60-64",
+        "65-69",
+        "70-74",
+        "75-79",
+        "80-84",
+        "85-89",
+        "90-94"
+      ],
+      "data": {
+        "male": {
+          "60-64": {
+            "5": 9,
+            "25": 14,
+            "50": 16,
+            "75": 19,
+            "95": 23
+          },
+          "65-69": {
+            "5": 8,
+            "25": 12,
+            "50": 15,
+            "75": 18,
+            "95": 23
+          },
+          "70-74": {
+            "5": 8,
+            "25": 12,
+            "50": 14,
+            "75": 17,
+            "95": 21
+          },
+          "75-79": {
+            "5": 7,
+            "25": 11,
+            "50": 14,
+            "75": 17,
+            "95": 21
+          },
+          "80-84": {
+            "5": 6,
+            "25": 10,
+            "50": 12,
+            "75": 15,
+            "95": 19
+          },
+          "85-89": {
+            "5": 4,
+            "25": 8,
+            "50": 11,
+            "75": 14,
+            "95": 19
+          },
+          "90-94": {
+            "5": 3,
+            "25": 7,
+            "50": 10,
+            "75": 12,
+            "95": 16
+          }
+        },
+        "female": {
+          "60-64": {
+            "5": 8,
+            "25": 12,
+            "50": 15,
+            "75": 17,
+            "95": 21
+          },
+          "65-69": {
+            "5": 8,
+            "25": 11,
+            "50": 14,
+            "75": 16,
+            "95": 19
+          },
+          "70-74": {
+            "5": 7,
+            "25": 10,
+            "50": 13,
+            "75": 16,
+            "95": 19
+          },
+          "75-79": {
+            "5": 6,
+            "25": 10,
+            "50": 12,
+            "75": 15,
+            "95": 19
+          },
+          "80-84": {
+            "5": 4,
+            "25": 9,
+            "50": 11,
+            "75": 14,
+            "95": 18
+          },
+          "85-89": {
+            "5": 4,
+            "25": 8,
+            "50": 10,
+            "75": 13,
+            "95": 17
+          },
+          "90-94": {
+            "5": 0,
+            "25": 4,
+            "50": 8,
+            "75": 11,
+            "95": 16
+          }
+        }
+      }
+    }
+  },
+  "derived_lift_ratios": {
+    "tier": 3,
+    "validation": "practitioner_heuristic",
+    "warning": "These are strength-and-conditioning rules of thumb, widely used in coaching practice but NOT published normative data. They exist because no age-and-sex stratified norms have ever been published for these lifts. They may be used internally to estimate a percentile from an anchor lift. They must never be surfaced or marketed as validated standards, and any user-facing number derived from them should be labelled an estimate.",
+    "method": "estimated_anchor_1rm = user_lift_1rm / ratio, then score estimated_anchor_1rm against the anchor's validated table.",
+    "ratios": [
+      {
+        "lift": "overhead_press_barbell",
+        "anchor": "bench_press",
+        "ratio_range": [
+          0.6,
+          0.66
+        ],
+        "point_estimate": 0.63,
+        "confidence": "moderate"
+      },
+      {
+        "lift": "incline_bench_press",
+        "anchor": "bench_press",
+        "ratio_range": [
+          0.8,
+          0.85
+        ],
+        "point_estimate": 0.82,
+        "confidence": "moderate"
+      },
+      {
+        "lift": "barbell_row",
+        "anchor": "bench_press",
+        "ratio_range": [
+          0.9,
+          1.0
+        ],
+        "point_estimate": 0.95,
+        "confidence": "low"
+      },
+      {
+        "lift": "front_squat",
+        "anchor": "back_squat",
+        "ratio_range": [
+          0.8,
+          0.85
+        ],
+        "point_estimate": 0.83,
+        "confidence": "moderate"
+      },
+      {
+        "lift": "power_clean",
+        "anchor": "back_squat",
+        "ratio_range": [
+          0.65,
+          0.7
+        ],
+        "point_estimate": 0.68,
+        "confidence": "moderate"
+      },
+      {
+        "lift": "leg_press",
+        "anchor": "back_squat",
+        "ratio_range": [
+          1.8,
+          2.2
+        ],
+        "point_estimate": 2.0,
+        "confidence": "very_low",
+        "caveat": "Machine geometry and sled weight vary enormously between manufacturers. Do not score leg press unless the app knows the specific machine."
+      },
+      {
+        "lift": "romanian_deadlift",
+        "anchor": "deadlift",
+        "ratio_range": [
+          0.6,
+          0.7
+        ],
+        "point_estimate": 0.65,
+        "confidence": "low"
+      },
+      {
+        "lift": "hip_thrust",
+        "anchor": "deadlift",
+        "ratio_range": [
+          0.9,
+          1.2
+        ],
+        "point_estimate": 1.0,
+        "confidence": "very_low"
+      }
+    ],
+    "celebration_eligible": false
+  },
+  "exercise_id_map": {
+    "status": "INCOMPLETE - Derek to supply the app's tracked-exercise list.",
+    "purpose": "Joins the app's own exercise identifiers to a metric in this file. Until populated, nothing in the app can be scored automatically.",
+    "shape": {
+      "<app_exercise_id>": {
+        "metric": "<metric key or null>",
+        "mode": "direct | derived | progression_only",
+        "anchor": "<metric key, derived mode only>",
+        "ratio": "<point_estimate from derived_lift_ratios, derived mode only>"
+      }
+    },
+    "examples": [
+      {
+        "app_exercise_id": "barbell_back_squat",
+        "metric": "back_squat_1rm",
+        "mode": "direct"
+      },
+      {
+        "app_exercise_id": "barbell_overhead_press",
+        "metric": null,
+        "mode": "derived",
+        "anchor": "bench_press_ratio_general",
+        "ratio": 0.63
+      },
+      {
+        "app_exercise_id": "walking_lunge",
+        "metric": null,
+        "mode": "progression_only"
+      }
+    ],
+    "default_for_unmapped": "progression_only"
+  },
+  "known_gaps": {
+    "description": "Exercises with NO published age-and-sex stratified normative data in the general population, as of August 2026.",
+    "no_norms_exist": [
+      "overhead press (barbell or dumbbell)",
+      "pull-up / chin-up (general adult population; military and FitnessGram cutoffs exist but are pass/fail standards, not percentiles)",
+      "barbell row, dumbbell row, lat pulldown",
+      "lunge, split squat, step-up",
+      "leg press, leg extension, leg curl",
+      "biceps curl, triceps extension, lateral raise",
+      "dip",
+      "plank hold (military time standards exist; no general-population percentiles)",
+      "farmer's carry"
+    ],
+    "recommended_response": "For these, either (a) derive from an anchor lift via derived_lift_ratios and label as an estimate, or (b) do not assign a percentile at all and track personal progression only. Option (b) is the defensible choice for anything user-facing that carries a validation claim."
+  },
+  "recommended_default_scoring_map": {
+    "description": "Suggested metric to use for each capability, chosen for population fit rather than for how impressive the number looks.",
+    "cardiorespiratory": "vo2max (FRIEND)",
+    "global_strength_and_longevity_marker": "grip_strength",
+    "upper_body_push_general_user": "bench_press_ratio_general",
+    "upper_body_push_endurance": "push_ups",
+    "upper_body_push_trained_user": "bench_press_1rm_powerlifting",
+    "lower_body_under_60": "back_squat_1rm (with heavy caveat) or personal-progression only",
+    "lower_body_60_plus": "chair_stand_30s",
+    "posterior_chain": "deadlift_1rm (with heavy caveat)"
+  }
+}
