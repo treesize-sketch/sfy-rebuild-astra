@@ -106,45 +106,31 @@ export async function checkAndRecordPR(
   // NEVER PR-tracked — safety net regardless of what the caller passes.
   if (!isTrackedPRName(exercise)) return { isPR: false, e1rm: 0 };
 
-  // ---- rep-PR path (bodyweight: no weight typed) ----
-  if (!w) {
-    if (!isRepPRName(exercise)) return { isPR: false, e1rm: 0 };
-    const key = repPRKey(exercise);
-    const map = existing ?? (await getPRs(uid));
-    const prev = map[key];
-    if (prev && r <= prev.reps) return { isPR: false, e1rm: 0, repPR: true, reps: r, prevReps: prev.reps };
-    const record: PRRecord = { weight: 0, reps: r, e1rm: 0, date: new Date().toISOString() };
-    try {
-      await setDoc(doc(localFirebase().db, "workouts", uid, "meta", "prs"), { records: { [key]: record } }, { merge: true });
-    } catch {
-      throw new Error("Record could not be saved");
-    }
-    return { isPR: true, e1rm: 0, repPR: true, reps: r, prevReps: prev?.reps };
-  }
-
-  // ---- classic weight-PR path ----
-  const est = e1rm(w, r);
-  const map = existing ?? (await getPRs(uid));
-  const prev = map[exercise];
-
-  if (prev && est <= prev.e1rm) return { isPR: false, e1rm: est, prevE1rm: prev.e1rm };
-
-  const record: PRRecord = {
-    weight: Math.round(w * 100) / 100,
-    reps: r,
-    e1rm: est,
-    date: new Date().toISOString(),
-    entered: { value: typed, unit },
-    // Firestore rejects explicit `undefined`, so only include these when known.
-    ...(context?.bodyweightLb != null ? { bodyweightLb: context.bodyweightLb } : {}),
-    ...(context?.age != null ? { ageAtPR: context.age } : {}),
-  };
-  try {
-    await setDoc(doc(localFirebase().db, "workouts", uid, "meta", "prs"), { records: { [exercise]: record } }, { merge: true });
-  } catch {
-    throw new Error("Record could not be saved");
-  }
-  return { isPR: true, e1rm: est, prevE1rm: prev?.e1rm, previous: prev };
+  const repPR = !w;
+  if (w < 0 || r <= 0 || (repPR && !isRepPRName(exercise))) return { isPR: false, e1rm: 0 };
+  const key = repPR ? repPRKey(exercise) : exercise;
+  const est = repPR ? 0 : e1rm(w,r);
+  const date = new Date().toISOString();
+  const { db } = localFirebase();
+  const ref = doc(db, "workouts", uid, "meta", "prs");
+  return runTransaction(db, async tx => {
+    const live = (await tx.get(ref)).data()?.records as PRMap | undefined;
+    const prev = (live ?? existing)?.[key];
+    if (repPR && prev && r <= prev.reps)
+      return { isPR: false, e1rm: 0, repPR, reps: r, prevReps: prev.reps };
+    if (!repPR && prev && est <= prev.e1rm)
+      return { isPR: false, e1rm: est, prevE1rm: prev.e1rm };
+    // Clear stale test-day context while merging only this movement.
+    const record = {
+      weight: Math.round(w * 100) / 100, reps: r, e1rm: est, date,
+      entered: repPR ? deleteField() : { value: typed, unit },
+      bodyweightLb: repPR ? deleteField() : context?.bodyweightLb ?? deleteField(),
+      ageAtPR: repPR ? deleteField() : context?.age ?? deleteField(),
+    };
+    tx.set(ref, { records: { [key]: record } }, { merge: true });
+    return repPR ? { isPR: true, e1rm: 0, repPR, reps: r, prevReps: prev?.reps }
+      : { isPR: true, e1rm: est, prevE1rm: prev?.e1rm, previous: prev };
+  });
 }
 
 /** Drop never-eligible entries from a PR map (display filter). */

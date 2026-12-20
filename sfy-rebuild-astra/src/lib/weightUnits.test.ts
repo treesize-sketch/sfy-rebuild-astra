@@ -26,6 +26,11 @@ const writes: { data: Record<string, unknown> }[] = [];
 vi.mock("./firebase", () => ({ localFirebase: () => ({ db: {} }) }));
 vi.mock("firebase/firestore", () => ({
   doc: () => ({}),
+  deleteField: () => "__DELETE__",
+  runTransaction: async (_db: unknown, run: (tx: unknown) => Promise<unknown>) => run({
+    get: async () => ({ data: () => undefined }),
+    set: (_ref: unknown, data: Record<string, unknown>) => writes.push({data}),
+  }),
   getDoc: async () => ({ exists: () => false }),
   setDoc: async (_ref: unknown, data: Record<string, unknown>) => {
     writes.push({ data });
