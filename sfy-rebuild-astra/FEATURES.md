@@ -12,7 +12,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] **Assessment week (Week 0) and Retest week (Week 22).** Files: `programs/assessment_week.md`, `programs/week22_retest_celebration.md`, `cycleRestartConfirm.ts`. Tests: `assessmentWeek`, `retestWeek`, `cycleRestartConfirm`.
 - [ ] **Beginner on-ramp.** Tests: `onRamp`, `onRampHomeCopy`, `onRampSliderPhaseRing`.
 - [x] **Equipment tier swaps** (deterministic, Derek's playbook). Files: `equipmentTier.ts`. Tests: `equipmentTier`, `equipmentSwapsDerek`, `equipmentSwapFaces`.
-- [ ] **Per-exercise swap menu** (only filmed options, the way back always first). Files: `substituteOptions.ts`. Tests: `substituteOptions`, `declinedMovements`.
+- [x] **Per-exercise swap menu** (only filmed options, the way back always first). Files: `substituteOptions.ts`. Tests: `substituteOptions`, `declinedMovements`.
 - [ ] **Spotter adjustments** (pain, time, missing gear) as a validated mods list, never full regeneration; red flags refer out; "Reset to original" restores the saved snapshot. Files: `adjust.ts`, `adjustPlaybook.ts`, `adjustFallback.ts`, `adjustSegments.ts`, `src/app/api/adjust/route.ts`. Tests: `adjust`, `adjustPlaybook`, `adjustFallback`, `adjustSegments`.
 - [ ] **Saved injuries** shape every surface. Files: `injuries.ts`, `injuryDays.ts`. Tests: `injuries`, `injurySpotter`, `injuryWiring`.
 - [x] **Cooldown and mobility rows** each with a dose and description. Tests: `cooldownRoutine`.
