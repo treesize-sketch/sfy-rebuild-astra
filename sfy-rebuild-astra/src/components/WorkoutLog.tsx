@@ -14,6 +14,9 @@ import { fireFirstSessionComplete, isFirstSessionJustFinished } from "@/lib/funn
 import { trackFirstSessionComplete } from "@/lib/metaPixel";
 import { getChimes } from "@/lib/chimes";
 import { restAfterCompletion } from "@/lib/restTimer";
+import { browseSwap, chooseSwap, type SwapTarget, type SwapDay } from "@/lib/manualSwap";
+import WorkoutAdjust, {type DayChanges} from "./WorkoutAdjust";
+import { checklistMinutes } from "@/lib/warmupMinutes";
 import { finishAll } from "@/lib/finishAll";
 import SessionOneWin from "./SessionOneWin";
 import IntervalTimer from "./IntervalTimer";
@@ -28,6 +31,11 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
   const { dayUnit,last } = workout;
   const [segments,setSegments] = useState(workout.segments);
   const live = useRef(segments);
+  const [changes,setChanges] = useState<DayChanges>(()=>({
+    originalSegments:workout.savedDoc?.originalSegments, declinedMovements:workout.savedDoc?.declinedMovements,
+    injuryCheckedAt:workout.savedDoc?.injuryCheckedAt
+  }));
+  const day = {...changes,segments};
   const [open,setOpen] = useState(segments.findIndex(s => !isSessionFinished({ segments:[s] })));
   const [status,setStatus] = useState("");
   const [warning,setWarning] = useState("");
@@ -47,13 +55,13 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
     sessionOneRef.current = priorFinished?.id === logDocId && priorFinished.count === 0 && !isPreview;
   }, [priorFinished, logDocId, isPreview]);
 
-  function persist(next:Segment[], untick:boolean, record?:()=>Promise<void>, performed=!!record) {
+  function persist(next:Segment[], untick:boolean, record?:()=>Promise<void>, performed=!!record, metadata=changes) {
     if (!user || isPreview) return;
     live.current = next;
     setSegments(next);
     setStatus("Saving…");
     queue.current = queue.current.then(async () => {
-      const saved = await workout.write({ segments:next, weightUnit: dayUnitRef.current },untick);
+      const saved = await workout.write({ ...metadata, segments:next, weightUnit: dayUnitRef.current },untick);
       const finished = !!saved.finishedAt;
       const flipped = finished !== finishedRef.current;
       finishedRef.current = finished;
@@ -115,6 +123,30 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
     return true;
   };
 
+  function revise(result:SwapDay & DayChanges) {
+    if (live.current !== segments || isPreview) return false;
+    const {segments:next,...metadata} = result;
+    const patch = {...changes,...metadata};
+    setChanges(patch);
+    persist(next,false,undefined,false,patch);
+    return true;
+  }
+
+  function swapMenu(target:SwapTarget) {
+    const menu = browseSwap(day,target,profile?.equipmentTier);
+    if (!menu?.options.length) return null;
+    if (menu.locked) return <p className="muted text-sm">Swap unavailable after entry</p>;
+    return <details className="swap" key={target.name}>
+      <summary>Swap exercise</summary>
+      {menu.options.map(choice=><button key={choice.name} type="button" onClick={()=>{
+        try {
+          if (!revise(chooseSwap(day,target,choice.name,profile?.equipmentTier))) throw Error();
+          setWarning("");
+        } catch { setWarning("Workout changed. Reopen the exercise to swap."); }
+      }}>{choice.name}</button>)}
+    </details>;
+  }
+
   function toggleInterval(index:number) {
     const s = live.current[index];
     if (s.kind !== "interval") return;
@@ -127,6 +159,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
   const movements = new Set(rows.filter(r=>r.sets.some(s=>s.completed)).map(r=>r.name)).size;
   return <div className="training">
     {isPreview && <p>Preview only. Your progress will stay unchanged.</p>}
+    {!isPreview && <WorkoutAdjust id={logDocId} day={day} revise={revise}/>}
     <fieldset disabled={isPreview} className="min-w-0">
     <p className="eyebrow">{workout.subtitle} · {dayUnit}</p>
     <p className="muted my-2" role="status">{status}</p>
@@ -138,7 +171,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
           <span>{done ? "✓" : String(n+1).padStart(2,"0")}</span>{s.title}<span>{open===n ? "−" : "+"}</span>
         </button>
         {open===n && (s.kind === "checklist" ? <div>
-          <p className="muted">{s.durationMin} min</p>
+          {checklistMinutes(s)>0 && <p className="muted">{checklistMinutes(s)} min</p>}
           {s.items.map((item,i) => <button key={i} className="check" aria-pressed={item.done} onClick={() => {
             const next = [...live.current];
             const copy = structuredClone(s);
@@ -153,7 +186,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
           <button className="check" aria-pressed={s.completed} onClick={() => toggleInterval(n)}>
             {s.completed ? "Undo interval" : "Mark intervals done"}</button>
         </> :
-          <ExerciseCard segment={s} weightUnit={dayUnit} last={last} edit={edit}/>)}
+          <ExerciseCard segment={s} weightUnit={dayUnit} last={last} edit={edit} swapMenu={swapMenu}/>)}
       </article>;
     })}
     {isSessionFinished({segments}) ? <div className="card"><p>Workout complete</p>

@@ -1,4 +1,5 @@
 "use client";
+import InjuryPromptCard, { showInjuryPrompt } from "@/components/InjuryPromptCard";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
 import { normalizeUnit } from "@/lib/weightUnits";
 import { useAuth } from "@/lib/auth-context";
@@ -7,8 +8,8 @@ import { getPRs, filterTrackedPRs, displayPRWeight, type PRMap } from "@/lib/prs
 import MemberShell, { ProgramCard } from "@/components/MemberShell";
 
 export default function Page() {
-  const { profile } = useAuth();
-  return <MemberShell title="Today"><ProgramCard/><Records/>
+  const { profile,updateProfile } = useAuth();
+  return <MemberShell title="Today"><ProgramCard/><InjuryPromptCard offer={showInjuryPrompt(profile)} injuries={profile?.injuries} onSave={updateProfile}/><Records/>
     <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)}/>
   </MemberShell>;
 }

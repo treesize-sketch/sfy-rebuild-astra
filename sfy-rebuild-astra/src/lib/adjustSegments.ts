@@ -1,3 +1,4 @@
+import { checklistMinutes } from "./warmupMinutes";
 // adjustSegments.ts — Spotter adjustments for ENGINE (segment-based) days.
 //
 // Why this exists: the adjust pipeline (adjust.ts) hard-validates Derek's
@@ -76,7 +77,7 @@ export function flattenSegments(segments: Segment[]): FlatSegments {
         sets: [],
         rest: "0s",
         // The warmup estimator reads "<N> min" from the cue — keep that format.
-        coachingCue: `${seg.durationMin} min — ${seg.subtitle || seg.items.map((i) => i.label).join(", ")}`,
+        coachingCue: `${checklistMinutes(seg)} min — ${seg.subtitle || seg.items.map((i) => i.label).join(", ")}`,
       });
       refs.push({ segIdx, part: "seg" });
       return;
@@ -164,7 +165,7 @@ export function applyResultToSegments(
         return;
       }
       const m = fin.coachingCue.match(/(\d{1,2})\s*min/i);
-      if (m) seg.durationMin = Math.min(seg.durationMin, parseInt(m[1], 10));
+      if (m) seg.durationMin = Math.min(checklistMinutes(seg), parseInt(m[1], 10));
       return;
     }
     if (seg.kind === "exercises") {

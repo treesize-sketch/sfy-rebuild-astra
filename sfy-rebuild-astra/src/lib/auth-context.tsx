@@ -5,7 +5,7 @@ import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "fireb
 import { localFirebase } from "./firebase";
 import { clearSignedOutPersonalState } from "./guestOnboarding";
 import { clearLastSetsCache } from "./lastSetsStore";
-import { loadProfile } from "@/stores/profile";
+import { loadProfile, patchProfile } from "@/stores/profile";
 import type { UserProfile } from "./profile";
 
 type Account = {
@@ -15,6 +15,7 @@ type Account = {
   error: boolean;
   signOutUser: () => Promise<void>;
   refresh: () => void;
+  updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust">)=>Promise<void>;
 };
 const Auth = createContext<Account | null>(null);
 
@@ -69,7 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.replace("/");
   };
 
-  return <Auth.Provider value={{ user, profile, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
+  const updateProfile:Account["updateProfile"] = async patch => {
+    const { db,auth } = localFirebase();
+    if (!user || auth.currentUser?.uid !== user.uid) throw Error("Sign in again.");
+    await patchProfile(db,user.uid,patch);
+    if (auth.currentUser?.uid === user.uid) setProfile(p => p && ({...p,...patch}));
+  };
+
+  return <Auth.Provider value={{ user, profile, updateProfile, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
     <div key={user?.uid ?? "guest"}>{children}</div>
   </Auth.Provider>;
 }

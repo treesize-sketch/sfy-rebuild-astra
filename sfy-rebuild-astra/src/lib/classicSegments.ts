@@ -1,3 +1,4 @@
+import { checklistMinutes } from "./warmupMinutes";
 // classicSegments.ts — converts classic (Push/Pull/Drive/Balance) day data into
 // the SAME typed segment model the Engine block renders. This is what makes the
 // workout UI uniform across all blocks: there is ONE renderer (EngineSession),
@@ -474,6 +475,7 @@ export function reconcileChecklists(authored: Segment[], saved: Segment[]): Segm
     const doneByLabel = new Map(s.items.map((i) => [i.label, i.done]));
     return {
       ...auth,
+      ...(s.id === "warmup" && s.durationMin >= 3 && s.durationMin <= checklistMinutes(auth) ? {durationMin:s.durationMin} : {}),
       items: auth.items.map((it) => ({ ...it, done: allDone || !!doneByLabel.get(it.label) })),
     };
   });

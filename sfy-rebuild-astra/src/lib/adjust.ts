@@ -1,3 +1,4 @@
+import { DEFAULT_WARMUP_MINUTES } from "./warmupMinutes";
 // adjust.ts — instant workout modification ("something hurts" / "short on time" /
 // "missing equipment") applying DEREK'S PLAYBOOK (adjustPlaybook.ts). v3:
 // - model returns only a mods list; we apply + hard-validate deterministically
@@ -73,7 +74,7 @@ function restSeconds(rest: string): number {
 export function estimateExerciseMinutes(e: AdjExercise): number {
   if (e.role === "warmup") {
     const m = e.coachingCue.match(/(\d{1,2})\s*min/i);
-    return m ? Math.min(parseInt(m[1], 10), 15) : 10;
+    return m ? Math.min(parseInt(m[1], 10), 15) || DEFAULT_WARMUP_MINUTES : DEFAULT_WARMUP_MINUTES;
   }
   return (e.sets.length * (45 + restSeconds(e.rest))) / 60;
 }
@@ -540,7 +541,8 @@ export function fallbackTimeTrim(
   const target = targetMinutes ?? Math.round(estimateSessionMinutes(original) * 0.66);
   const final: (AdjExercise | null)[] = original.map((e) => ({ ...e, sets: e.sets.map((x) => ({ ...x })) }));
   const live = () => final.filter((e): e is AdjExercise => e != null);
-  const fits = () => estimateSessionMinutes(live()) <= target;
+  // Apply the same strict budget as the route before deciding to stop trimming.
+  const fits = () => live().reduce((n,e) => n + estimateExerciseMinutes(e), 0) <= target;
 
   // Pass 1: accessory/finisher sets → 2, then everything trimmable (incl. core) → 1.
   for (const { floor, includeCore } of [
