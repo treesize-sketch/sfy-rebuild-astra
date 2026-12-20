@@ -54,6 +54,20 @@ try {
   await patchProfile(member, "legacy", { programCursorWeek: 5 });
   await assert.rejects(refreshProgress(member, "legacy", legacy, later), /Program changed/);
   assert.equal((await loadProfile(member, "legacy")).stored.programCursorWeek, 5);
+  const { persistInjuryAction } = requireSdk("../src/stores/injuryAction.ts");
+  const injuryStart = new Date("2026-11-02T00:00:00Z");
+  await persistInjuryAction(member, "legacy", "save_injury", { region: "knee", side: "left" }, injuryStart);
+  await Promise.all([
+    persistInjuryAction(member, "legacy", "save_injury", { region: "knee", side: "left", note: "stairs" }),
+    persistInjuryAction(member, "legacy", "save_injury", { region: "hip" }),
+  ]);
+  const injured = (await loadProfile(member, "legacy")).stored;
+  assert.equal(injured.injuries.length, 2);
+  assert.deepEqual(injured.injuries.find(i => i.region === "knee"),
+    { region: "knee", side: "left", note: "stairs", since: injuryStart.toISOString() });
+  assert.equal(injured.programCursorWeek, 5);
+  await assert.rejects(persistInjuryAction(b, "legacy", "clear_injury", { region: "all" }));
+  assert.deepEqual(await persistInjuryAction(member, "legacy", "clear_injury", { region: "all" }), []);
   const { loadDay } = requireSdk("../src/stores/history.ts");
   const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
   await db.doc("workouts/a/sessions/week2_push_d0").set(history);

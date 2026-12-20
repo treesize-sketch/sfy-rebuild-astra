@@ -1,6 +1,5 @@
 import type { BlockKey } from "./program";
-type SavedInjury = { region: "knee" | "low back" | "shoulder" | "elbow/wrist" | "hip" | "ankle" | "other";
-  side?: "left" | "right" | "both"; note?: string; since: string };
+import type { SavedInjury } from "./injuries";
 type CooperResult = { week: number; distance: number; unit: "m" | "km" | "mi"; vo2max: number; recordedAt: string };
 
 export interface UserProfile {
