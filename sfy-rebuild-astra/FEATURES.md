@@ -26,7 +26,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] **Set logging** with weight/reps inputs, Done, and a faint "last time" placeholder (never prefilled). Files: `lastSets.ts`, `lastSetsStore.ts`, `src/components/setBoxPlaceholder.ts`. Tests: `lastSets`, `setBoxPlaceholder`.
 - [ ] **Voice set logging** ("135 for 8"). Files: `spokenSet.ts`, `src/app/api/parse-set/route.ts`. Tests: `spokenSet`.
 - [ ] **kg or lb entry** (stored in pounds). Tests: `weightUnits`, `weightUnitWiring`.
-- [ ] **PRs**: weight PRs, rep PRs for bodyweight, disclaimers honoured, revoke. Files: `prs.ts`, `prRules.ts`, `prRevoke.ts`. Tests: `prRules`, `prRevoke`, `prRevokeStore`.
+- [x] **PRs**: weight PRs, rep PRs for bodyweight, disclaimers honoured, revoke. Files: `prs.ts`, `prRules.ts`, `prRevoke.ts`. Tests: `prRules`, `prRevoke`, `prRevokeStore`.
 - [ ] **Performance scoring against norms** (squat, bench, deadlift, VO2 only). Files: `performanceScoring.ts`, `scoringProfile.ts`, `bracketCelebration.ts`, `exerciseMetricMap.ts`. Tests: `performanceScoring`, `scoringProfile`.
 - [ ] **VO2 from the 12-minute run (Cooper)**. Files: `vo2Estimate.ts`, `cooperResults.ts`. Tests: `vo2Estimate`, `cooperResults`.
 - [ ] **Streaks and gamification.** Files: `gamification.ts`, `streakVoice.ts`. Tests: `streakVoice`.
