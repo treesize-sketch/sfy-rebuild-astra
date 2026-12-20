@@ -49,7 +49,7 @@ function permitted(input: AdjustRequest, proposal: AdjustResult, floor: number) 
       if (next.prTracked || !findDemoUrl(next.name)) return false;
       const tier = input.profile?.equipmentTier;
       if ((tier === "home_basic" || tier === "bodyweight") &&
-          /leg press|hack squat|machine|cable|barbell|\bbb\b/i.test(next.name)) return false;
+          /leg press|hack squat|machine|cable|(?<!band )pulldown|barbell|\bbb\b/i.test(next.name)) return false;
       if (tier === "bodyweight" && /\b(db|kb|dumbbells?|kettlebells?|bands?|box|bench|ball)\b/i.test(next.name)) return false;
     }
     return true;
