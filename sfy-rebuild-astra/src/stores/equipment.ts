@@ -49,6 +49,18 @@ export function equipClassic(uid: string, tier: EquipmentTier, exercises: Classi
   for (const row of saved?.exercises ?? []) {
     if (!saved?.segments?.length) retain(row.name, "role" in row ? row.cueLines ?? [] : []);
   }
-  const result = current ? prescribeEquipment(exercises, tier, rungs) : applyEquipmentTier(exercises, tier, rungs);
-  return { segments: reopenDay(exercisesToSegments(result.exercises), saved), changes: result.changes };
+  const result = current ? prescribeEquipment(exercises, tier, rungs, true) : applyEquipmentTier(exercises, tier, rungs);
+  const authored = exercisesToSegments(result.exercises);
+  // A tier prescription may carry a way back. It is still an unadjusted day.
+  // Ignore that marker for layout selection only when the current table agrees.
+  const previous = structuredClone(saved);
+  if (previous?.segments && !previous.originalSegments) {
+    const rows = (s: Segment) => s.kind === "exercises" ? s.exercises : s.kind === "superset" ? [s.a, s.b] : [];
+    const automatic = authored.flatMap(rows);
+    for (const e of previous.segments.flatMap(rows)) {
+      if (e.original && automatic.some(a => a.name === e.name && a.original?.name === e.original?.name))
+        delete e.original;
+    }
+  }
+  return { segments: reopenDay(authored, previous), changes: result.changes };
 }

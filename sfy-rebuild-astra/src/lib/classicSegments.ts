@@ -25,6 +25,7 @@ export interface ClassicSet {
 }
 export interface ClassicExercise {
   pairSlot?: number;
+  original?: SegExercise["original"];
   name: string;
   role: string;
   sets: ClassicSet[];
@@ -92,6 +93,7 @@ function toSegExercise(e: ClassicExercise, logType: "weights" | "check"): SegExe
   const intensity = ROLE_LABEL[e.role];
   return {
     name: e.name,
+    ...(e.original ? { original: e.original } : {}),
     ...(intensity ? { intensity } : {}),
     cues: e.cueLines?.length ? [...e.cueLines] : e.coachingCue ? [e.coachingCue] : [],
     logType,

@@ -784,12 +784,12 @@ export function applyEquipmentTier(exercises: ClassicExercise[], tier: Equipment
 // Keep the October playbook intact for old logs and legacy previews.
 export const hipThrustSteps = ["Glute Bridge", "BW Hip Thrust", "Single-Leg Hip Thrust"];
 
-export function prescribeEquipment(exercises: ClassicExercise[], tier: EquipmentTier, rungs?: LadderRungs) {
-  return adapt(exercises, tier, rungs, true);
+export function prescribeEquipment(exercises: ClassicExercise[], tier: EquipmentTier, rungs?: LadderRungs, remember = false) {
+  return adapt(exercises, tier, rungs, true, remember);
 }
 
 function adapt(
-  exercises: ClassicExercise[], tier: EquipmentTier, rungs: LadderRungs | undefined, current: boolean
+  exercises: ClassicExercise[], tier: EquipmentTier, rungs: LadderRungs | undefined, current: boolean, remember = false
 ): { exercises: ClassicExercise[]; changes: string[] } {
   if (tier === "full_gym") return { exercises, changes: [] };
   const changes: string[] = [];
@@ -893,6 +893,9 @@ function adapt(
     const next: ClassicExercise = {
       ...ex,
       name: subName,
+      ...(remember && subName !== ex.name ? { original: {
+        name: ex.name, cues: ex.cueLines ?? (ex.coachingCue ? [ex.coachingCue] : []), prTracked: !!ex.prTracked,
+      } } : {}),
       sets,
       // PR slots survive the swap as the SUB'S own lift; never-eligible names
       // (rows, bands) are filtered by the shared rule.

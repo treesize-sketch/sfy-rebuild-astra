@@ -58,6 +58,9 @@ export function chooseSwap(day: SwapDay, target: SwapTarget, name: string, tier?
     row.cues = choice.cue ? [choice.cue] : [];
     row.prTracked = false;
   }
+  const segment = segments.find(s => s.id === target.segmentId)!;
+  if (segment.kind === "exercises" && segment.title === target.name) segment.title = row.name;
+  if (segment.kind === "superset") segment.subtitle = segment.a.name + " + " + segment.b.name;
   return { segments, originalSegments: day.originalSegments ?? structuredClone(day.segments),
     declinedMovements: refusalsForDay(day) };
 }
