@@ -84,3 +84,5 @@ form input,textarea,.adjust input,.input { display:block; width:100%; min-height
 .phase-cell.skipped { border-style:dashed; }
 .progress-modal { width:min(390px,94vw); padding:0; margin:auto; }
 .progress-modal::backdrop { background:rgba(0,0,0,.7); }
+
+:root { --sfy-green-deep:#072e1c; }

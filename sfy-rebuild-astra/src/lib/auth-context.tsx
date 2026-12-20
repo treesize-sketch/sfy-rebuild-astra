@@ -1,5 +1,6 @@
 "use client";
 
+import { pruneTodayBriefs } from "@/lib/todayBriefCache";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
 import { localFirebase } from "./firebase";
@@ -75,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { db,auth } = localFirebase();
     if (!user || auth.currentUser?.uid !== user.uid) throw Error("Sign in again.");
     await patchProfile(db,user.uid,patch);
+    if ("injuries" in patch) { try { pruneTodayBriefs(localStorage,user.uid); } catch {} }
     if (auth.currentUser?.uid === user.uid) setProfile(p => p && ({...p,...patch}));
   };
 

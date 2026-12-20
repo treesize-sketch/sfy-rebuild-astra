@@ -1,4 +1,12 @@
 "use client";
+import AppTour from "@/components/AppTour";
+import FirstVisitNote from "@/components/FirstVisitNote";
+import { noteKeysToMarkSeen,noteSeenKey,tourSeenKey,shouldStartTour } from "@/lib/appTour";
+import { deviceKeys } from "@/lib/deviceKeys";
+import { blockIntroTitle,blockIntroEyebrow,daysLeftLabel,programLine,consistencyTip } from "@/lib/todayChrome";
+import { readCardioLog } from "@/lib/cardioLog";
+import { briefSessionId,todayBriefKey } from "@/lib/todayBriefCache";
+import { safeParseBrief,type CoachBrief } from "@/lib/brief";
 import Link from "next/link";
 import { collection,getDocs } from "firebase/firestore";
 import { localFirebase } from "@/lib/firebase";
@@ -56,6 +64,9 @@ type Summary = Awaited<ReturnType<typeof refreshProgress>> & {
 function Today(){
   const {user,profile,mergeProgram,refresh}=useAuth();
   const uid=user!.uid;
+  const [tourOpen,setTourOpen]=useState(false);
+  const [showBlockIntro,setShowIntro]=useState(false);
+  const [coach,setCoach]=useState<CoachBrief>();
   const [data,setData]=useState<Summary>();
   const [error,setError]=useState("");
   const [modal,setModal]=useState<"block"|"change"|"restart"|null>(null);
@@ -93,6 +104,13 @@ function Today(){
       if(label===undefined) throw Error("Day unavailable");
       let declined=false;
       try {declined=readCycleRestartDeclined(localStorage,uid,profile.programStartDate);} catch {}
+      const replay=new URLSearchParams(window.location.search).get("tour") === "1";
+      if(replay) window.history.replaceState(null, "", "/dashboard");
+      try {
+        if (replay || shouldStartTour({seen:!!localStorage.getItem(tourSeenKey(uid)),
+          noteSeenToday:!!localStorage.getItem(noteSeenKey("today",uid)),totalCheckIns:game.totalCheckIns})) setTourOpen(true);
+        setShowIntro(next.week>0 && next.week<=22 && !localStorage.getItem(deviceKeys.intro(next.position.block.key,uid)));
+      } catch { if(replay) setTourOpen(true); }
       setData({...next,declined,label,shelvedIds:history.docs.map(d=>d.id),
         streak:game.currentStreak,badges:game.badges.length});
     };
@@ -100,6 +118,48 @@ function Today(){
     return ()=>{active=false;};
   },[uid,profile,version,mergeProgram]);
 
+  useEffect(()=>{
+    if(!user || !profile || !data || data.week!==profile.programCursorWeek || data.week>22) return;
+    const briefTarget=data.week>0 && data.owed==null && data.place.pointer ? {pointer:data.place.pointer} : null;
+    const sessionId=briefTarget ? briefSessionId(briefTarget.pointer,effectiveTimeTier(profile,data.week),profile.equipmentTier??"full_gym") : null;
+    const key=todayBriefKey(user.uid,sessionId);
+    const controller=new AbortController();
+    const {signal}=controller;
+    void (async()=>{
+      let cached:CoachBrief|null=null;
+      try {
+        pruneTodayBriefs(localStorage, user.uid, key);
+        cached=safeParseBrief(localStorage.getItem(key)??"");
+      } catch {}
+      await Promise.resolve();
+      if(signal.aborted) return;
+      setCoach(cached??undefined);
+      if(cached) return;
+      const token=await user.getIdToken();
+      const response=await fetch("/api/today",{method:"POST",signal,
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({session: briefTarget ? briefTarget.pointer : null,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,cardioEntries:readCardioLog(user.uid)})});
+      if(!response.ok) return;
+      const fresh=safeParseBrief(JSON.stringify((await response.json()).brief));
+      if(signal.aborted || !fresh) return;
+      setCoach(fresh);
+      try {localStorage.setItem(key,JSON.stringify(fresh));} catch {}
+    })().catch(()=>{ /* Keep the local focus when the coach is offline. */ });
+    return ()=>controller.abort();
+  },[user,profile,data]);
+
+  const closeTour=()=>{
+    setTourOpen(false);
+    if(user) try {
+      localStorage.setItem(tourSeenKey(user.uid),"1");
+      for(const key of noteKeysToMarkSeen(user.uid)) localStorage.setItem(key,"1");
+    } catch {}
+  };
+  const dismissBlockIntro=()=>{
+    setShowIntro(false);
+    try {localStorage.setItem(deviceKeys.intro(pos.block.key,uid),"1");} catch {}
+  };
   if(error) return <section role="alert" className="card">{error}
     <button className="secondary" onClick={refresh}>Reload progress</button></section>;
   if(!data || data.week!==profile?.programCursorWeek) return <p role="status">Loading your progress…</p>;
@@ -107,7 +167,7 @@ function Today(){
   const block=buildPhaseRing({week:pos.week,blockKey:pos.block.key,onRamp,tier:effectiveTimeTier(profile,week),
     finishedIds,startedIds,shelvedIds});
   const left=daysLeftInBlock(profile.programStartDate,pos,new Date(),onRamp);
-  const {focus}=homeCoachLines({position:pos,onRamp,focus:fallbackFocus({position:pos,onRamp})});
+  const {focus,note}=homeCoachLines({position:pos,onRamp,note:coach?.note,focus:coach?.focus??fallbackFocus({position:pos,onRamp})});
   const dayId=week===0?0:place.pointer?.dayId ?? 0;
   const partial=startedIds.has("week"+week+"_"+pos.block.key+"_d"+dayId);
   const complete=week===23;
@@ -134,10 +194,21 @@ function Today(){
   }
 
   return <div className="space-y-4 mb-4">
+    {tourOpen && <AppTour onClose={closeTour} />}
+    {!tourOpen && <FirstVisitNote screen="today" uid={uid}/>}
+    {showBlockIntro && !tourOpen && (
+      <section className="card"><p className="eyebrow">{blockIntroEyebrow(pos.week===22)}</p>
+        <h2>{blockIntroTitle()}</h2>
+        <p>{(onRamp && onRampIntroWhy(pos.block.key)) || pos.block.why}</p>
+        <button className="btn-ghost" onClick={dismissBlockIntro}>Hide introduction</button>
+      </section>
+    )}
     <div className="flex justify-between items-center">
-      <span className="eyebrow">Week {pos.week} · {pos.block.name}</span>
+      <span className="eyebrow" aria-label={"Week "+pos.week+" · "+pos.block.name}>
+        {programLine(effectiveTimeTier(profile,week),block.grid[0]?.cells.length)}</span>
       <button className="btn-ghost" onClick={()=>{setTarget(Math.max(1,pos.week));setModal("change");}}>Change</button>
     </div>
+    <div data-tour="today">
     {complete ? <section className="card program">
       <h2>{canRestart?"Cycle complete":"Finish your retest"}</h2>
       {canRestart ? <>
@@ -151,23 +222,25 @@ function Today(){
     </section> : owed==null && <section className="card program">
       <p className="eyebrow">{partial?"In progress":"Next up"}</p>
       <h2>{dashFreeText(data.label)}</h2>
-      <p className="muted">{(onRamp && onRampIntroWhy(pos.block.key)) || pos.block.why}</p>
+      {coach && note && <p className="muted">{dashFreeText(coach.note)}</p>}
       <Link className="btn-primary mt-4" href={"/workout?day="+dayId}>{partial?"Resume workout":"Open workout"} <span aria-hidden>→</span></Link>
       {week===0 && <button className="btn-ghost" onClick={()=>{setTarget(1);setModal("change");}}>Start Push</button>}
     </section>}
     {owed!=null && <CardioCard uid={uid} pos={pos} onRamp={onRamp} owed refresh={reload}/>}
+    </div>
     <div className="card flex gap-4 items-center">
       <Ring value={block.value} progress={block.done/Math.max(1,block.total)} onOpen={()=>setModal("block")}/>
       <div><h2>This phase</h2>
         {data.streak>=3 && <p>{data.streak}-day streak</p>}
         {data.badges>0 && <p>{data.badges} {data.badges===1?"badge":"badges"}</p>}
         <p className="muted">View your sessions</p>
-        {left!=null && left>0 && <p className="muted text-sm">{left} days left in this block</p>}
+        {left!=null && left>0 && <p className="muted text-sm">{daysLeftLabel(left,pos.block)}</p>}
       </div>
     </div>
-    {focus && !complete && <section className="card"><p className="eyebrow">Today’s focus</p>
+    {focus && owed==null && !complete && <section className="card"><p className="eyebrow">Today’s focus</p>
       <h2>{focus.title}</h2><p>{focus.text}</p></section>}
     {owed==null && !complete && <CardioCard uid={uid} pos={pos} onRamp={onRamp} owed={false} refresh={reload}/>}
+    <Link className="secondary w-full" href="/train">Browse training</Link>
     <details className="card"><summary>Your 22-week map</summary><ProgramMap model={data.map}/></details>
 
     {modal === "block" && block.openable && (
@@ -178,7 +251,7 @@ function Today(){
             aria-label={cell.label+" "+cell.status}>{cell.label}</span>)}
         </div>)}
         <p className="rounded-xl p-3 mt-3" style={{background: "#0c4a2a",color: "#ffffff"}}>
-          Green means finished. Gold means you can pick up where you left off.</p>
+          Green means finished. Gold means you can pick up where you left off. {consistencyTip(block.grid[0]?.cells.length)}</p>
       </Modal>
     )}
     {modal==="change" && <Modal title="Change week" close={()=>setModal(null)} busy={busy}>

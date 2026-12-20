@@ -24,6 +24,8 @@ try {
   }
   const first = await seed("Taylor Demo");
   const second = await seed("Alex Demo");
+  // Returning members still get per-screen notes. A new member gets the tour below.
+  for (const member of [first,second]) await db.doc("gamification/"+member.uid).set({totalCheckIns:1});
   await db.doc("users/"+second.uid).update({ weightUnit:"kg" });
   await db.doc("workouts/"+first.uid+"/sessions/week1_push_d0").set({ finishedAt: new Date().toISOString() });
   for (let n=0; n<60; n++) {
@@ -50,7 +52,12 @@ try {
     await shown("Your home base");
   };
   await page.goto(origin+"/dashboard");
+  const daily=page.waitForResponse(r=>r.url()===origin+"/api/today");
   await signIn(first);
+  const today=await daily;
+  assert.equal(today.status(),200);
+  assert((await today.json()).brief.note);
+  await click("Hide introduction");
   await click("This phase 1/12");
   await page.getByRole("dialog",{name:"This phase"}).waitFor();
   assert.equal(await page.locator(".phase-cell.complete").count(),1);
@@ -126,8 +133,11 @@ try {
   assert.deepEqual((await activeDay.get()).data(),baseline);
   const choice = section.locator(".swap button").first();
   const chosenName = await choice.innerText();
+  const staleKey="sfy_today_"+second.uid+"_stale";
+  await page.evaluate(key=>localStorage.setItem(key,"old"),staleKey);
   await choice.click();
   await shown("Saved");
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),staleKey),null);
   assert.equal(await section.locator(".segment-title").getAttribute("aria-expanded"),"true");
   assert((await section.innerText()).includes(chosenName));
   const changed = (await activeDay.get()).data();
@@ -245,7 +255,7 @@ try {
   await other.getByRole("button",{name:"Change",exact:true}).click();
   await other.getByLabel("Move to").selectOption("5");
   await other.getByRole("button",{name:"Confirm week 5"}).click();
-  await other.getByText("Week 5 · Pull",{exact:true}).waitFor();
+  await other.getByLabel("Week 5 · Pull",{exact:true}).waitFor();
   assert.equal((await account.get()).data().programCursorWeek,5);
   await other.close();
   await account.update({programCursorWeek:22,onRamp:false});
@@ -265,7 +275,7 @@ try {
   await click("Start another cycle");
   assert.equal((await account.get()).data().programCursorWeek,23);
   await click("Start Week 1");
-  await shown("Week 1 · Push");
+  await page.getByLabel("Week 1 · Push",{exact:true}).waitFor();
   assert.equal((await account.get()).data().programCursorWeek,1);
   assert(!(await sessions.doc("week22_retest_d3").get()).exists);
   const history=await db.collection("workouts/"+second.uid+"/sessionHistory").get();
@@ -275,9 +285,43 @@ try {
   await shown("Next up · Standalone intervals");
   assert.equal((await account.get()).data().programCursorWeek,1);
   await click("Log intervals");
-  await shown("Week 2 · Push");
+  await page.getByLabel("Week 2 · Push",{exact:true}).waitFor();
   assert.equal((await account.get()).data().programCursorWeek,2);
   console.log("Confirmed restart, archived retest, owed interval and cursor release passed");
+  // browsePreviewNoWrite covers an inactive phase and a different day.
+  const beforeBrowse=(await sessions.get()).docs.map(d=>[d.id,d.data()]);
+  await link("Browse training");
+  await page.getByLabel("Training phase").selectOption("engine");
+  await click("Week 10");
+  await page.getByLabel("Preview day").selectOption("1");
+  await shown("Week 10 · Preview");
+  assert.equal(await page.getByRole("link",{name:"Open this workout"}).count(),0);
+  assert.deepEqual((await sessions.get()).docs.map(d=>[d.id,d.data()]),beforeBrowse);
+  assert.equal((await account.get()).data().programCursorWeek,2);
+  await link("Back to Today");
+  await link("Settings");
+  await click("Replay the tour");
+  await shown("Welcome to SFY");
+  await click("Close the tour");
+  assert.equal(new URL(page.url()).search,"");
+  await link("Settings");
+  await click("Sign out");
+  await page.waitForURL(origin+"/");
+  const beginner=await seed("New Demo");
+  await page.goto(origin+"/dashboard");
+  await page.getByLabel("Email",{exact:true}).fill(beginner.email);
+  await page.getByLabel("Password").fill(password);
+  await click("Sign in");
+  await shown("Welcome to SFY");
+  assert.equal(await page.getByText("Your home base",{exact:true}).count(),0);
+  await click("Show me");
+  for(let i=0;i<7;i++) await click("Next");
+  await click("Done");
+  await shown("The why");
+  await page.reload();
+  await shown("The why");
+  assert.equal(await page.getByText("Welcome to SFY").count(),0);
+  console.log("Today brief, read-only preview, replay and new-member tour passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
