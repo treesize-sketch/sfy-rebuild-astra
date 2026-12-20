@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { getChimes } from "@/lib/chimes";
 import type { SpokenSet } from "@/lib/spokenSet";
 
 type Recognition = { processLocally?: boolean; lang: string; start():void; abort():void;
@@ -15,6 +16,7 @@ export function VoiceSet({ parse, apply }: { parse:(words:string)=>Promise<Spoke
   useEffect(() => () => { current.current++; mic.current?.abort(); },[]);
   async function log(text:string) {
     if (busy || !text.trim()) return;
+    getChimes().unlock();
     const version = ++current.current;
     setBusy(true);
     try {
@@ -26,6 +28,7 @@ export function VoiceSet({ parse, apply }: { parse:(words:string)=>Promise<Spoke
     finally { setBusy(false); }
   }
   function speak() {
+    getChimes().unlock();
     const w = window as VoiceWindow;
     const SR = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     const fallback = () => setMessage("On-device voice unavailable. Type the set below.");

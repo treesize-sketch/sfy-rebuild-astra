@@ -64,3 +64,6 @@ form input,textarea { display:block; width:100%; min-height:48px; border:1px sol
 .labels { display:grid; grid-template-columns:1fr 1fr 76px; gap:8px; text-align:center; color:#bfd1c7; font-size:.85rem; margin:13px 0 5px; }
 .voice { padding:0 0 4px; }
 .voice form { margin:14px 0; }
+
+:root { --sfy-light:#f5f8f6; --sfy-lime-deep:#10251c; }
+.shell:has(.sfy-resting) { padding-bottom:calc(228px + env(safe-area-inset-bottom)); }

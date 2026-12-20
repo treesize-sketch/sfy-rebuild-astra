@@ -13,12 +13,12 @@ export async function getGamification(db: Firestore, uid: string): Promise<Gamif
 
 // Bind one action to one day and account. Repeated callbacks share the write
 // and only the first callback presents newly earned badges.
-export function activityRecorder(db: Firestore, uid: string, source: ActivitySource, now = new Date()) {
+export function activityRecorder(db: Firestore, uid: string, source: ActivitySource, now:Date | (()=>Date) = ()=>new Date()) {
   const ref = gameRef(db,uid);
-  const at = new Date(now);
   let pending: Promise<ReturnType<typeof applyActivity>> | undefined;
   return async () => {
     if (pending) return { state: (await pending).state, newBadges: [] };
+    const at = new Date(typeof now === "function" ? now() : now);
     pending = runTransaction(db, async tx => {
       const snap = await tx.get(ref);
       const change = applyActivity(snap.data() ?? {}, source, at);
