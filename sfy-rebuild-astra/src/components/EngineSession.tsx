@@ -64,7 +64,8 @@ function Demo({ title,path,cues }: { title:string; path?:string; cues:string[] }
   </>;
 }
 
-export function ExerciseCard({ segment, weightUnit, last, edit }: {
+export function ExerciseCard({ segment, weightUnit, last, edit, swapMenu }: {
+  swapMenu?:(target:import("@/lib/manualSwap").SwapTarget)=>React.ReactNode;
   segment: Segment; weightUnit: WeightUnit; last: LastSetMap; edit: SetEdit;
 }) {
   const slot = nextSlot(segment);
@@ -77,6 +78,7 @@ export function ExerciseCard({ segment, weightUnit, last, edit }: {
       return <section key={index} className="movement">
         {!watchChipHidesName(ex.name,segment.title,rows.length) && <h3>{ex.name}</h3>}
         <div className="dose">{prescription}{ex.prTracked && <span>PR</span>}</div>
+        {swapMenu?.({segmentId:segment.id,index,name:ex.name})}
         <Demo title={ex.name} path={ex.videoUrl || findDemoUrl(ex.name) || undefined} cues={ex.cues}/>
         {ex.logType === "weights" && <div className="labels"><span>Weight ({weightUnit})</span><span>Reps</span><span/></div>}
         <div className="space-y-2">
