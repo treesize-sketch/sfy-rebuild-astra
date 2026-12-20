@@ -68,6 +68,18 @@ try {
   assert.equal(injured.programCursorWeek, 5);
   await assert.rejects(persistInjuryAction(b, "legacy", "clear_injury", { region: "all" }));
   assert.deepEqual(await persistInjuryAction(member, "legacy", "clear_injury", { region: "all" }), []);
+  const { recordCooper } = requireSdk("../src/stores/cooper.ts");
+  const run = { modality: "run", durationMinutes: 12, week: 0, distance: 2100, unit: "m" };
+  const firstTest = new Date("2026-01-05T12:00:00Z");
+  const lastTest = new Date("2026-06-08T12:00:00Z");
+  await assert.rejects(recordCooper(b, "legacy", run, firstTest));
+  await Promise.all([recordCooper(member, "legacy", run, firstTest),
+    recordCooper(member, "legacy", { ...run, week: 22, distance: 2450 }, lastTest)]);
+  await recordCooper(member, "legacy", { ...run, week: 22, distance: 2400 }, lastTest);
+  const afterRun = (await loadProfile(member, "legacy")).stored;
+  assert.equal(afterRun.programCursorWeek, 5);
+  assert.equal(afterRun.cooperResults.length, 2);
+  assert.equal(afterRun.cooperResults.find(r => r.week === 22).vo2max, 42.4);
   const { loadDay } = requireSdk("../src/stores/history.ts");
   const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
   await db.doc("workouts/a/sessions/week2_push_d0").set(history);
