@@ -45,7 +45,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] `/onboarding`: orientation card, quiz with a "why" under every question, chat path, Plan Reveal. Files: `onboardingIntro.ts`, `onboardingSteps.ts`, `guestOnboarding.ts`, `revealDepth.ts`, `revealPolish.ts`, `api/onboard`. Tests: `onboardingIntro`, `onboardingSteps`, `guestOnboarding`, `revealDepth`, `revealPolish`, `revealStalePlan`, `revealCtaReach`, `revealCheckoutTiming`, `planCard`.
 - [ ] `/welcome` after checkout. Tests: `welcomeAuth`, `postSignup`.
 - [ ] `/admin` (allowlisted only): signups, tiers, feedback inbox. Files: `adminStats.ts`, `api/admin`. Tests: `adminStats`, `serverAllowlists`, `compEmails`, `compClientBundle`.
-- [ ] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
+- [x] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
 
 ## 4. Billing and access
 
