@@ -24,6 +24,7 @@ try {
   }
   const first = await seed("Taylor Demo");
   const second = await seed("Alex Demo");
+  await db.doc("users/"+second.uid).update({ weightUnit:"kg" });
   await db.doc("workouts/"+first.uid+"/sessions/week1_push_d0").set({ finishedAt: new Date().toISOString() });
   for (let n=0; n<60; n++) {
     if (server.exitCode != null) throw Error("Server failed to start");
@@ -89,6 +90,48 @@ try {
   await link("Settings");
   await shown(second.email);
   assert(!(await page.locator("body").innerText()).includes(first.email));
+  await link("Workout");
+  await shown("Your 22-week program");
+  await click("Got it");
+  const lift = page.locator("article").filter({has:page.locator(".segment-title",{hasText:"Back Squat"})}).first();
+  const expand = async () => {
+    const header = lift.locator(".segment-title");
+    await header.waitFor();
+    if (await header.getAttribute("aria-expanded") !== "true") await header.click();
+  };
+  await expand();
+  const weight = lift.getByLabel("Weight in kg").first();
+  const reps = lift.getByLabel("Reps",{exact:true}).first();
+  assert.equal(await weight.inputValue(),"");
+  await weight.fill("120.5");
+  await reps.fill("8");
+  await lift.getByRole("button",{name:"Done",exact:true}).first().click();
+  await shown("New personal record · Back Squat");
+  assert.equal(await weight.evaluate(el => el.scrollWidth <= el.clientWidth),true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
+  if (process.env.SFY_SMOKE_SCREEN) {
+    await lift.evaluate(el => el.scrollIntoView({block:"center"}));
+    await page.screenshot({path: process.env.SFY_SMOKE_SCREEN.replace(".png","-log.png")});
+  }
+  const record = db.doc("workouts/"+second.uid+"/meta/prs");
+  const pr = (await record.get()).data().records["Back Squat"];
+  assert.equal(pr.entered.unit,"kg");
+  assert.equal(pr.entered.value,120.5);
+  assert(pr.weight > 265 && pr.weight < 266);
+  await page.reload();
+  await expand();
+  assert.equal(await weight.inputValue(),"120.5");
+  await lift.getByRole("button",{name:"Undo",exact:true}).first().click();
+  await shown("Saved");
+  await lift.getByText("Log by voice").click();
+  await lift.getByPlaceholder("135 for 8").fill("135 pounds for 8");
+  await lift.getByRole("button",{name:"Log set",exact:true}).click();
+  await shown("Set logged. Use Undo to correct it.");
+  await shown("Saved");
+  assert.equal(await weight.inputValue(),"61");
+  await shown("New personal record · Back Squat");
+  assert.equal((await record.get()).data().records["Back Squat"].entered.value,61);
+  console.log("390px typed kg, reload, undo, converted voice correction and PR passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {

@@ -23,9 +23,9 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 
 ## 2. Logging and records
 
-- [ ] **Set logging** with weight/reps inputs, Done, and a faint "last time" placeholder (never prefilled). Files: `lastSets.ts`, `lastSetsStore.ts`, `src/components/setBoxPlaceholder.ts`. Tests: `lastSets`, `setBoxPlaceholder`.
-- [ ] **Voice set logging** ("135 for 8"). Files: `spokenSet.ts`, `src/app/api/parse-set/route.ts`. Tests: `spokenSet`.
-- [ ] **kg or lb entry** (stored in pounds). Tests: `weightUnits`, `weightUnitWiring`.
+- [x] **Set logging** with weight/reps inputs, Done, and a faint "last time" placeholder (never prefilled). Files: `lastSets.ts`, `lastSetsStore.ts`, `src/components/setBoxPlaceholder.ts`. Tests: `lastSets`, `setBoxPlaceholder`.
+- [x] **Voice set logging** ("135 for 8"). Files: `spokenSet.ts`, `src/app/api/parse-set/route.ts`. Tests: `spokenSet`.
+- [x] **kg or lb entry** (stored in pounds). Tests: `weightUnits`, `weightUnitWiring`.
 - [x] **PRs**: weight PRs, rep PRs for bodyweight, disclaimers honoured, revoke. Files: `prs.ts`, `prRules.ts`, `prRevoke.ts`. Tests: `prRules`, `prRevoke`, `prRevokeStore`.
 - [x] **Performance scoring against norms** (squat, bench, deadlift, VO2 only). Files: `performanceScoring.ts`, `scoringProfile.ts`, `bracketCelebration.ts`, `exerciseMetricMap.ts`. Tests: `performanceScoring`, `scoringProfile`.
 - [x] **VO2 from the 12-minute run (Cooper)**. Files: `vo2Estimate.ts`, `cooperResults.ts`. Tests: `vo2Estimate`, `cooperResults`.
@@ -45,7 +45,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] `/onboarding`: orientation card, quiz with a "why" under every question, chat path, Plan Reveal. Files: `onboardingIntro.ts`, `onboardingSteps.ts`, `guestOnboarding.ts`, `revealDepth.ts`, `revealPolish.ts`, `api/onboard`. Tests: `onboardingIntro`, `onboardingSteps`, `guestOnboarding`, `revealDepth`, `revealPolish`, `revealStalePlan`, `revealCtaReach`, `revealCheckoutTiming`, `planCard`.
 - [ ] `/welcome` after checkout. Tests: `welcomeAuth`, `postSignup`.
 - [ ] `/admin` (allowlisted only): signups, tiers, feedback inbox. Files: `adminStats.ts`, `api/admin`. Tests: `adminStats`, `serverAllowlists`, `compEmails`, `compClientBundle`.
-- [x] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
+- [ ] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
 
 ## 4. Billing and access
 

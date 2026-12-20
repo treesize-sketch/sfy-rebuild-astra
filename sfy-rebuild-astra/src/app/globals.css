@@ -45,3 +45,22 @@ form input,textarea { display:block; width:100%; min-height:48px; border:1px sol
   .sfy-tabbar { grid-template-columns: repeat(3,1fr); }
   .shell { padding-bottom:calc(154px + env(safe-area-inset-bottom)); }
 }
+
+.shell select { color:#f5f8f6; background:var(--sfy-card); font-size:1rem; letter-spacing:normal; text-transform:none; display:block; width:100%; padding:12px; border:1px solid #52665a; border-radius:12px; margin:8px 0 14px; }
+.training .card { margin-top:10px; padding:10px 14px; border-radius:16px; }
+.segment-title { display:grid; width:100%; text-align:left; font-size:1.06rem; line-height:1.35; font-weight:700; grid-template-columns:24px 1fr auto; gap:8px; align-items:center; }
+.segment-title span { font-size:.85rem; color:var(--sfy-lime); }
+.segment-title span:last-child { font-size:1.4rem; }
+.check { display:block; width:100%; text-align:left; border-top:1px solid var(--sfy-border); padding:10px 0; }
+.check[aria-pressed=true] { color:var(--sfy-lime); }
+.movement { padding:12px 0; border-top:1px solid #3a5043; }
+.movement h3 { font-weight:700; font-size:1.05rem; }
+.dose { font-weight:700; color:var(--sfy-lime); font-size:1.14rem; }
+.dose span { margin-left:10px; color:var(--sfy-gold); font-size:.8rem; }
+.watch,summary { color:#bbebd3; font-weight:600; font-size:.95rem; min-height:44px; padding:10px 0; cursor:pointer; }
+.movement input { width:100%; background:#091610; border-color:#54695d; }
+.movement button[aria-pressed=false] { color:var(--sfy-lime); }
+.movement [role=group] button { width:76px; padding:6px; }
+.labels { display:grid; grid-template-columns:1fr 1fr 76px; gap:8px; text-align:center; color:#bfd1c7; font-size:.85rem; margin:13px 0 5px; }
+.voice { padding:0 0 4px; }
+.voice form { margin:14px 0; }

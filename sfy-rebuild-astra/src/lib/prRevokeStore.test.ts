@@ -32,7 +32,7 @@ vi.mock("firebase/firestore", () => ({
   },
 }));
 
-import { revokePRForUnticked } from "./prs";
+import { revokePRForUnticked, checkAndRecordPR } from "./prs";
 
 const day = (sets: { weight: string; actualReps: string; completed: boolean }[]) => ({
   segments: [{ kind: "exercises", exercises: [{ name: "Back Squat", sets }] }],
@@ -84,4 +84,13 @@ it("deletes only the affected record when the remaining session is explicitly un
   const open = { id: "week1_push_d0", data: excluded };
   expect(await revokePRForUnticked("derek", "Back Squat", { weight: "1350", reps: "5", unit: "lb" }, open)).toBeNull();
   expect(mem.writes).toEqual([{ records: { "Back Squat": "__DELETE__" } }]);
+});
+
+it("compares with the live record, then clears old context on a new record", async () => {
+  expect((await checkAndRecordPR("derek","Back Squat",100,5,{})).isPR).toBe(false);
+  expect(mem.writes).toHaveLength(0);
+  expect((await checkAndRecordPR("derek","Back Squat",1400,5,{})).isPR).toBe(true);
+  expect(mem.writes[0]).toMatchObject({ records: { "Back Squat": {
+    bodyweightLb: "__DELETE__", ageAtPR: "__DELETE__", entered: { value:1400, unit:"lb" }
+  } } });
 });
