@@ -1,6 +1,6 @@
 import type { BlockKey } from "./program";
 import type { SavedInjury } from "./injuries";
-type CooperResult = { week: number; distance: number; unit: "m" | "km" | "mi"; vo2max: number; recordedAt: string };
+import type { CooperResult } from "./cooperResults";
 
 export interface UserProfile {
   name: string;

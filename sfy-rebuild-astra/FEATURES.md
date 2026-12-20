@@ -28,7 +28,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] **kg or lb entry** (stored in pounds). Tests: `weightUnits`, `weightUnitWiring`.
 - [x] **PRs**: weight PRs, rep PRs for bodyweight, disclaimers honoured, revoke. Files: `prs.ts`, `prRules.ts`, `prRevoke.ts`. Tests: `prRules`, `prRevoke`, `prRevokeStore`.
 - [x] **Performance scoring against norms** (squat, bench, deadlift, VO2 only). Files: `performanceScoring.ts`, `scoringProfile.ts`, `bracketCelebration.ts`, `exerciseMetricMap.ts`. Tests: `performanceScoring`, `scoringProfile`.
-- [ ] **VO2 from the 12-minute run (Cooper)**. Files: `vo2Estimate.ts`, `cooperResults.ts`. Tests: `vo2Estimate`, `cooperResults`.
+- [x] **VO2 from the 12-minute run (Cooper)**. Files: `vo2Estimate.ts`, `cooperResults.ts`. Tests: `vo2Estimate`, `cooperResults`.
 - [ ] **Streaks and gamification.** Files: `gamification.ts`, `streakVoice.ts`. Tests: `streakVoice`.
 - [x] **Saved history still loads.** Tests: `firestoreSafe`, plus a new test that loads `src/lib/fixtures/c-history-session.json` and `c-progress-profile.json` through the rebuild's load path.
 
