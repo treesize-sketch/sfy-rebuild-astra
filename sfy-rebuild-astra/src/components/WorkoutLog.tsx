@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import type { OpenWorkout } from "@/stores/openWorkout";
 import { ageFromBirthYear } from "@/lib/scoringProfile";
@@ -9,8 +10,20 @@ import type { Segment } from "@/lib/engineSession";
 import { advanceAfterSave } from "@/stores/equipment";
 import { isSessionFinished } from "@/lib/sessionDone";
 
-export function WorkoutLog({ workout }: { workout: OpenWorkout }) {
+import { fireFirstSessionComplete, isFirstSessionJustFinished } from "@/lib/funnelEvents";
+import { trackFirstSessionComplete } from "@/lib/metaPixel";
+import { getChimes } from "@/lib/chimes";
+import { restAfterCompletion } from "@/lib/restTimer";
+import { finishAll } from "@/lib/finishAll";
+import SessionOneWin from "./SessionOneWin";
+import IntervalTimer from "./IntervalTimer";
+import RestTimer from "./RestTimer";
+
+export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }: {
+  workout: OpenWorkout; isPreview:boolean; priorFinished:{id:string;count:number}; onFinishChange:(delta:number)=>void
+}) {
   const { user,profile } = useAuth();
+  const router = useRouter();
   const uid = user!.uid;
   const { dayUnit,last } = workout;
   const [segments,setSegments] = useState(workout.segments);
@@ -21,17 +34,43 @@ export function WorkoutLog({ workout }: { workout: OpenWorkout }) {
   const dayUnitRef = useRef(dayUnit);
   const queue = useRef(Promise.resolve());
 
-  function persist(next:Segment[], untick:boolean, record?:()=>Promise<void>) {
+  const logDocId = workout.id;
+  const sessionOneRef = useRef(false);
+  const finishedRef = useRef(isSessionFinished(workout.savedDoc));
+  const [win,setWin] = useState(() => !isPreview && priorFinished.count === 1 && isSessionFinished(workout.savedDoc));
+  const [interval,setIntervalIndex] = useState<number>();
+  const timer = interval === undefined ? undefined : segments[interval];
+  const [rest,setRest] = useState<{seconds:number; key:number}>();
+  const stopRest = useCallback(() => setRest(undefined),[]);
+  const restId = useRef(0);
+  useEffect(() => {
+    sessionOneRef.current = priorFinished?.id === logDocId && priorFinished.count === 0 && !isPreview;
+  }, [priorFinished, logDocId, isPreview]);
+
+  function persist(next:Segment[], untick:boolean, record?:()=>Promise<void>, performed=!!record) {
+    if (!user || isPreview) return;
     live.current = next;
     setSegments(next);
     setStatus("Saving…");
     queue.current = queue.current.then(async () => {
       const saved = await workout.write({ segments:next, weightUnit: dayUnitRef.current },untick);
+      const finished = !!saved.finishedAt;
+      const flipped = finished !== finishedRef.current;
+      finishedRef.current = finished;
+      const firstSessionDone = isFirstSessionJustFinished({ finished, flipped, sessionOne: sessionOneRef.current });
+      if (flipped) {
+        onFinishChange(finished ? 1 : -1);
+        setWin(firstSessionDone);
+      }
+      if (firstSessionDone) {
+        fireFirstSessionComplete(user.uid);
+        trackFirstSessionComplete(user.uid);
+      }
       if (live.current === next) setStatus(saved.finishedAt ? "Finished and saved" : "Saved");
       try {
         if (record) await record();
       } catch { setWarning("Your set is saved. Couldn’t update your records."); }
-      if (record && !untick) {
+      if (performed && !untick) {
         await workout.activity().catch(() => setWarning("Your set is saved. Couldn’t update your streak."));
         advanceAfterSave(uid,profile?.equipmentTier ?? "full_gym",next);
       }
@@ -49,6 +88,15 @@ export function WorkoutLog({ workout }: { workout: OpenWorkout }) {
     const old = set.completed;
     Object.assign(set,patch);
     const changed = old !== set.completed;
+    if (changed) {
+      const paired = segment.kind === "superset";
+      const waiting = paired && segmentRows(next[which]).some(r => r.sets[i]?.completed === false);
+      const seconds = restAfterCompletion(paired ? segment.restAfterPairSec : row.restSec, set.completed, waiting);
+      if (seconds && !isSessionFinished({segments:next})) {
+        getChimes().unlock();
+        setRest({seconds,key:++restId.current});
+      } else stopRest();
+    }
     const unit = dayUnit;
     const record = async () => {
       if (!row.prTracked) return;
@@ -67,7 +115,19 @@ export function WorkoutLog({ workout }: { workout: OpenWorkout }) {
     return true;
   };
 
+  function toggleInterval(index:number) {
+    const s = live.current[index];
+    if (s.kind !== "interval") return;
+    const next = [...live.current];
+    next[index] = {...s,completed:!s.completed};
+    persist(next,s.completed,undefined,true);
+  }
+  const rows = segments.flatMap(segmentRows);
+  const sets = rows.reduce((n,r)=>n+r.sets.filter(set=>set.completed).length,0);
+  const movements = new Set(rows.filter(r=>r.sets.some(s=>s.completed)).map(r=>r.name)).size;
   return <div className="training">
+    {isPreview && <p>Preview only. Your progress will stay unchanged.</p>}
+    <fieldset disabled={isPreview} className="min-w-0">
     <p className="eyebrow">{workout.subtitle} · {dayUnit}</p>
     <p className="muted my-2" role="status">{status}</p>
     {warning && <p role="status">{warning}</p>}
@@ -84,11 +144,34 @@ export function WorkoutLog({ workout }: { workout: OpenWorkout }) {
             const copy = structuredClone(s);
             copy.items[i].done = !item.done;
             next[n] = copy;
-            persist(next,item.done);
+            persist(next,item.done,undefined,true);
           }}>{item.done ? "✓" : "○"} {item.label}</button>)}
-        </div> : s.kind === "interval" ? <p>{s.totalDurationMin} min · {s.intro}</p> :
+        </div> : s.kind === "interval" ? <>
+          <p>{s.totalDurationMin} min · {s.intro}</p>
+          <p className="muted my-2">{s.modalities.join(" · ")}</p>
+          {!s.completed && <button className="btn-primary" onClick={() => {stopRest(); setIntervalIndex(n);}}>Open interval timer</button>}
+          <button className="check" aria-pressed={s.completed} onClick={() => toggleInterval(n)}>
+            {s.completed ? "Undo interval" : "Mark intervals done"}</button>
+        </> :
           <ExerciseCard segment={s} weightUnit={dayUnit} last={last} edit={edit}/>)}
       </article>;
     })}
+    {isSessionFinished({segments}) ? <div className="card"><p>Workout complete</p>
+      {!win && <p>{sets} {sets === 1 ? "set" : "sets"} logged
+        {movements > 0 && <> · {movements} {movements === 1 ? "movement" : "movements"}</>}</p>}</div> : <>
+      <p className="muted my-3">Finish marks every remaining set complete. To split this workout, leave and return after your changes save.</p>
+      <button className="btn-primary w-full" onClick={() => {
+        stopRest(); setOpen(-1);
+        persist(finishAll(live.current),false,undefined,true);
+      }}>Finish Workout</button>
+    </>}
+    </fieldset>
+    {win && <SessionOneWin sets={sets} movements={movements}
+      ctaLabel="Back to Today" onCta={() => router.push("/dashboard")}/>}
+    {rest && <RestTimer key={rest.key} seconds={rest.seconds} label="Rest" onFinish={stopRest}/>}
+    {timer?.kind === "interval" && <IntervalTimer {...timer} onClose={completed => {
+      setIntervalIndex(undefined);
+      if (completed && interval !== undefined && !timer.completed) toggleInterval(interval);
+    }}/>}
   </div>;
 }

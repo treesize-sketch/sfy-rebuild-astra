@@ -89,6 +89,11 @@ try {
     currentStreak: 1, longestStreak: 1, totalCheckIns: 1, lastDate: "2026-01-05",
     workoutCheckIns: 1, nutritionCheckIns: 1, badges: ["first_step"],
   });
+  let clock = firstTest;
+  const overnight = activityRecorder(member,"legacy","workout",()=>clock);
+  clock = new Date(2026,0,6,0,1);
+  assert.equal((await overnight()).state.lastDate,"2026-01-06");
+  assert.equal((await overnight()).state.currentStreak,2);
   await assert.rejects(activityRecorder(b, "legacy", "manual", firstTest)());
   const { loadDay } = requireSdk("../src/stores/history.ts");
   const history = JSON.parse(readFileSync("src/lib/fixtures/c-history-session.json", "utf8"));
