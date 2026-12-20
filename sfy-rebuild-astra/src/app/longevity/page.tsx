@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { pruneTodayBriefs } from "@/lib/todayBriefCache";
+import { useState,useEffect,useRef } from "react";
 import BalanceTimer from "@/components/BalanceTimer";
 import { LONGEVITY_TESTS } from "@/lib/longevityTests";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
@@ -8,7 +9,15 @@ import { useAuth } from "@/lib/auth-context";
 import MemberShell from "@/components/MemberShell";
 
 export default function Page() {
-  const { profile } = useAuth();
+  const { profile,user } = useAuth();
+  const previous=useRef<{uid:string;unlocked:boolean} | null>(null);
+  useEffect(()=>{
+    if (!user || !profile) return;
+    if (profile.assessmentCompleted && previous.current?.uid===user.uid && !previous.current.unlocked) {
+      try { pruneTodayBriefs(localStorage, user.uid); } catch {}
+    }
+    previous.current={uid:user.uid,unlocked:!!profile.assessmentCompleted};
+  },[profile,user]);
   const [val,setVal] = useState<number>();
   const t = LONGEVITY_TESTS.find(test => test.widget === "balance")!;
   return <MemberShell title="Youthspan"><section className="card">

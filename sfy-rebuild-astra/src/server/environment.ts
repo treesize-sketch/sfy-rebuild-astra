@@ -60,3 +60,7 @@ export function requireLocalFirebase(env: Environment = process.env) {
     throw new Error("Local Auth and Firestore emulators required");
   }
 }
+
+export function localReview() {
+  return process.env.NODE_ENV === "development" && !process.env.VERCEL_ENV;
+}

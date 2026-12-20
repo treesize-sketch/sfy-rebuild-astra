@@ -37,7 +37,7 @@ export function SignIn() {
   </main>;
 }
 
-const notes: Record<string,NoteScreen> = { "/dashboard":"today","/workout":"workout","/nutrition":"nutrition","/longevity":"longevity" };
+const notes: Record<string,NoteScreen> = { "/workout":"workout","/nutrition":"nutrition","/longevity":"longevity" };
 export default function MemberShell({ title, children }: { title: string; children?: ReactNode }) {
   const { user,profile,loading,error,refresh,signOutUser } = useAuth();
   const [failed,setFailed] = useState(false);
@@ -48,7 +48,7 @@ export default function MemberShell({ title, children }: { title: string; childr
     <header className="flex items-center gap-2">
       <Link href="/dashboard" className="brand mr-auto">SFY<span>COACH</span></Link>
       <FeedbackButton/>
-      <Link href="/settings" aria-label="Settings" className="utility"><Icon name="gear"/></Link>
+      <Link data-tour="settings" href="/settings" aria-label="Settings" className="utility"><Icon name="gear"/></Link>
     </header>
     <main>
       <h1>{title}</h1>

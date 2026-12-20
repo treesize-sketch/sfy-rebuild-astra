@@ -36,7 +36,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 
 - [ ] `/dashboard` Home: Today brief, Next Up, block grid, cardio card, block intro, app tour. Files: `brief.ts`, `briefSession.ts`, `todayChrome.ts`, `appTour.ts`, `src/app/api/today/route.ts`. Tests: `brief`, `focus`, `homeCopy.pr2`, `homePolish`, `homeStructure`, `todayChrome`, `appTour`, `coachNoteSession`.
 - [ ] `/workout`: guided session (`EngineSession`), interval timer with chimes over music and wake-lock, balance and count-up timers, swap, adjust, reset, finish. Tests: `balanceTimer`, `watchChip`, `firstSessionComplete`, `firstSessionWiring`. Also the UI rules in `CLAUDE.md` "UI layout & density".
-- [ ] `/train`: browse blocks and weeks (`WorkoutBrowser`).
+- [x] `/train`: browse blocks and weeks (`WorkoutBrowser`).
 - [ ] `/nutrition`: meal photo coaching, Daily Five checklist, weekly pattern note, barcode scanner. Files: `src/app/api/meal/route.ts`, `nutrition-week`, `nutritionTargets.ts`. Tests: `nutritionTargets`, `nutritionWeek`.
 - [ ] `/longevity`: Youthspan Snapshot, five longevity tests, age-group compare. Files: `longevity.ts`, `longevityTests.ts`, `src/app/api/youthspan/route.ts`. Tests: `longevity`.
 - [ ] `/community`: posts, members, intro drafting, digest; doorway to Skool. Files: `community.ts`, `api/intro`, `api/community-digest`.

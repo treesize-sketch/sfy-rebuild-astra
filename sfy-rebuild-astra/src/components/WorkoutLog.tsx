@@ -1,4 +1,5 @@
 "use client";
+import { pruneTodayBriefs } from "@/lib/todayBriefCache";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -62,6 +63,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
     setStatus("Saving…");
     queue.current = queue.current.then(async () => {
       const saved = await workout.write({ ...metadata, segments:next, weightUnit: dayUnitRef.current },untick);
+      if (metadata !== changes) { try { pruneTodayBriefs(localStorage,uid); } catch {} }
       const finished = !!saved.finishedAt;
       const flipped = finished !== finishedRef.current;
       finishedRef.current = finished;

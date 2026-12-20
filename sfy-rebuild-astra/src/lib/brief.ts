@@ -494,7 +494,8 @@ export function applyHomeCoachLines(
 export function safeParseBrief(raw: string): CoachBrief | null {
   try {
     const b = parseBrief(raw);
-    if (!b.note || b.blocks.length === 0) return null;
+    if (typeof b.note !== "string" || !b.note.trim() || b.blocks.length === 0 ||
+      b.blocks.some(item=>typeof item.label!=="string" || typeof item.text!=="string")) return null;
     return b;
   } catch {
     return null;
