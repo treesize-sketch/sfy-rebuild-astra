@@ -3,7 +3,8 @@
 // (no new rules needed). Uses estimated 1-rep-max (Epley) so a PR at any rep range
 // counts — exactly the SFY "PR across every rep range" idea.
 
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { revokedRecord } from "./prRevoke";
+import { collection, deleteField, doc, getDoc, getDocs, runTransaction, setDoc } from "firebase/firestore";
 import { localFirebase } from "./firebase";
 import { e1rmOf, isTrackedPRName, isRepPRName, repPRKey } from "./prRules";
 import { displayLoad, parseLoad, toLb, unitShort, type WeightUnit } from "./weightUnits";
@@ -144,4 +145,85 @@ export async function checkAndRecordPR(
     throw new Error("Record could not be saved");
   }
   return { isPR: true, e1rm: est, prevE1rm: prev?.e1rm, previous: prev };
+}
+
+/** Drop never-eligible entries from a PR map (display filter). */
+export function filterTrackedPRs(map: PRMap): PRMap {
+  const out: PRMap = {};
+  for (const [name, rec] of Object.entries(map)) if (isTrackedPRName(name)) out[name] = rec;
+  return out;
+}
+
+// Merge only the excluded keys. A new record on another tab must survive.
+export async function pruneUntrackedPRs(uid: string, map: PRMap) {
+  const removed = Object.keys(map).filter(key => !isTrackedPRName(key));
+  if (!removed.length) return map;
+  const records = Object.fromEntries(removed.map(key => [key, deleteField()]));
+  await setDoc(doc(localFirebase().db, "workouts", uid, "meta", "prs"), { records }, { merge: true });
+  return filterTrackedPRs(map);
+}
+
+/**
+ * A set on a PR-tracked lift was unticked. If the stored PR IS that set,
+ * rebuild it from what is still logged (prRevoke.ts), or remove it when
+ * nothing is. `openDay` is the day being edited, in its current state, so the
+ * answer does not depend on whether its save has landed yet.
+ * Returns the record now stored for that key ("keep" when untouched).
+ */
+export async function revokePRForUnticked(
+  uid: string,
+  exercise: string,
+  set: { weight: string; reps: string; unit: WeightUnit },
+  openDay: { id: string; data: Record<string, unknown> }
+): Promise<"keep" | null | PRRecord> {
+  const typed = num(set.weight);
+  const repPR = !typed;
+  if (!isTrackedPRName(exercise)) return "keep";
+  if (repPR && !isRepPRName(exercise)) return "keep";
+  const key = repPR ? repPRKey(exercise) : exercise;
+  try {
+    const { db } = localFirebase();
+    const map = await getPRs(uid);
+    const current = map[key];
+    if (!current) return "keep";
+    const [live, hist] = await Promise.all([
+      getDocs(collection(db, "workouts", uid, "sessions")),
+      getDocs(collection(db, "workouts", uid, "sessionHistory")),
+    ]);
+    const rows = [
+      ...live.docs.filter((d) => d.id !== openDay.id).map((d) => ({ id: d.id, data: d.data() })),
+      ...hist.docs.map((d) => ({ id: d.id, data: d.data() })),
+      openDay,
+    ];
+    const next = revokedRecord({ current, set, repPR, rows, exercise });
+    if (next === "keep") return "keep";
+    const ref = doc(db, "workouts", uid, "meta", "prs");
+    return await runTransaction(db, async tx => {
+      const latest = (await tx.get(ref)).data()?.records?.[key] as PRRecord | undefined;
+      if (!latest || latest.date !== current.date || latest.weight !== current.weight ||
+          latest.reps !== current.reps || latest.e1rm !== current.e1rm) return "keep" as const;
+      tx.set(
+        ref,
+        // Merge writes nest, so an optional field the rebuilt record lacks is
+        // deleted explicitly; otherwise the bogus set's bodyweight/unit stays.
+        {
+          records: {
+            [key]:
+              next === null
+                ? deleteField()
+                : {
+                    ...next,
+                    entered: next.entered ?? deleteField(),
+                    bodyweightLb: deleteField(),
+                    ageAtPR: deleteField(),
+                  },
+          },
+        },
+        { merge: true }
+      );
+      return next;
+    });
+  } catch {
+    return "keep";
+  }
 }

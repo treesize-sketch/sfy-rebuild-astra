@@ -2,6 +2,7 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+- 2026-12-20: M22 · Recover personal records from eligible logged sets. F2.04 checked. Explicitly untracked sets remain visible in history and excluded from record recovery. Node 20 npm test 1153/1153, local emulator matrix, lint and build passed. [PR #21](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/21). Next: M23.
 - 2026-12-20: M21 · Protect logged sets on adjustment and reset and enforce time limits. F1.08 checked. [M19–M21 review](tests/review-M19-M21.md). F1.09 awaits screens. Node 20 npm test 1132/1132, local emulator matrix, lint and build passed. [PR #20](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/20). Next: M22.
 - 2026-12-20: M20 · Validate workout adjustment proposals against the playbook. [Proposal checks](tests/M20-coverage.md) passed. F1.08 awaits route and reset checks. Node 20 npm test 1108/1108, local emulator matrix, lint and build passed. [PR #19](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/19). Next: M21.
 - 2026-12-20: M19 · Carry saved injuries through workout checks and Spotter prompts. [Injury checks](tests/M19-coverage.md) passed. F1.09 awaits screen wiring. Node 20 npm test 1046/1046, local emulator matrix, lint and build passed. [PR #18](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/18). Next: M20.
