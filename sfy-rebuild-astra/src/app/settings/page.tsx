@@ -1,4 +1,6 @@
 "use client";
+import {useAccessFlags} from "@/lib/accessFlags";
+import {canContactCoach} from "@/lib/access";
 import { useRouter } from "next/navigation";
 import { TOUR_REPLAY_HREF } from "@/lib/appTour";
 import InjuryEditor from "@/components/InjuryEditor";
@@ -9,8 +11,13 @@ import MemberShell from "@/components/MemberShell";
 
 export default function Page() {
   const router=useRouter();
-  const { profile,updateProfile } = useAuth();
+  const { user,profile,updateProfile } = useAuth();
+  const flags=useAccessFlags(user);
+  const coaching=canContactCoach({subscriptionStatus:profile?.subscriptionStatus,onCoachingList: flags.coaching});
   return <MemberShell title="Settings">
+    {flags.ready&&<section className="card"><p className="eyebrow">Account access</p>
+      <p>{coaching?"Direct coaching included":"Program access"}</p>
+      {flags.admin&&<p>Team administrator</p>}</section>}
     <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)} chooseUnit/>
     <section className="card my-4">
       <h2>Injuries</h2>

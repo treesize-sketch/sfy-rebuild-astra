@@ -13,6 +13,7 @@ type Account = {
   user: User | null;
   profile: Partial<UserProfile> | null;
   loading: boolean;
+  comp:boolean;
   error: boolean;
   signOutUser: () => Promise<void>;
   refresh: () => void;
@@ -21,7 +22,25 @@ type Account = {
 };
 const Auth = createContext<Account | null>(null);
 
+async function fetchCompStatus(user: User): Promise<boolean> {
+  try {
+    const idToken = await user.getIdToken();
+    const res = await fetch("/api/comp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+      cache: "no-store",
+    });
+    if (!res.ok) return false;
+    const data = (await res.json().catch(() => null)) as { comp?: unknown } | null;
+    return data?.comp === true;
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [comp,setComp]=useState(false);
   const [user,setUser] = useState<User | null>(null);
   const [profile,setProfile] = useState<Partial<UserProfile> | null>(null);
   const [loading,setLoading] = useState(true);
@@ -47,13 +66,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       wasSignedIn = !!next;
       previous = next?.uid ?? "";
       setUser(next);
+      setComp(false);
       setProfile(null);
       setError(false);
       setLoading(!!next);
       if (!next) return;
-      void loadProfile(db,next.uid).then(value => {
+      void Promise.all([loadProfile(db,next.uid),fetchCompStatus(next)]).then(([value,verified]) => {
         if (!active || request !== revision || auth.currentUser?.uid !== next.uid) return;
-        setProfile(value?.stored ?? null);
+        setComp(verified);
+        setProfile(verified ? {...value?.stored,subscriptionStatus: "active",subscriptionPlan:value?.stored.subscriptionPlan??"annual"} : value?.stored??null);
         setLoading(false);
       }).catch(() => {
         if (!active || request !== revision) return;
@@ -83,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const mergeProgram:Account["mergeProgram"] = (uid,patch) => {
     if (localFirebase().auth.currentUser?.uid===uid) setProfile(p=>p && ({...p,...patch}));
   };
-  return <Auth.Provider value={{ user, profile, updateProfile, mergeProgram, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
+  return <Auth.Provider value={{ user, comp, profile, updateProfile, mergeProgram, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
     <div key={user?.uid ?? "guest"}>{children}</div>
   </Auth.Provider>;
 }
