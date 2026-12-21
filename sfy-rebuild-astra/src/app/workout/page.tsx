@@ -1,5 +1,6 @@
 "use client";
 import { TrainingSchedule } from "@/components/WorkoutBrowser";
+import AgeGroupCompareOffer from "@/components/AgeGroupCompare";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
 import { normalizeUnit } from "@/lib/weightUnits";
 
@@ -72,6 +73,7 @@ function Workout() {
       <button className="secondary" onClick={() => { setError(false); setRetry(n => n+1); }}>Try again</button>
     </div> : workout && count !== undefined ? <WorkoutLog key={workout.id} workout={workout} isPreview={isPreview}
       priorFinished={{id:workout.id,count}} onFinishChange={delta => setCount(c => c == null || c < 0 ? -1 : Math.max(0,c+delta))}/> : <p role="status">Loading workout…</p>}
+    <AgeGroupCompareOffer finishedSessionCount={isPreview?0:count??0} unit={normalizeUnit(profile?.weightUnit)}/>
     <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)}/>
     {shouldShowAddToHome({ sessionOne: count === 1 && !isPreview, dismissed: tip.dismissed }) && <AddToHomeTip onDismiss={tip.dismiss}/>}
   </>;
