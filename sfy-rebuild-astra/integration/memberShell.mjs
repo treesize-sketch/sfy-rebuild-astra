@@ -54,6 +54,9 @@ try {
   await page.goto(origin+"/dashboard");
   const daily=page.waitForResponse(r=>r.url()===origin+"/api/today");
   await signIn(first);
+  await shown("Track where you stand");
+  await click("Skip comparison");
+  assert.equal(await page.evaluate(uid=>localStorage.getItem("sfy_age_compare_"+uid),first.uid),"1");
   const today=await daily;
   assert.equal(today.status(),200);
   assert((await today.json()).brief.note);
@@ -70,6 +73,7 @@ try {
   assert.equal(await page.getByText("Your home base").count(),0);
   await link("Workout");
   await shown("Keep SFY one tap away");
+  assert.equal(await page.getByText("Track where you stand").count(),0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
   await click("Not now");
   await page.reload();
@@ -219,6 +223,11 @@ try {
   assert.equal((await event.get()).data().uid,second.uid);
   await page.reload();
   await shown("Workout complete");
+  await shown("Track where you stand");
+  await page.getByLabel("Comparison chart").selectOption("prefer_not_to_say");
+  await click("Save choice");
+  await page.getByText("Track where you stand").waitFor({state:"hidden"});
+  assert.equal((await db.doc("users/"+second.uid).get()).data().sex,"prefer_not_to_say");
   await expand();
   await lift.getByRole("button",{name:"Undo",exact:true}).first().click();
   await shown("Saved");
@@ -353,6 +362,49 @@ try {
   assert.equal((await db.doc("gamification/"+beginner.uid).get()).data().nutritionCheckIns,3);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log("Nutrition camera denial, lookup, Daily Five, photo fallback and reload passed");
+  const memberRef=db.doc("users/"+beginner.uid);
+  await memberRef.update({programCursorWeek:0,assessmentCompleted:false,tierSource:"manual",skillTier:"advanced"});
+  await page.goto(origin+"/longevity");
+  await shown("Five longevity tests");
+  assert.equal(await page.getByText("Track where you stand").count(),0);
+  await page.getByLabel("Single-leg balance (sec)",{exact:true}).fill("38");
+  await page.getByLabel("Floor sit-to-stand (/10)",{exact:true}).fill("8");
+  await page.getByLabel("Dead hang (sec)",{exact:true}).fill("20");
+  await page.getByLabel("5× chair sit-to-stand (sec)",{exact:true}).fill("8");
+  await click("Tap to start");
+  for(let i=0;i<5;i++){
+    const tap=page.getByRole("button",{name:"TAP!",exact:true});
+    await tap.waitFor();
+    await tap.click();
+    if(i<4){
+      const next=page.getByRole("button",{name:/Round .*tap when ready/});
+      await next.click();
+    }
+  }
+  await shown("5/5 rounds");
+  await click("Get my Youthspan score");
+  await shown("Your progress");
+  const unlocked=(await memberRef.get()).data();
+  assert.equal(unlocked.skillTier,"advanced");
+  assert.equal(unlocked.assessmentCompleted,true);
+  const results=db.collection("longevity_tests/"+beginner.uid+"/sessions").orderBy("takenAt","desc");
+  assert.equal((await results.get()).docs[0].data().week,0);
+  await page.reload();
+  await shown("Your progress");
+  await page.getByLabel("Single-leg balance (sec)",{exact:true}).fill("44");
+  await click("Save retest & recalculate");
+  await shown("+6");
+  const savedResults=(await results.get()).docs.map(d=>d.data());
+  assert.equal(savedResults.length,2);
+  assert.equal(savedResults[0].week,1);
+  assert(savedResults[1].values.reactionMs>0);
+  assert.deepEqual(savedResults[1].values,{balanceSeconds:38,floorSitRise:8,deadHangSeconds:20,chairStandSeconds:8,reactionMs:savedResults[1].values.reactionMs});
+  assert.deepEqual(savedResults[0].values,{...savedResults[1].values,balanceSeconds:44});
+  assert.equal((await memberRef.get()).data().programStartDate,unlocked.programStartDate);
+  await page.goto(origin+"/dashboard");
+  await page.getByLabel("Week 1 · Push",{exact:true}).waitFor();
+  assert.equal(await page.getByText("Track where you stand").count(),0);
+  console.log("Personal retest, Week 1 unlock, manual tier and age comparison gates passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {

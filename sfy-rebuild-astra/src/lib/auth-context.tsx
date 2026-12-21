@@ -17,7 +17,7 @@ type Account = {
   signOutUser: () => Promise<void>;
   refresh: () => void;
   mergeProgram: (uid:string,patch:Pick<Partial<UserProfile>,"programCursorWeek"|"programStartDate"|"assessmentCompleted">)=>void;
-  updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust">)=>Promise<void>;
+  updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust"|"sex"|"birthYear"|"weight">)=>Promise<void>;
 };
 const Auth = createContext<Account | null>(null);
 

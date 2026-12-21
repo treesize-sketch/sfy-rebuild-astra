@@ -27,6 +27,8 @@ import { getGamification } from "@/stores/gamification";
 import ProgramMap from "@/components/ProgramMap";
 import CardioCard from "@/components/CardioCard";
 import InjuryPromptCard, { showInjuryPrompt } from "@/components/InjuryPromptCard";
+import {memberComparisons} from "@/lib/memberComparisons";
+import AgeGroupCompareOffer from "@/components/AgeGroupCompare";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
 import { normalizeUnit } from "@/lib/weightUnits";
 import { useAuth } from "@/lib/auth-context";
@@ -36,12 +38,12 @@ import MemberShell from "@/components/MemberShell";
 
 export default function Page() {
   const { profile,updateProfile } = useAuth();
-  return <MemberShell title="Today"><Today/><InjuryPromptCard offer={showInjuryPrompt(profile)} injuries={profile?.injuries} onSave={updateProfile}/><Records/>
+  return <MemberShell title="Today"><Today/><InjuryPromptCard offer={showInjuryPrompt(profile)} injuries={profile?.injuries} onSave={updateProfile}/>
     <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)}/>
   </MemberShell>;
 }
 
-function Records() {
+function Records({finished}:{finished:boolean}) {
   const { user, profile } = useAuth();
   const [records,setRecords] = useState<PRMap>();
   const [failed,setFailed] = useState(false);
@@ -51,10 +53,16 @@ function Records() {
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   },[user]);
+  const comparisons=finished&&profile&&records?memberComparisons(profile,records):[];
   return <details className="card mt-4"><summary>Personal records</summary>
     {failed ? "Couldn’t load records." : !records ? "Loading…" : !Object.keys(records).length ? "No records yet." :
       Object.entries(records).map(([key,r]) => <p key={key}>{key} · {r.weight > 0 ?
         displayPRWeight(r, normalizeUnit(profile?.weightUnit)) + " × " : ""}{r.reps}</p>)}
+    {comparisons.length>0 && <><h2>Age-group comparisons</h2>
+      {comparisons.map(({name,result})=><div key={name} className="mb-2">
+        <p>{name} · {result.bandLabel} · {result.category}</p>
+        {result.populationCaveat && <p className="muted">{result.populationCaveat}</p>}
+      </div>)}</>}
   </details>;
 }
 
@@ -241,6 +249,8 @@ function Today(){
     {focus && owed==null && !complete && <section className="card"><p className="eyebrow">Today’s focus</p>
       <h2>{focus.title}</h2><p>{focus.text}</p></section>}
     {owed==null && !complete && <CardioCard uid={uid} pos={pos} onRamp={onRamp} owed={false} refresh={reload}/>}
+    <Records finished={finishedIds.size>0}/>
+    <AgeGroupCompareOffer finishedSessionCount={finishedIds.size} unit={normalizeUnit(profile?.weightUnit)}/>
     <Link className="secondary w-full" href="/train">Browse training</Link>
     <details className="card"><summary>Your 22-week map</summary><ProgramMap model={data.map}/></details>
 
