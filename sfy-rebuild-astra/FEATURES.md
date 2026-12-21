@@ -39,7 +39,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [x] `/train`: browse blocks and weeks (`WorkoutBrowser`).
 - [x] `/nutrition`: meal photo coaching, Daily Five checklist, weekly pattern note, barcode scanner. Files: `src/app/api/meal/route.ts`, `nutrition-week`, `nutritionTargets.ts`. Tests: `nutritionTargets`, `nutritionWeek`.
 - [x] `/longevity`: Youthspan Snapshot and personal progress on five tests. Offer optional age-group comparisons on Home and Workout after the first finished session. Files: `longevity.ts`, `longevityTests.ts`, `src/app/api/youthspan/route.ts`. Tests: `longevity`.
-- [ ] `/community`: posts, members, intro drafting, digest; doorway to Skool. Files: `community.ts`, `api/intro`, `api/community-digest`.
+- [x] `/community`: Skool doorway. Posts, members, intro drafting and digest are local review only. Files: `community.ts`, `api/intro`, `api/community-digest`.
 - [ ] `/chat`: Spotter chat with function calls (navigate, adjust_workout, reset_workout, set_nutrition_level), starter chips, `?q=` auto-send. Files: `gemini.ts`, `spotterActions.ts`, `api/chat`. Tests: `spotterActions`, `starterChips`.
 - [ ] `/settings`: equipment, time tier, units, injuries, optional age/sex/weight, billing portal, Message Derek (gated). Files: `access.ts`, `api/contact`, `api/billing-portal`. Tests: `access`.
 - [ ] `/onboarding`: orientation card, quiz with a "why" under every question, chat path, Plan Reveal. Files: `onboardingIntro.ts`, `onboardingSteps.ts`, `guestOnboarding.ts`, `revealDepth.ts`, `revealPolish.ts`, `api/onboard`. Tests: `onboardingIntro`, `onboardingSteps`, `guestOnboarding`, `revealDepth`, `revealPolish`, `revealStalePlan`, `revealCtaReach`, `revealCheckoutTiming`, `planCard`.

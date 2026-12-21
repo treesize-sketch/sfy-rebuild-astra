@@ -71,3 +71,9 @@ export function foodEmulator(env: Environment = process.env) {
   if(!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)||!URL.canParse(base))throw Error("Local catalog required");
   return base;
 }
+
+export function communityReview(host:string|null,env:Environment=process.env){
+  if(!host || !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)||env.VERCEL_ENV||env.VERCEL_TARGET_ENV)return false;
+  if(env.NODE_ENV!=="development"&&env.SFY_COMMUNITY_REVIEW!=="demo-sfy-rebuild")return false;
+  try{requireLocalFirebase(env);return true;}catch{return false;}
+}

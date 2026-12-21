@@ -11,6 +11,7 @@ const origin = "http://127.0.0.1:3341";
 // Keep CLI configuration out of Next. Only the isolated endpoints are needed.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
   /^(path|systemroot|windir|temp|tmp|userprofile|comspec|NEXT_TELEMETRY_DISABLED|FIRESTORE_EMULATOR_HOST|FIREBASE_AUTH_EMULATOR_HOST)$/i.test(key)));
+env.SFY_COMMUNITY_REVIEW="demo-sfy-rebuild";
 const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H","127.0.0.1","-p","3341"],
   { stdio:"inherit", windowsHide:true, env });
 let browser;
@@ -317,6 +318,7 @@ try {
   await click("Sign out");
   await page.waitForURL(origin+"/");
   const beginner=await seed("New Demo");
+  await auth.updateUser(beginner.uid,{emailVerified:true});
   await page.goto(origin+"/dashboard");
   await page.getByLabel("Email",{exact:true}).fill(beginner.email);
   await page.getByLabel("Password").fill(password);
@@ -405,6 +407,42 @@ try {
   await page.getByLabel("Week 1 · Push",{exact:true}).waitFor();
   assert.equal(await page.getByText("Track where you stand").count(),0);
   console.log("Personal retest, Week 1 unlock, manual tier and age comparison gates passed");
+  await page.goto(origin+"/community");
+  const bridge=page.getByRole("link",{name:"Open the group →"});
+  assert.equal(await bridge.getAttribute("href"),"https://www.skool.com/stronger-faster-younger-7194");
+  assert.equal(await bridge.getAttribute("target"),"_blank");
+  assert.equal(await page.getByRole("textbox").count(),0);
+  await page.goto(origin+"/review/community");
+  await click("Draft an introduction");
+  const postText=page.getByLabel("Post text");
+  await page.waitForFunction(()=>document.querySelector('textarea[aria-label="Post text"]')?.value.includes("New!"));
+  const roster=db.doc("community_members/"+beginner.uid);
+  assert.equal((await roster.get()).exists,false);
+  await postText.fill("My first day");
+  await page.route("**/api/community-feed",async route=>{
+    await route.fetch();
+    await route.fulfill({status:503,body:""});
+  },{times:1});
+  await click("Post introduction");
+  await shown("Couldn’t complete that request. Please try again.");
+  assert.equal(await postText.inputValue(),"My first day");
+  await click("Post introduction");
+  await shown("Your tribe");
+  assert.equal((await roster.get()).data().firstName,"New");
+  const posts=db.collection("community_posts").where("uid","==",beginner.uid);
+  assert.equal((await posts.get()).size,1);
+  await postText.fill("My first win");
+  await click("Share with your tribe");
+  await page.waitForFunction(()=>document.querySelector('textarea[aria-label="Post text"]')?.value==="");
+  await click("Everyone");
+  const win=page.locator("article").filter({hasText:"My first win"});
+  await win.getByLabel("Cheer").click();
+  await win.getByText("🎉 1",{exact:true}).waitFor();
+  await page.reload();
+  await click("Everyone");
+  assert(await win.getByLabel("Cheer").isDisabled());
+  assert.equal((await posts.get()).size,2);
+  console.log("Skool link, consent, intro retry, post and persistent reaction passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
