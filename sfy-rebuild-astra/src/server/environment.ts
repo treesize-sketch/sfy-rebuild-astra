@@ -1,3 +1,4 @@
+import { paywallMode } from "../lib/access";
 type Environment = Readonly<Record<string, string | undefined>>;
 
 // Admit only explicitly verifiable test
@@ -76,4 +77,11 @@ export function communityReview(host:string|null,env:Environment=process.env){
   if(!host || !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)||env.VERCEL_ENV||env.VERCEL_TARGET_ENV)return false;
   if(env.NODE_ENV!=="development"&&env.SFY_COMMUNITY_REVIEW!=="demo-sfy-rebuild")return false;
   try{requireLocalFirebase(env);return true;}catch{return false;}
+}
+
+export function staffSetting(key:"ADMIN_EMAILS"|"COACHING_EMAILS"|"COMP_EMAILS"){
+  return process.env[key];
+}
+export function accessMode(env:Environment=process.env){
+  return paywallMode(env.NEXT_PUBLIC_PAYWALL_MODE);
 }

@@ -11,6 +11,8 @@ const origin = "http://127.0.0.1:3341";
 // Keep CLI configuration out of Next. Only the isolated endpoints are needed.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
   /^(path|systemroot|windir|temp|tmp|userprofile|comspec|NEXT_TELEMETRY_DISABLED|FIRESTORE_EMULATOR_HOST|FIREBASE_AUTH_EMULATOR_HOST)$/i.test(key)));
+const config={admin:"review-admin@example.test",coaching:"review-coach@example.test",comp:"review-comp@example.test"};
+env.ADMIN_EMAILS=config.admin;env.COACHING_EMAILS=config.coaching;env.COMP_EMAILS=config.comp;
 env.SFY_COMMUNITY_REVIEW="demo-sfy-rebuild";
 const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H","127.0.0.1","-p","3341"],
   { stdio:"inherit", windowsHide:true, env });
@@ -19,7 +21,7 @@ try {
   const password = randomUUID();
   async function seed(name) {
     const user = await auth.createUser({ email: randomUUID()+"@example.test", password });
-    await db.doc("users/"+user.uid).set({ name, programCursorWeek: 1, assessmentCompleted: true,
+    await db.doc("users/"+user.uid).set({ name, subscriptionStatus:"active", programCursorWeek: 1, assessmentCompleted: true,
       ageBand:"45-64", timeTier:"efficient", equipmentTier:"full_gym", skillTier:"intermediate" });
     return user;
   }
@@ -482,6 +484,37 @@ try {
   await shown("Earlier answer");
   assert.equal((await oldChat.collection("conversations").get()).size,2);
   console.log("Chat handoff, query once, history, profile actions and referral passed");
+  await link("Settings");
+  await click("Sign out");
+  await page.waitForURL(origin+"/");
+  for(const [role,email] of Object.entries({...config,ordinary:"ordinary@example.test"})){
+    const user=await auth.createUser({email,emailVerified:true,password});
+    const ref=db.doc("users/"+user.uid);
+    await ref.set({name:"Casey",programCursorWeek:1,assessmentCompleted:true,equipmentTier:"full_gym",timeTier:"efficient"});
+    await page.goto(origin+"/dashboard");
+    await page.getByLabel("Email",{exact:true}).fill(email);
+    await page.getByLabel("Password").fill(password);
+    const comp=page.waitForResponse(r=>r.url()===origin+"/api/comp");
+    await click("Sign in");
+    assert.deepEqual(await (await comp).json(),{comp:role==="comp"});
+    if(role==="comp"){
+      await shown("Welcome to SFY");
+      await click("Close the tour");
+      await link("Settings");
+      assert.equal((await ref.get()).data().subscriptionStatus,undefined);
+    }else{
+      await shown("Start your membership");
+      assert.equal(await page.getByRole("link",{name:"View plans"}).getAttribute("href"),"/pricing");
+    }
+    const login=await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=local-fixture",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
+    const {idToken}=await login.json();
+    const flags=await fetch(origin+"/api/access-flags",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken,email:config.admin})});
+    assert.deepEqual(await flags.json(),{admin:role==="admin",coaching:role==="coaching"});
+    await click("Sign out");
+    await page.waitForURL(origin+"/");
+  }
+  console.log("Trial gate, comp without profile mutation and server-only staff flags passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
