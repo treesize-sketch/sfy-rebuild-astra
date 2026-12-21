@@ -322,6 +322,37 @@ try {
   await shown("The why");
   assert.equal(await page.getByText("Welcome to SFY").count(),0);
   console.log("Today brief, read-only preview, replay and new-member tour passed");
+  await page.goto(origin+"/nutrition");
+  await shown("Daily Five");
+  await click("Scan a barcode");
+  await shown("Couldn't start the camera. Allow camera access and try again.");
+  await click("Cancel");
+  await page.getByLabel("Barcode number").fill("00000017");
+  await click("Look up item");
+  await shown("1 of 5");
+  for (const box of (await page.getByRole("checkbox").all()).slice(1)) await box.check();
+  await shown("5 of 5");
+  await page.waitForFunction(uid=>Object.keys(localStorage).some(k=>k.startsWith("sfy_nutri_streak_"+uid+"_")),beginner.uid);
+  const analyzed=page.waitForResponse(r=>r.url()===origin+"/api/meal");
+  await page.getByLabel("Choose a photo").setInputFiles("public/logo.png");
+  assert.equal((await (await analyzed).json()).source,"fallback");
+  await shown("Your plate");
+  await page.reload();
+  await shown("5 of 5");
+  const savedMeals=await page.evaluate(uid=>JSON.parse(localStorage.getItem("sfy_meals_"+uid)),beginner.uid);
+  assert.deepEqual(savedMeals.map(m=>m.meal),["Your plate","Smoked tofu"]);
+  assert(savedMeals[0].thumb.startsWith("data:image/jpeg;base64,"));
+  for(const meal of savedMeals){
+    const date=await page.evaluate(at=>new Date(at).toLocaleDateString(),meal.at);
+    const row=page.getByRole("button",{name:meal.meal+" "+date,exact:true});
+    await row.click();
+    await page.getByRole("heading",{name:meal.meal,exact:true}).waitFor();
+    await shown(meal.coachTip);
+  }
+  assert.equal(await page.getByRole("checkbox",{checked:true}).count(),5);
+  assert.equal((await db.doc("gamification/"+beginner.uid).get()).data().nutritionCheckIns,3);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log("Nutrition camera denial, lookup, Daily Five, photo fallback and reload passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {

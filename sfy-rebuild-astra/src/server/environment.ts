@@ -64,3 +64,10 @@ export function requireLocalFirebase(env: Environment = process.env) {
 export function localReview() {
   return process.env.NODE_ENV === "development" && !process.env.VERCEL_ENV;
 }
+
+export function foodEmulator(env: Environment = process.env) {
+  const base=env.FOOD_EMULATOR_URL;
+  if(!base)return undefined;
+  if(!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)||!URL.canParse(base))throw Error("Local catalog required");
+  return base;
+}

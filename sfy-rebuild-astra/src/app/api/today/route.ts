@@ -1,3 +1,4 @@
+import { historyOf } from "@/lib/meal";
 import { checkRateLimit } from "@/server/rateLimit";
 import { verifiedMember,localAdmin } from "@/server/identity";
 import { dailyCoach } from "@/server/dailyCoach";
@@ -35,7 +36,7 @@ export async function POST(request:Request) {
       .filter((e:CardioEntry)=>e && ["hiit","liss"].includes(e.kind) && typeof e.date==="string")
       .map((e:CardioEntry)=>({kind:e.kind,date:e.date.slice(0,10)})):[];
     const recent={totalCheckIns:game.data()?.totalCheckIns??0,streak:game.data()?.currentStreak??0};
-    const brief=await dailyCoach({profile,now,sessionInput:pointer,saved,entries,recent,timeZone:body.timeZone},briefProvider());
+    const brief=await dailyCoach({profile,now,sessionInput:pointer,saved,entries,recent,plates:historyOf(body.recentPlates),timeZone:body.timeZone},briefProvider());
     return Response.json({brief},{headers:{"Cache-Control":"private, no-store"}});
   } catch {return Response.json({error:"Brief unavailable"},{status:503});}
 }
