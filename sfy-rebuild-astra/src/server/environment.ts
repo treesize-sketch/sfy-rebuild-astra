@@ -19,6 +19,7 @@ export function assertTestEnvironment(env: Environment) {
     if (key === "FIREBASE_AUTH_EMULATOR_HOST" && value === "127.0.0.1:9099") continue;
     if (key === "FIRESTORE_EMULATOR_HOST" && value === "127.0.0.1:8080") continue;
     if (key === "GEMINI_EMULATOR_URL" && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(value) && URL.canParse(value)) continue;
+    if (/^STRIPE_(MONTHLY|ANNUAL|22WEEK)_PRICE_ID$/.test(key) && /^price_[A-Za-z0-9_]+$/.test(value)) continue;
     if (key === "STRIPE_SECRET_KEY" && /^sk_test_[a-zA-Z0-9]+$/.test(value)) continue;
     if (key === "NEXT_PUBLIC_FIREBASE_PROJECT_ID" && value === "demo-sfy-rebuild") continue;
     if (key === "NEXT_PUBLIC_APP_URL") {
@@ -84,4 +85,14 @@ export function staffSetting(key:"ADMIN_EMAILS"|"COACHING_EMAILS"|"COMP_EMAILS")
 }
 export function accessMode(env:Environment=process.env){
   return paywallMode(env.NEXT_PUBLIC_PAYWALL_MODE);
+}
+
+export function billingConfig(){
+  const config=readServiceConfig();
+  return {
+    ...config,
+    monthly: {priceId: process.env.STRIPE_MONTHLY_PRICE_ID},
+    annual: {priceId: process.env.STRIPE_ANNUAL_PRICE_ID},
+    pass: {priceId: process.env.STRIPE_22WEEK_PRICE_ID},
+  };
 }
