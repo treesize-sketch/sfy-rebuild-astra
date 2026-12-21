@@ -1,4 +1,5 @@
 // Run against a built app and fresh demo emulators. No live accounts.
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { strict as assert } from "node:assert";
 import { spawn } from "node:child_process";
@@ -14,6 +15,24 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
 const config={admin:"review-admin@example.test",coaching:"review-coach@example.test",comp:"review-comp@example.test"};
 env.ADMIN_EMAILS=config.admin;env.COACHING_EMAILS=config.coaching;env.COMP_EMAILS=config.comp;
 env.SFY_COMMUNITY_REVIEW="demo-sfy-rebuild";
+const checkoutRequests=[];
+const fixture=createServer(async(req,res)=>{
+  res.setHeader("Content-Type","application/json");
+  if(req.method==="POST" && req.url==="/v1/checkout/sessions"){
+    let body="";
+    for await(const chunk of req) body+=chunk;
+    checkoutRequests.push(new URLSearchParams(body));
+    res.end(JSON.stringify({id:"cs_test_"+checkoutRequests.length,url:origin+"/pricing?fixture="+checkoutRequests.length}));
+  }else if(req.method==="GET" && /^\/v1\/(customers|subscriptions)(\/search)?\?/.test(req.url)){
+    res.end(JSON.stringify({data:[],has_more:false}));
+  }else{
+    res.writeHead(400);
+    res.end(JSON.stringify({error:{message:"Unsupported fixture request"}}));
+  }
+});
+await new Promise((resolve,reject)=>fixture.once("error",reject).listen(3342,"127.0.0.1",resolve));
+Object.assign(env,{STRIPE_SECRET_KEY:"sk_test_fixture",STRIPE_MONTHLY_PRICE_ID:"price_monthly_test",
+  STRIPE_ANNUAL_PRICE_ID:"price_annual_test",STRIPE_22WEEK_PRICE_ID:"price_pass_test",NEXT_PUBLIC_APP_URL:origin});
 const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H","127.0.0.1","-p","3341"],
   { stdio:"inherit", windowsHide:true, env });
 let browser;
@@ -511,6 +530,28 @@ try {
     const {idToken}=await login.json();
     const flags=await fetch(origin+"/api/access-flags",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken,email:config.admin})});
     assert.deepEqual(await flags.json(),{admin:role==="admin",coaching:role==="coaching"});
+    if(role==="ordinary"){
+      await link("View plans");
+      for(const plan of ["monthly","annual","pass"]){
+        const count=checkoutRequests.length;
+        await shown("Choose your plan");
+        await click(plan==="pass"?"Get the 22-week pass":"Continue with "+plan);
+        await page.waitForURL(origin+"/pricing?fixture="+(count+1));
+        assert.equal(checkoutRequests.length,count+1);
+        const form=checkoutRequests.at(-1);
+        assert.equal(form.get("metadata[uid]"),user.uid);
+        assert.equal(form.get("client_reference_id"),user.uid);
+        assert.equal(form.get("metadata[plan]"),plan);
+        assert.equal(form.get("mode"),plan==="pass"?"payment":"subscription");
+        assert.equal(form.get("line_items[0][price]"),"price_"+plan+"_test");
+        assert.equal(form.get("subscription_data[trial_period_days]"),plan==="pass"?null:"7");
+        assert.equal(form.get("cancel_url"),origin+"/pricing?canceled=1");
+        assert.equal(await page.evaluate(()=>localStorage.getItem("sfy_checkout_plan")),plan);
+      }
+      await page.goto(origin+"/dashboard");
+      await shown("Start your membership");
+      console.log("Three signed-in plans reached the loopback Stripe fixture");
+    }
     await click("Sign out");
     await page.waitForURL(origin+"/");
   }
@@ -519,6 +560,7 @@ try {
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
   await browser?.close();
+  fixture.close();
   server.kill();
   await db.terminate();
 }

@@ -2,6 +2,9 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+BLOCKED: M38 requires Stripe test purchases. Configure test-only STRIPE_SECRET_KEY, STRIPE_MONTHLY_PRICE_ID, STRIPE_ANNUAL_PRICE_ID and STRIPE_22WEEK_PRICE_ID outside Git. Confirm the pass expiry policy before changing existing entitlements.
+
+- 2026-12-20: M37 · Verify checkout identity and reuse existing Stripe customers. F4.01 and F4.03 open. Chrome 390px passed all three plans using a local SDK fixture. [M35–M37 review](tests/review-M35-M37.md). Node 20 npm test 1635/1635, local emulator matrix, lint and build passed. [PR #36](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/36). Next: M38.
 - 2026-12-20: M36 · Gate member access and verify server-only account flags. 390px account switching and bundle scan passed. Pricing prefetch returns 404 until M37. See tests/M36-coverage.md. Node 20 npm test 1590/1590, local emulator matrix, lint and build passed. [PR #35](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/35). Next: M37.
 - 2026-12-20: M35 · Restore Spotter conversations and validate chat actions. F3.07 checked with local chat fixtures. Chrome 390px verified history, single query and profile actions. F1.09 awaits Settings. Node 20 npm test 1547/1547, local emulator matrix, lint and build passed. [PR #34](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/34). Next: M36.
 - 2026-12-20: M34 · Keep Skool member-facing and isolate the community feed for local review. F3.06 checked under the approved local-only feed rule. [M32–M34 review](tests/review-M32-M34.md). Chrome 390px passed. Node 20 npm test 1527/1527, local emulator matrix, lint and build passed. [PR #33](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/33). Next: M35.
