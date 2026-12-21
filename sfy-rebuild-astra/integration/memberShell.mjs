@@ -443,6 +443,45 @@ try {
   assert(await win.getByLabel("Cheer").isDisabled());
   assert.equal((await posts.get()).size,2);
   console.log("Skool link, consent, intro retry, post and persistent reaction passed");
+  const oldChat=db.doc("chats/"+beginner.uid);
+  const priorChat={messages:[{role:"assistant",content:"Welcome back"},{role:"user",content:"Earlier question"},{role:"assistant",content:"Earlier answer"}],updatedAt:"2026-10-01T00:00:00Z"};
+  await oldChat.set(priorChat);
+  let asked=0;
+  await page.route("**/api/chat",async route=>{
+    const q=route.request().postDataJSON().messages.at(-1).content;
+    if(q==="Where do I start?"){
+      asked++;
+      await route.fulfill({json:{response:"Open Today when you are ready.",action:{name:"navigate",screen:"today"}}});
+    }else if(q==="Remember my knee"){
+      await route.fulfill({json:{response:"",action:{name:"save_injury",region:"knee",side:"left"}}});
+    }else if(q==="Use level one"){
+      await route.fulfill({json:{response:"",action:{name:"set_nutrition_level",level:1,reason:"As requested."}}});
+    }else await route.continue();
+  });
+  await page.goto(origin+"/chat?q=Where%20do%20I%20start%3F");
+  await shown("Earlier answer");
+  await shown("Open Today when you are ready.");
+  assert.equal(page.url(),origin+"/chat");
+  await page.reload();
+  await shown("Open Today when you are ready.");
+  assert.equal(asked,1);
+  assert.deepEqual((await oldChat.get()).data(),priorChat);
+  assert.equal((await oldChat.collection("conversations").get()).size,1);
+  await click("New chat");
+  const ask=async value=>{await page.getByLabel("Ask Spotter").fill(value);await click("Send");};
+  await ask("Remember my knee");
+  await page.getByText(/Saved: left knee/i).first().waitFor();
+  assert.equal((await memberRef.get()).data().injuries[0].region,"knee");
+  await ask("Use level one");
+  await page.getByText(/nutrition level is now Level 1/).first().waitFor();
+  assert.equal((await memberRef.get()).data().interventionLevel,1);
+  await ask("chest pain");
+  await page.getByText(/beyond a workout tweak/).first().waitFor();
+  await click("History");
+  await click("Earlier question");
+  await shown("Earlier answer");
+  assert.equal((await oldChat.collection("conversations").get()).size,2);
+  console.log("Chat handoff, query once, history, profile actions and referral passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
