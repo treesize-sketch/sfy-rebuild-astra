@@ -1,3 +1,4 @@
+import { silentTargetsBlock,type LoggedPlate } from "@/lib/nutritionTargets";
 import { programPositionFor } from "@/lib/program";
 import { cardioCoachBlock,cardioStatus,type CardioEntry } from "@/lib/cardioMaintenance";
 import { applyHomeCoachLines,buildTodayBriefPrompt,fallbackBrief,safeParseBrief,withFirstVisitFocus,type RecentContext } from "@/lib/brief";
@@ -7,9 +8,9 @@ import type { UserProfile } from "@/lib/profile";
 import type { SavedSession } from "@/stores/history";
 import { generateChecked,memberVoice,type Generate } from "./gemini";
 
-export async function dailyCoach({profile,now,sessionInput,saved,entries,recent,timeZone}:{
+export async function dailyCoach({profile,now,sessionInput,saved,entries,recent,timeZone,plates=[]}:{
   profile:UserProfile;now:Date;sessionInput:unknown;saved?:SavedSession;entries:CardioEntry[];
-  recent:RecentContext;timeZone:unknown
+  plates?:LoggedPlate[];recent:RecentContext;timeZone:unknown
 },generate?:Generate){
   const position=programPositionFor(profile,now);
   const onRamp=isOnRamp(profile);
@@ -25,7 +26,7 @@ export async function dailyCoach({profile,now,sessionInput,saved,entries,recent,
   const block=position.block.key;
   const status=cardioStatus({block,weekInBlock:position.weekInBlock,entries,onRamp,now});
   const context={profile,position,recent};
-  const prompt=buildTodayBriefPrompt({...context,dayName,session,coachBlocks:[cardioCoachBlock({status,block})]});
+  const prompt=buildTodayBriefPrompt({...context,dayName,session,coachBlocks:[cardioCoachBlock({status,block}),silentTargetsBlock({profile,recentPlates:plates})]});
   let invalid=false;
   const generated=await generateChecked(generate,prompt,raw=>{
     const brief=safeParseBrief(JSON.stringify(raw));

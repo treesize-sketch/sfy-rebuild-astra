@@ -1,4 +1,5 @@
 "use client";
+import { readMeals,mealContext } from "@/lib/meal";
 import AppTour from "@/components/AppTour";
 import FirstVisitNote from "@/components/FirstVisitNote";
 import { noteKeysToMarkSeen,noteSeenKey,tourSeenKey,shouldStartTour } from "@/lib/appTour";
@@ -139,7 +140,7 @@ function Today(){
       const response=await fetch("/api/today",{method:"POST",signal,
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
         body:JSON.stringify({session: briefTarget ? briefTarget.pointer : null,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,cardioEntries:readCardioLog(user.uid)})});
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,cardioEntries:readCardioLog(user.uid),recentPlates:mealContext(readMeals(user.uid))})});
       if(!response.ok) return;
       const fresh=safeParseBrief(JSON.stringify((await response.json()).brief));
       if(signal.aborted || !fresh) return;

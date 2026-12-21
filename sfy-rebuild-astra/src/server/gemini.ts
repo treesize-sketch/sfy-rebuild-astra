@@ -4,13 +4,13 @@ import { geminiEmulator } from "./environment";
 export type Generate = (prompt: string, signal: AbortSignal) => Promise<string>;
 
 // A loopback integration server is the only destination allowed in the rebuild.
-export function briefProvider(): Generate | undefined {
+export function briefProvider(image?:{mimeType:string;data:string}): Generate | undefined {
   const baseUrl = geminiEmulator();
   if (!baseUrl) return;
   const model = new GoogleGenerativeAI("local-fixture").getGenerativeModel({
     model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" },
   }, { baseUrl });
-  return async (prompt, signal) => (await model.generateContent(prompt, { signal })).response.text();
+  return async (prompt, signal) => (await model.generateContent(image ? [{text:prompt},{inlineData:image}] : prompt, { signal })).response.text();
 }
 
 export function memberVoice(text: string) {
