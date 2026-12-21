@@ -1,3 +1,4 @@
+import { displayPRName,isTrackedPRName } from "@/lib/prRules";
 import { weakestLongevityTest } from "@/lib/longevityTests";
 import { historyOf } from "@/lib/meal";
 import { checkRateLimit } from "@/server/rateLimit";
@@ -21,8 +22,9 @@ export async function POST(request:Request) {
     const body=await request.json().catch(()=>null);
     if(!body || typeof body!=="object") return Response.json({error:"Bad input"},{status:400});
     const {db}=localAdmin();
-    const [account,game,latest]=await Promise.all([db.doc("users/"+member.uid).get(),db.doc("gamification/"+member.uid).get(),
-      db.collection("longevity_tests/"+member.uid+"/sessions").orderBy("takenAt","desc").limit(1).get().catch(()=>null)]);
+    const [account,game,latest,prs]=await Promise.all([db.doc("users/"+member.uid).get(),db.doc("gamification/"+member.uid).get(),
+      db.collection("longevity_tests/"+member.uid+"/sessions").orderBy("takenAt","desc").limit(1).get().catch(()=>null),
+      db.doc("workouts/"+member.uid+"/meta/prs").get().catch(()=>null)]);
     const snapshot=latest?.docs[0]?.data();
     if(!account.exists) return Response.json({error:"Missing profile"},{status:404});
     const profile=account.data() as UserProfile;
@@ -38,10 +40,18 @@ export async function POST(request:Request) {
     const entries:CardioEntry[]=Array.isArray(body.cardioEntries)?body.cardioEntries.slice(0,40)
       .filter((e:CardioEntry)=>e && ["hiit","liss"].includes(e.kind) && typeof e.date==="string")
       .map((e:CardioEntry)=>({kind:e.kind,date:e.date.slice(0,10)})):[];
-    const recent={youthspanScore:typeof snapshot?.score==="number"?snapshot.score:undefined,
+    const records:Record<string,{date?:string}>=prs?.get("records")??{};
+    const recentPRs=Object.entries(records)
+      .filter(([name,r])=>r?.date&&isTrackedPRName(name)).sort(([,a],[,b])=>String(b.date).localeCompare(String(a.date)))
+      .slice(0,3).map(([name])=>displayPRName(name));
+    const plates=historyOf(body.recentPlates);
+    const last=game.data()?.lastDate;
+    const elapsed=typeof last==="string"?Math.floor((now.getTime()-Date.parse(last))/86400000):NaN;
+    const recent={recentPRs,recentMeals:plates.slice(0,3).map(m=>m.meal),
+      daysSinceLastActivity:elapsed>=0?elapsed:undefined,youthspanScore:typeof snapshot?.score==="number"?snapshot.score:undefined,
       weakestMarker:snapshot?.values?weakestLongevityTest(snapshot.values)??undefined:undefined,
       totalCheckIns:game.data()?.totalCheckIns??0,streak:game.data()?.currentStreak??0};
-    const brief=await dailyCoach({profile,now,sessionInput:pointer,saved,entries,recent,plates:historyOf(body.recentPlates),timeZone:body.timeZone},briefProvider());
+    const brief=await dailyCoach({profile,now,sessionInput:pointer,saved,entries,recent,plates,timeZone:body.timeZone},briefProvider());
     return Response.json({brief},{headers:{"Cache-Control":"private, no-store"}});
   } catch {return Response.json({error:"Brief unavailable"},{status:503});}
 }

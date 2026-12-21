@@ -21,6 +21,24 @@ const guest = env.unauthenticatedContext().firestore();
 const yes = assertSucceeds, no = assertFails;
 try {
   const { db } = localAdmin();
+  {
+  const {resumeChats,appendChat}=requireSdk("../src/stores/chat.ts");
+  const legacy={messages:[{role:"assistant",content:"Welcome"},{role:"user",content:"Where next?"}],updatedAt:"2026-09-01T00:00:00Z"};
+  await yes(setDoc(doc(a,"chats/a"),legacy));
+  await Promise.all([resumeChats(a,"a"),resumeChats(a,"a")]);
+  const [thread]=await resumeChats(a,"a");
+  assert.deepEqual(thread.messages,legacy.messages);
+  assert.equal((await getDocs(collection(a,"chats/a/conversations"))).size,1);
+  const answer={role:"assistant",content:"Open Today"};
+  await appendChat(a,"a",thread,answer);
+  await assert.rejects(appendChat(a,"a",thread,answer),/changed/);
+  assert.deepEqual((await resumeChats(a,"a"))[0].messages,[...legacy.messages,answer]);
+  assert.deepEqual((await getDoc(doc(a,"chats/a"))).data(),legacy);
+  await no(getDoc(doc(b,"chats/a/conversations/legacy")));
+  await yes(setDoc(doc(b,"chats/b"),legacy));
+  await yes(setDoc(doc(b,"chats/b/conversations/prior"),{...legacy,messages:[...legacy.messages,answer]}));
+  assert.deepEqual((await resumeChats(b,"b")).map(row=>row.id),["prior"]);
+  }
   const signup = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=local-fixture", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }),
   });
