@@ -65,7 +65,7 @@ function clientGraph(): Set<string> {
 describe("server lists and browser entry points",()=>{
   it("keeps current client entries and their dependencies clear of staff names",()=>{
     const graph=clientGraph();
-    for(const p of ["app/admin/page.tsx","lib/auth-context.tsx","lib/access.ts","app/settings/page.tsx","app/dashboard/page.tsx","components/AccessGate.tsx"])
+    for(const p of ["app/onboarding/page.tsx","app/admin/page.tsx","lib/auth-context.tsx","lib/access.ts","app/settings/page.tsx","app/dashboard/page.tsx","components/AccessGate.tsx"])
       expect(graph.has(join(SRC,p)),p).toBe(true);
     for(const p of helpers)expect(graph.has(p)).toBe(false);
     expect(graph.has(join(SRC,"server/environment.ts"))).toBe(false);
