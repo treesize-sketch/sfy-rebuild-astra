@@ -710,6 +710,21 @@ try {
   assert.equal((await (await fallback).json()).source,"fallback");
   await shown("1 of 6");
   console.log("Guest intro, all six answers, name resume, paid link and chat fallback passed");
+  await page.goto(origin+"/week1?s=64&utm_medium=email");
+  await page.locator('[data-path="active"]').click();
+  await page.locator('[data-t="4"]').click();
+  await shown("0 of 4 sessions");
+  assert.equal(await page.locator("#scoreBig").textContent(),"64");
+  const weekDestination=new URL(await page.locator("#cta").getAttribute("href"),origin);
+  assert.equal(weekDestination.origin+weekDestination.pathname,origin+"/onboarding");
+  assert.equal(weekDestination.searchParams.get("s"),"64");
+  assert.equal(weekDestination.searchParams.get("utm_medium"),"email");
+  await page.goto(origin+"/week1/index.html");
+  await shown("0 of 4 sessions");
+  await page.locator('[data-path="start"]').click();
+  await page.locator('[data-place="home"]').click();
+  await shown("0 of 2 sessions");
+  console.log("Public Week 1 track selection, persistence and local score handoff passed");
   assert.deepEqual(errors,[]);
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {

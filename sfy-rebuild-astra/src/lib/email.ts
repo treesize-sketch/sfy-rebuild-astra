@@ -1,4 +1,31 @@
-// Local review template only. No mail transport.
+import { mailFixture } from "../server/environment";
+
+export type OutgoingEmail = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  fromName?: string;
+  tags?: { name: string; value: string }[];
+};
+
+/** Loopback delivery for synthetic recipients only. */
+export async function sendEmail(message: OutgoingEmail): Promise<boolean> {
+  const base = mailFixture();
+  if (!base || !/^[^@\s]+@example\.test$/i.test(message.to)) return false;
+  try {
+    const response = await fetch(base + "/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({ ...message, to: [message.to], from: "app@example.test" }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 import { PLANS } from "./stripe";
 const APP_URL = "http://localhost:3000";
 const PRICING = { annual: PLANS.annual.price, monthly: PLANS.monthly.price };
