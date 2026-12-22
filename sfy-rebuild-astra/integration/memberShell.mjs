@@ -567,6 +567,45 @@ try {
     const {idToken}=await login.json();
     const flags=await fetch(origin+"/api/access-flags",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken,email:config.admin})});
     assert.deepEqual(await flags.json(),{admin:role==="admin",coaching:role==="coaching"});
+    const adminRequest=(body)=>fetch(origin+"/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...body,idToken,email:config.admin})});
+    if(role==="admin"){
+      // Staff access does not itself grant membership.
+      await ref.update({subscriptionStatus:"active"});
+      await page.goto(origin+"/settings");
+      await link("Team dashboard");
+      await shown("Membership tiers");
+      await shown("Screen test");
+      const summary=await (await adminRequest({action:"summary"})).json();
+      assert(summary.stats.total>=3);
+      assert(summary.stats.byMembership.active>=1);
+      assert.equal(summary.openCount,1);
+      assert.equal(summary.feedback[0].id,docs.docs[0].id);
+      assert.equal((await adminRequest({action:"resolveFeedback",feedbackId:"a/b/c",resolved:true})).status,400);
+      await click("Mark done");
+      await shown("Feedback inbox · 0 open");
+      assert.equal((await docs.docs[0].ref.get()).data().resolvedBy,email);
+      await page.reload();
+      await shown("No feedback here yet.");
+      await click("Show resolved");
+      await click("Reopen");
+      await shown("Feedback inbox · 1 open");
+      const reopened=(await docs.docs[0].ref.get()).data();
+      assert.equal(reopened.status,"open");
+      assert.equal(reopened.resolvedBy,null);
+      assert.equal(reopened.text,"Screen test");
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+      await link("Settings");
+    }else{
+      assert.equal((await adminRequest({action:"summary"})).status,403);
+      assert.equal((await adminRequest({action:"resolveFeedback",feedbackId:docs.docs[0].id,resolved:true})).status,403);
+      if(role==="comp"){
+        await page.goto(origin+"/admin");
+        await shown("This page is for the SFY team only.");
+        assert.equal(await page.getByText("Screen test").count(),0);
+        await link("Settings");
+      }
+    }
     if(role==="ordinary"){
       await link("View plans");
       for(const plan of ["monthly","annual","pass"]){

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useAccessFlags} from "@/lib/accessFlags";
 import {canContactCoach} from "@/lib/access";
 import { useRouter } from "next/navigation";
@@ -19,7 +20,7 @@ export default function Page() {
   return <MemberShell title="Settings">
     {flags.ready&&<section className="card"><p className="eyebrow">Account access</p>
       <p>{coaching?"Direct coaching included":"Program access"}</p>
-      {flags.admin&&<p>Team administrator</p>}</section>}
+      {flags.admin&&<Link className="secondary" href="/admin">Team dashboard</Link>}</section>}
     <SettingsPreferences/>
     <ScoringInputsCard key={profile?.weightUnit??"lb"} unit={normalizeUnit(profile?.weightUnit)} chooseUnit/>
     <section className="card my-4">
