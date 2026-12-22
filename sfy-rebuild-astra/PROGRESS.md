@@ -2,8 +2,13 @@
 
 One line per finished milestone, newest last: date, milestone, FEATURES rows ticked, `npm test` count, `npm run build` result, PR link. Note blockers on their own line starting with `BLOCKED:`.
 
+PARKED 2026-12-22: M38 and Stripe-secret-dependent work by owner request. M39 needs signed webhook validation and a race test against M38 verification. M40 depends on that handler. Keep live portal verification parked. Local provider fixtures remain available.
+
+M41 decision: require a verified Firebase token. Derive membership and exceptions server-side. Save every valid authenticated message and restrict email delivery to eligible members. This supersedes the tokenless contact fixture in reference/src/lib/serverAllowlists.test.ts lines 223–232.
+
 BLOCKED: M38 requires Stripe test purchases. Configure test-only STRIPE_SECRET_KEY, STRIPE_MONTHLY_PRICE_ID, STRIPE_ANNUAL_PRICE_ID and STRIPE_22WEEK_PRICE_ID outside Git. Confirm the pass expiry policy before changing existing entitlements.
 
+- 2026-12-22: M41 · Save training preferences and verify coaching messages. F1.09 checked. F3.08 and F5.01 remain open for the parked portal and provider checks. Local contact delivery covers denied and eligible requests. Node 20 npm test 1645/1645, lint, build, demo emulator and 390px Chrome passed. [PR #37](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/37). Next: M42.
 - 2026-12-20: M37 · Verify checkout identity and reuse existing Stripe customers. F4.01 and F4.03 open. Chrome 390px passed all three plans using a local SDK fixture. [M35–M37 review](tests/review-M35-M37.md). Node 20 npm test 1635/1635, local emulator matrix, lint and build passed. [PR #36](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/36). Next: M38.
 - 2026-12-20: M36 · Gate member access and verify server-only account flags. 390px account switching and bundle scan passed. Pricing prefetch returns 404 until M37. See tests/M36-coverage.md. Node 20 npm test 1590/1590, local emulator matrix, lint and build passed. [PR #35](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/35). Next: M37.
 - 2026-12-20: M35 · Restore Spotter conversations and validate chat actions. F3.07 checked with local chat fixtures. Chrome 390px verified history, single query and profile actions. F1.09 awaits Settings. Node 20 npm test 1547/1547, local emulator matrix, lint and build passed. [PR #34](https://github.com/treesize-sketch/sfy-rebuild-astra/pull/34). Next: M36.

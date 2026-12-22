@@ -35,6 +35,11 @@ function onList(email: string | null | undefined, list: readonly string[]): bool
   return !!e && list.includes(e);
 }
 
+/** Comped accounts have active membership in Settings, including direct coaching. */
+export function hasCoachingException(email?:string){
+  return isCoachingEmail(email)||onList(email,parseEmailList(staffSetting("COMP_EMAILS")));
+}
+
 /** True when the email (any case, surrounding spaces ignored) is on ADMIN_EMAILS. */
 export function isAdminEmail(email: string | null | undefined, list: readonly string[] = adminEmails()): boolean {
   return onList(email, list);

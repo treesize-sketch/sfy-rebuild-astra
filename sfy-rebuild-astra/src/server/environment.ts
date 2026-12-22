@@ -96,3 +96,10 @@ export function billingConfig(){
     pass: {priceId: process.env.STRIPE_22WEEK_PRICE_ID},
   };
 }
+
+export function mailFixture(env:Environment=process.env){
+  const base=env.SFY_MAIL_EMULATOR;
+  if(!base)return undefined;
+  if(!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)||!URL.canParse(base))throw Error("Local mail fixture required");
+  return base;
+}
