@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import type {PaywallMode} from "./access";
 import { pruneTodayBriefs } from "@/lib/todayBriefCache";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
@@ -10,6 +12,7 @@ import { loadProfile, patchProfile } from "@/stores/profile";
 import type { UserProfile } from "./profile";
 
 type Account = {
+  mode:PaywallMode;
   user: User | null;
   profile: Partial<UserProfile> | null;
   loading: boolean;
@@ -39,7 +42,8 @@ async function fetchCompStatus(user: User): Promise<boolean> {
   }
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children,mode }: { children: ReactNode;mode:PaywallMode }) {
+  const path=usePathname();
   const [comp,setComp]=useState(false);
   const [user,setUser] = useState<User | null>(null);
   const [profile,setProfile] = useState<Partial<UserProfile> | null>(null);
@@ -104,8 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const mergeProgram:Account["mergeProgram"] = (uid,patch) => {
     if (localFirebase().auth.currentUser?.uid===uid) setProfile(p=>p && ({...p,...patch}));
   };
-  return <Auth.Provider value={{ user, comp, profile, updateProfile, mergeProgram, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
-    <div key={user?.uid ?? "guest"}>{children}</div>
+  return <Auth.Provider value={{ mode,user, comp, profile, updateProfile, mergeProgram, loading, error, signOutUser, refresh: () => setVersion(v => v+1) }}>
+    <div key={path==="/onboarding"?"onboarding":user?.uid ?? "guest"}>{children}</div>
   </Auth.Provider>;
 }
 

@@ -146,7 +146,7 @@ export function revealCta(plan: StoredCheckoutPlan): { label: string; terms: str
   const price = plan === "annual" ? `$${PRICING.annual}/yr` : `$${PRICING.monthly}/mo`;
   return {
     label: "Start my free week",
-    terms: `7 days free, then ${price}. We email you before it ends. Cancel anytime.`,
+    terms: `${PRICING.trialDays} days free, then ${price}. We email you before it ends. Cancel anytime.`,
   };
 }
 
@@ -155,7 +155,7 @@ export function revealCta(plan: StoredCheckoutPlan): { label: string; terms: str
  * Same monthly sentence as revealCta("monthly").
  */
 export function unchosenPlanTerms(): string {
-  return `7 days free, then $${PRICING.monthly}/mo. We email you before it ends. Cancel anytime.`;
+  return `${PRICING.trialDays} days free, then $${PRICING.monthly}/mo. We email you before it ends. Cancel anytime.`;
 }
 
 /**

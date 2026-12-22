@@ -1,5 +1,17 @@
 "use client";
-import {useState,useEffect,useSyncExternalStore} from "react";
+import {useEffectEvent,useRef,type CSSProperties,useState,useEffect,useSyncExternalStore} from "react";
+import {useRouter} from "next/navigation";
+import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,getAdditionalUserInfo} from "firebase/auth";
+import {localFirebase} from "@/lib/firebase";
+import {hasAccess} from "@/lib/access";
+import {defaultUnitForLocale} from "@/lib/weightUnits";
+import {patchProfile} from "@/stores/profile";
+import {isOnRamp} from "@/lib/onRamp";
+import {trackMetaEvent} from "@/lib/metaPixel";
+import type {UserProfile} from "@/lib/profile";
+import PlanReveal from "@/components/PlanReveal";
+import LivePlanCard from "@/components/LivePlanCard";
+import {BUILDING_HEADLINE,PLAN_BUILD_PAUSE_MS} from "@/lib/planCard";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {Suspense} from "react";
@@ -8,11 +20,11 @@ import {SignIn} from "@/components/MemberShell";
 import {REVEAL_COPY} from "@/lib/revealPolish";
 import {NAME_STEP_LABEL,quizStepCounter} from "@/lib/onboardingSteps";
 import {introProofLine,introOfferLine,introQ1Line,ONBOARDING_INTRO,isPaidLinkPlan,showOnboardingIntro} from "@/lib/onboardingIntro";
-import {resolveChosenPlan} from "@/lib/checkoutPlan";
+import {resolveChosenPlan,planForReveal,revealCta,unchosenPlanTerms,revealAuthNext,revealAuthOffer,revealAuthTitle,otherPlanChoices,type StoredCheckoutPlan,parseCheckoutPlan,writeStoredCheckoutPlan,runRevealCheckout} from "@/lib/checkoutPlan";
 import {guestProgressFromQuiz,readGuestOnboarding,resumeQuizPosition,writeGuestOnboarding,
-  type GuestAnswers} from "@/lib/guestOnboarding";
-import {firstUnansweredIndex,isSnapshotHandoffId,profileFromSnapshotAge,snapshotAgeFromStorage,SNAPSHOT_STORAGE_KEY} from "@/lib/snapshotCarry";
-import {fireFunnelEvent,newlyAnsweredOnboardingQuestions} from "@/lib/funnelEvents";
+} from "@/lib/guestOnboarding";
+import {coerceSnapshotScore,snapshotScoreFromStorage,firstUnansweredIndex,isSnapshotHandoffId,profileFromSnapshotAge,snapshotAgeFromStorage,SNAPSHOT_STORAGE_KEY} from "@/lib/snapshotCarry";
+import {checkoutFunnelFields,startLevelForReveal,stitchFunnelAnonToUid,fireFunnelEvent,newlyAnsweredOnboardingQuestions} from "@/lib/funnelEvents";
 type ChatMsg = { role: "coach" | "user"; text: string };
 
 // ---------- QUIZ DEFINITION ----------
@@ -121,10 +133,10 @@ function Start(){
   const params=useSearchParams();
   const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
   const {user,loading}=useAuth();
-  if(!ready||loading)return <main className="shell">Opening your plan…</main>;
+  if(!ready||(loading&&!user))return <main className="shell">Opening your plan…</main>;
   const isLogin=params.get("login")==="true";
-  if(isLogin&&!user)return <SignIn/>;
-  if(user)return <main className="shell"><Link className="btn-primary" href="/dashboard">Open your program</Link></main>;
+  if (isLogin && !user)return <SignIn/>;
+  if(isLogin&&user)return <main className="shell"><Link className="btn-primary" href="/dashboard">Open your program</Link></main>;
   return <Quiz key={params.toString()}/>;
 }
 
@@ -141,14 +153,14 @@ function Quiz(){
     if(snapshotArrival)try{return profileFromSnapshotAge(snapshotAgeFromStorage(storage()?.getItem(SNAPSHOT_STORAGE_KEY)));}catch{}
     return {};
   });
-  const [known,setKnown]=useState<GuestAnswers&{name?:string}>(()=>({
-    ...seed,...saved?.answers,...(saved?.name&&!saved.needName?{name:saved.name}:{})
+  const [known,setKnown]=useState<Partial<UserProfile>>(()=>({
+    ...seed,...(saved?.answers as Partial<UserProfile>),...(saved?.name&&!saved.needName?{name:saved.name}:{})
   }));
   const resume=saved?resumeQuizPosition(saved):{quizIndex:0,onNameStep:false};
   const [quizIndex,setQuizIndex]=useState(resume.quizIndex);
   const [onNameStep,setOnNameStep]=useState(resume.onNameStep);
   const [nameInput,setName]=useState(saved?.name??"");
-  const [complete,finish]=useState(!!saved?.complete&&!!saved.name&&firstUnansweredIndex(STEPS,known)===STEPS.length);
+  const [complete,setComplete]=useState(!!saved?.complete&&!!saved.name&&firstUnansweredIndex(STEPS,known)===STEPS.length);
   const [showIntro,setShowIntro]=useState(()=>saved?
     showOnboardingIntro({answeredCount:Object.keys(saved.answers).length,complete,snapshotArrival,paidLink}):
     showOnboardingIntro({answeredCount:0,complete:false,snapshotArrival,paidLink}));
@@ -160,7 +172,17 @@ function Quiz(){
     writeGuestOnboarding(guestProgressFromQuiz({answers:known,name:known.name||nameInput,
       needName:!known.name,step:onNameStep?-1:quizIndex,complete}),storage());
   },[known,nameInput,onNameStep,quizIndex,complete]);
-  const beginReveal=()=>finish(true);
+  const [building,build]=useState(false);
+  const beginReveal=()=>build(true);
+  useEffect(()=>{
+    if(!building)return;
+    const timer=window.setTimeout(()=>{
+      setComplete(true);
+      build(false);
+    }, PLAN_BUILD_PAUSE_MS);
+    return ()=>clearTimeout(timer);
+  },[building]);
+  useEffect(()=>{if(queryPlan)writeStoredCheckoutPlan(queryPlan);},[queryPlan]);
   const submitName = () => {
     const name=nameInput.trim();
     if(!name)return;
@@ -177,7 +199,7 @@ function Quiz(){
     const missing=firstUnansweredIndex(quizSteps,merged);
     const last=missing===quizSteps.length&&next===-1;
     if (last && !merged.name) setOnNameStep(true);
-    else if(last)beginReveal();
+    else if (last) beginReveal();
     else setQuizIndex(next<0?missing:next);
   };
   function back(){
@@ -201,16 +223,319 @@ function Quiz(){
       setQuizIndex(Math.min(open,STEPS.length-1));
       setOnNameStep(open===STEPS.length&&!merged.name);
       log([...messages,{role:"coach",text:data.reply}]);
-      if(data.complete)beginReveal();
+      if (data.complete) beginReveal();
       else if(data.source==="fallback")setMode("quiz");
     }catch{setMode("quiz");}
     finally{wait(false);}
   }
-  if(complete)return <main className="shell space-y-4">
-    <h1>Your answers, {known.name}</h1>
-    {STEPS.map(s=><p key={s.key}>{s.title}<br/><strong>{s.choices.find(c=>c.value===known[s.key])?.label}</strong></p>)}
-    <button className="secondary" onClick={()=>{finish(false);setMode("quiz");setQuizIndex(0);}}>Review answers</button>
-  </main>;
+  const router=useRouter();
+  const {user,profile,comp,loading,error:profileError,refresh,mode:paywall}=useAuth();
+  const profileReady=!loading&&!profileError;
+  const [authSheet,setAuthSheet]=useState(false);
+  const [pendingPlan,setPendingPlan]=useState<StoredCheckoutPlan|null>(null);
+  const [otherPlansOpen,setOtherPlansOpen]=useState(false);
+  const [phase,setPhase]=useState<"idle"|"checkout"|"leaving">("idle");
+  const [authMode,setAuthMode]=useState<"signup"|"login">("signup");
+  const [authBusy,setAuthBusy]=useState(false);
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [error,setError]=useState("");
+  const [checkoutError,setCheckoutError]=useState("");
+  const [authResult,setAuthResult]=useState<{uid:string;method:"email"|"google";isNew:boolean}|null>(null);
+  const stayForCheckout=useRef(false);
+  const resolvedAuth=useRef(false);
+  const [snapshotScore]=useState(()=>{
+    if(snapshotArrival)try{return coerceSnapshotScore(snapshotScoreFromStorage(storage()?.getItem(SNAPSHOT_STORAGE_KEY)));}catch{}
+    return null;
+  });
+  const authenticate=async(method:"email"|"google")=>{
+    if(authBusy)return;
+    if(method==="email"&&password.length<6){setError("Use at least 6 characters.");return;}
+    setError("");setAuthBusy(true);
+    try{
+      const {auth}=localFirebase();
+      const credential=method==="google"?await signInWithPopup(auth,new GoogleAuthProvider()):
+        authMode==="signup"?await createUserWithEmailAndPassword(auth,email.trim(),password):
+          await signInWithEmailAndPassword(auth,email.trim(),password);
+      setPassword("");
+      setAuthResult({uid:credential.user.uid,method,isNew:getAdditionalUserInfo(credential)?.isNewUser??(method==="email"&&authMode==="signup")});
+    }catch(err){
+      setAuthBusy(false);
+      if((err as {code?:string}).code==="auth/email-already-in-use"){
+        setAuthMode("login");
+        setError("You already have an account. Sign in to keep your plan.");
+      }else setError("Couldn’t sign in. Check your details or try again.");
+    }
+  };
+  function closeAuthSheet(){
+    if(authBusy||phase!=="idle")return;
+    setAuthSheet(false);setError("");setPassword("");
+    fireFunnelEvent("reveal_auth_abandon",{start_level:startLevelForReveal(known)});
+  }
+  useEffect(()=>{
+    if (complete) fireFunnelEvent("reveal_viewed",{start_level:startLevelForReveal(known)});
+  },[complete,known]);
+  const persistProfile=async()=>{
+    if(!user||localFirebase().auth.currentUser?.uid!==user.uid)throw Error("Account changed");
+    if(profile?.primaryGoal)return;
+    const programStartDate=profile?.programStartDate??new Date().toISOString();
+    const patch:Partial<UserProfile>={
+      ...known,programStartDate,mealPreference:profile?.mealPreference??"moderate",
+      schedule:profile?.schedule??"standard",skillTier:profile?.skillTier??"foundation",
+      interventionLevel:profile?.interventionLevel??0,
+      weightUnit:profile?.weightUnit??defaultUnitForLocale(navigator.language),
+      onRamp:profile?.onRamp??isOnRamp({...known,programStartDate})
+    };
+    await patchProfile(localFirebase().db,user.uid,patch);
+  };
+  const finish = async (planOverride?: StoredCheckoutPlan) => {
+    if (!user || !profileReady || stayForCheckout.current || phase !== "idle" || localFirebase().auth.currentUser?.uid!==user.uid) return;
+    const override = parseCheckoutPlan(planOverride ?? null);
+    stayForCheckout.current = true;
+    setCheckoutError("");
+    const { plan } = override ? { plan: override } : planForReveal(chosenPlan);
+    if (override) writeStoredCheckoutPlan(override);
+    if (comp) {
+      setPhase("leaving");
+      try {
+        await persistProfile();
+        router.push("/dashboard");
+      } catch {
+        stayForCheckout.current=false;
+        setCheckoutError("Couldn't save your answers. Try again.");
+        setPhase("idle");
+      }
+      return;
+    }
+    setPhase("checkout");
+    let idToken: string;
+    try {
+      idToken = await user.getIdToken();
+    } catch {
+      stayForCheckout.current=false;
+      setCheckoutError("Couldn't start checkout. Try again.");
+      setPhase("idle");
+      return;
+    }
+    // Profile save and the Stripe session overlap. Redirect waits for both.
+    const outcome = await runRevealCheckout({
+      plan,
+      email: user.email,
+      idToken,
+      persist: persistProfile,
+      post: async (body) => {
+        try {
+          const res = await fetch("/api/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...body, ...checkoutFunnelFields() }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.url) return { ok: false, error: data.error };
+          return { ok: true, url: data.url };
+        } catch {
+          return null;
+        }
+      },
+    });
+    if (!outcome.ok) {
+      stayForCheckout.current=false;
+      setCheckoutError(outcome.error);
+      setPhase("idle");
+      return;
+    }
+    fireFunnelEvent("checkout_started", { plan, start_level: startLevelForReveal(known) }, { dedupe: plan });
+    // Mid-funnel only. StartTrial and Purchase wait until Stripe confirms.
+    trackMetaEvent("InitiateCheckout", { content_name: plan });
+    if(localFirebase().auth.currentUser?.uid===user.uid)window.location.href = outcome.url;
+  };
+
+  // ---------- AUTH SCREEN ----------
+  // Reveal auth is a sheet (RevealAuthSheet), not a page in front of the questions.
+  const afterAuth=useEffectEvent(async function continueAfterAuth() {
+    if (!authSheet || !authResult || !user || user.uid!==authResult.uid || !profileReady || resolvedAuth.current) return;
+    resolvedAuth.current = true;
+    const planOverride = pendingPlan ?? undefined;
+      stitchFunnelAnonToUid(user.uid);
+      if (authResult.isNew) {
+        fireFunnelEvent("account_created", { method: authResult.method, start_level: startLevelForReveal(known) }, { uid: user.uid });
+      }
+      const entitled = hasAccess({mode:paywall,
+        subscriptionStatus: profile?.subscriptionStatus,
+        trialEndsAt: profile?.trialEndsAt,
+        creationTime: user.metadata?.creationTime,
+      });
+      // Active trial, pass, or subscription: dashboard, profile untouched.
+      if (entitled) {
+        router.push("/dashboard");
+        return;
+      }
+      setAuthSheet(false);
+      await finish(planOverride);
+      setAuthBusy(false);
+  });
+  useEffect(()=>{
+    if(!authSheet||!authResult||!user||!profileReady)return;
+    return onAuthStateChanged(localFirebase().auth,current=>{
+      if(current?.uid===authResult.uid)void afterAuth();
+    });
+  },[authSheet,authResult,user,profileReady]);
+  if(profileError&&user)return <main className="shell"><button className="secondary" onClick={refresh}>Retry profile</button></main>;
+  if(user&&(!authBusy&&user.uid!==authResult?.uid))return <main className="shell"><Link href="/dashboard">Open your program</Link></main>;
+  if(authResult&&!user)return <main className="shell"><Link href="/">Sign in again</Link></main>;
+  // ---------- PLAN REVEAL (shared finish for both paths) ----------
+  if (complete) {
+    const { plan, explicit } = planForReveal(chosenPlan);
+    const cta = revealCta(plan);
+    const terms = !explicit && plan === "monthly" ? unchosenPlanTerms() : cta.terms;
+    return (
+      <div className="min-h-screen flex flex-col items-center px-4 py-8 reveal-screen">
+        <div className="w-full max-w-lg min-w-0 flex flex-col text-left" style={{ minHeight: "calc(100vh - 4rem)" }}>
+          {/* overflow-y:auto computes overflow-x to auto. A few px of spill
+              (progress columns, or padding on the scrollport) then draws a
+              horizontal bar on the bottom edge, under the Week 0 line. */}
+          <div className="min-w-0 flex-1 overflow-x-clip overflow-y-auto">
+            <div className="pr-1">
+              <PlanReveal known={known} snapshotScore={snapshotScore} />
+            </div>
+          </div>
+          {/* Campaign A walk (2026-10-07), fix 2: on a 375 x 812 phone the
+              button sat at ~1,233 px of a 1,389 px page. It now stays pinned
+              to the bottom of the screen while the plan scrolls under it. */}
+          <div
+            className="sticky bottom-0 z-10 pt-4 text-left"
+            data-reveal-cta="sticky"
+            hidden={authSheet}
+            style={{
+              background: "linear-gradient(to bottom, rgba(7,46,28,0) 0, var(--sfy-green-deep) 16px)",
+              paddingBottom: "max(12px, env(safe-area-inset-bottom))",
+            }}
+          >
+            <button
+              onClick={() => {
+                if (phase !== "idle") return;
+                if (!user) {
+                  setPendingPlan(null);
+                  setAuthSheet(true);
+                  fireFunnelEvent("reveal_auth_open", { start_level: startLevelForReveal(known) });
+                  return;
+                }
+                if (!comp && hasAccess({ mode:paywall,
+                  subscriptionStatus: profile?.subscriptionStatus,
+                  trialEndsAt: profile?.trialEndsAt,
+                  creationTime: user.metadata?.creationTime,
+                })) {
+                  router.push("/dashboard");
+                  return;
+                }
+                void finish();
+              }}
+              disabled={phase !== "idle"}
+              className="btn-gold w-full text-lg"
+            >
+              {phase === "checkout" ? "Starting…" : cta.label}
+            </button>
+            {terms && (
+              <p className="text-sm mt-3" style={{ lineHeight: 1.5 }}>
+                {terms}
+              </p>
+            )}
+            {/* Inside the bar: below it, a failed checkout was off screen. */}
+            {checkoutError && (
+              <p className="text-sm mt-2" style={{ color: "var(--sfy-red)" }}>{checkoutError}</p>
+            )}
+          </div>
+          <div className="text-left">
+            {!explicit && !comp && (
+              <div className="text-sm mt-3">
+                <button
+                  type="button"
+                  onClick={() => setOtherPlansOpen((open) => !open)}
+                  disabled={phase !== "idle"}
+                  className="underline"
+                  style={quietLinkStyle(0.7)}
+                >
+                  Other plans
+                </button>
+                {otherPlansOpen && (
+                  <div className="mt-1 flex flex-col items-start">
+                    {otherPlanChoices().map((choice) => (
+                      <button
+                        key={choice.plan}
+                        type="button"
+                        disabled={phase !== "idle"}
+                        onClick={() => {
+                          if (!user) {
+                            setPendingPlan(choice.plan);
+                            setAuthSheet(true);
+                            fireFunnelEvent("reveal_auth_open", { start_level: startLevelForReveal(known) });
+                            return;
+                          }
+                          void finish(choice.plan);
+                        }}
+                        className="underline"
+                        style={quietLinkStyle(0.85)}
+                      >
+                        {choice.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        {authSheet && (
+          <RevealAuthSheet
+            mode={authMode}
+            plan={pendingPlan??plan}
+            email={email}
+            password={password}
+            error={error}
+            busy={authBusy}
+            offer={revealAuthOffer(pendingPlan??plan)}
+            onEmail={setEmail}
+            onPassword={setPassword}
+            onMode={setAuthMode}
+            onGoogle={() => void authenticate("google")}
+            onSubmit={() => void authenticate("email")}
+            onClose={closeAuthSheet}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // ---------- PLAN PAUSE (after the last answer, before the reveal) ----------
+  if (building && !complete) {
+    return (
+      <div className="min-h-screen flex flex-col items-center px-4 py-8">
+        <div className="w-full max-w-lg text-left" aria-live="polite">
+          <h2 className="text-2xl font-extrabold mb-4">{BUILDING_HEADLINE}</h2>
+          <div
+            className="mb-4 h-1.5 rounded-full overflow-hidden"
+            style={{ background: "rgba(255,255,255,0.08)" }}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={BUILDING_HEADLINE}
+            data-reveal-build="bar"
+          >
+            <div
+              className="reveal-build-bar h-full rounded-full"
+              style={{
+                width: "100%",
+                background: "var(--sfy-lime)",
+                transformOrigin: "left center",
+                animation: `reveal-build ${PLAN_BUILD_PAUSE_MS}ms linear forwards`,
+              }}
+            />
+          </div>
+          <LivePlanCard known={known} />
+        </div>
+      </div>
+    );
+  }
   // ---------- QUIZ (fast path) ----------
   if(mode==="quiz"){
     if (showIntro) {
@@ -245,6 +570,7 @@ function Quiz(){
           choiceStep.subtitle && <p>{choiceStep.subtitle}</p>
         )}
         {snapshotArrival&&known.ageBand&&quizIndex===0&&<p className="muted">Age from Snapshot · {ageChoiceLabel(known.ageBand)}</p>}
+        <LivePlanCard known={known}/>
         <h1>{choiceStep.title}</h1>
         <p className="muted">{choiceStep.why}</p>
         <div className="grid gap-2">
@@ -269,4 +595,145 @@ function Quiz(){
     </form>
     <button className="secondary" disabled={busy} onClick={()=>setMode("quiz")}>Continue with questions</button>
   </main>;
+}
+function quietLinkStyle(opacity: number): CSSProperties {
+  return {
+    opacity,
+    background: "none",
+    border: 0,
+    padding: 0,
+    minHeight: 44,
+    minWidth: 44,
+    display: "inline-flex",
+    alignItems: "center",
+    cursor: "pointer",
+  };
+}
+function RevealAuthSheet(props: {
+  mode: "signup" | "login";
+  plan: StoredCheckoutPlan;
+  email: string;
+  password: string;
+  error: string;
+  busy: boolean;
+  offer: string;
+  onEmail: (value: string) => void;
+  onPassword: (value: string) => void;
+  onMode: (mode: "signup" | "login") => void;
+  onGoogle: () => void;
+  onSubmit: () => void;
+  onClose: () => void;
+}) {
+  const emailRef = useRef<HTMLInputElement>(null);
+  const focusEmail = useRef(false);
+  // Signup starts collapsed. Login shows the fields: returning members use email.
+  const [openedInSignup, setOpenedInSignup] = useState(false);
+  const emailOpen = props.mode === "login" || openedInSignup;
+
+  useEffect(() => {
+    if (!emailOpen || !focusEmail.current) return;
+    focusEmail.current = false;
+    emailRef.current?.focus();
+  }, [emailOpen]);
+
+  const openEmail = () => {
+    focusEmail.current = true;
+    setOpenedInSignup(true);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4"
+      style={{ background: "rgba(6,36,23,0.72)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="save-plan-title"
+      data-auth-sheet="save-plan"
+    >
+      <div
+        className="max-w-lg w-full mb-4 sm:mb-0 max-h-[94dvh] overflow-y-auto"
+        data-auth-surface="solid"
+        style={{
+          background: "var(--sfy-green)",
+          borderRadius: "1.1rem",
+          padding: "1.5rem",
+          border: "1px solid rgba(255, 255, 255, 0.12)",
+          boxShadow: "0 8px 28px rgba(0, 0, 0, 0.18)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
+        }}
+      >
+        <button type="button" onClick={props.onClose} disabled={props.busy} className="text-sm opacity-60 hover:opacity-100 mb-3">
+          ← Back
+        </button>
+        <h2 id="save-plan-title" className="text-2xl font-bold mb-4">{revealAuthTitle(props.mode, props.plan)}</h2>
+        <div className="space-y-4">
+          <button type="button" onClick={props.onGoogle} className="btn-primary w-full" disabled={props.busy}>
+            Continue with Google
+          </button>
+          {!emailOpen&&props.error&&<p role="alert">{props.error}</p>}
+          {emailOpen ? (
+            <>
+              <div className="text-center text-sm opacity-50">or</div>
+              <input
+                ref={emailRef}
+                id="reveal-auth-email"
+                type="email"
+                aria-label="Email" placeholder="Email"
+                value={props.email}
+                onChange={(e) => props.onEmail(e.target.value)}
+                className="input"
+                autoComplete="email"
+              />
+              <input
+                id="reveal-auth-password"
+                type="password"
+                aria-label="Password" placeholder="Password"
+                value={props.password}
+                onChange={(e) => props.onPassword(e.target.value)}
+                className="input"
+                autoComplete={props.mode === "signup" ? "new-password" : "current-password"}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") props.onSubmit();
+                }}
+              />
+              {props.error && <p className="text-sm" style={{ color: "var(--sfy-red)" }}>{props.error}</p>}
+              <button type="button" onClick={props.onSubmit} className="btn-gold w-full" disabled={props.busy}>
+                {props.busy ? "One moment…" : props.mode === "signup" ? "Continue" : "Sign in"}
+              </button>
+              {props.mode === "signup" && (
+                <>
+                  <p className="text-sm" style={{ lineHeight: 1.5 }}>{props.offer}</p>
+                  <p className="text-sm" style={{ lineHeight: 1.5, color: "var(--sfy-muted)" }} data-auth-next="step">
+                    {revealAuthNext(props.plan)}
+                  </p>
+                </>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={openEmail}
+              className="text-sm opacity-60 hover:opacity-100 w-full text-center"
+              disabled={props.busy}
+              data-auth-email="closed"
+            >
+              Use email instead
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (props.mode === "login") setOpenedInSignup(false);
+              props.onMode(props.mode === "signup" ? "login" : "signup");
+            }}
+            className="text-sm opacity-60 hover:opacity-100 w-full text-center"
+            disabled={props.busy}
+          >
+            {props.mode === "signup" ? "Already have an account? Sign in" : "New here? Create an account"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
