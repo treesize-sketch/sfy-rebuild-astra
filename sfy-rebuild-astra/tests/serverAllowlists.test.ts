@@ -177,3 +177,53 @@ describe("/api/access-flags", () => {
   });
 });
 
+
+describe("/api/admin uses the server ADMIN_EMAILS", () => {
+  let post: RoutePost;
+  const req = (body: unknown): JsonReq => ({ json: async () => body });
+
+  beforeAll(async () => {
+    post = (await import("@/app/api/admin/route")).POST as unknown as RoutePost;
+  });
+
+  beforeEach(() => {
+    state.authEnabled = true;
+    state.verifyIdToken.mockReset();
+    state.verifyIdToken.mockImplementation(async (token: string) => {
+      if (token === "member-token") return { email_verified:true, uid: "u4", email: "member@example.com" };
+      throw new Error("invalid");
+    });
+  });
+
+  it("denies missing, forged and unverified identities for reads and writes", async()=>{
+    process.env.ADMIN_EMAILS=ADMINS;
+    for(const action of ["summary","resolveFeedback"]){
+      expect((await post(req({action,email:"admin.one@example.com"}))).status).toBe(401);
+      expect((await post(req({action,idToken:"invalid"}))).status).toBe(401);
+      state.verifyIdToken.mockResolvedValueOnce({uid:"u",email_verified:false,email:"admin.one@example.com"});
+      expect((await post(req({action,idToken:"unverified"}))).status).toBe(403);
+    }
+  });
+
+  it("rejects nested paths and non-boolean feedback actions",async()=>{
+    process.env.ADMIN_EMAILS=ADMINS;
+    state.verifyIdToken.mockResolvedValue({uid:"a",email_verified:true,email:"admin.one@example.com"});
+    for(const input of [{feedbackId:"a/b/c",resolved:true},{feedbackId:"a",resolved:"false"}]){
+      expect((await post(req({idToken:"ok",action:"resolveFeedback",...input}))).status).toBe(400);
+    }
+  });
+
+  it("is 503 when ADMIN_EMAILS is empty, even if the NEXT_PUBLIC_ name is set", async () => {
+    delete process.env.ADMIN_EMAILS;
+    process.env.NEXT_PUBLIC_ADMIN_EMAILS = "member@example.com";
+    const res = await post(req({ idToken: "member-token" }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toBe("admin_allowlist_empty");
+  });
+
+  it("is 403 for a verified email that is not on ADMIN_EMAILS", async () => {
+    process.env.ADMIN_EMAILS = ADMINS;
+    const res = await post(req({ idToken: "member-token" }));
+    expect(res.status).toBe(403);
+  });
+});

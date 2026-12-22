@@ -44,8 +44,8 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [ ] `/settings`: equipment, time tier, units, injuries, optional age/sex/weight, billing portal, Message Derek (gated). Files: `access.ts`, `api/contact`, `api/billing-portal`. Tests: `access`.
 - [ ] `/onboarding`: orientation card, quiz with a "why" under every question, chat path, Plan Reveal. Files: `onboardingIntro.ts`, `onboardingSteps.ts`, `guestOnboarding.ts`, `revealDepth.ts`, `revealPolish.ts`, `api/onboard`. Tests: `onboardingIntro`, `onboardingSteps`, `guestOnboarding`, `revealDepth`, `revealPolish`, `revealStalePlan`, `revealCtaReach`, `revealCheckoutTiming`, `planCard`.
 - [ ] `/welcome` after checkout. Tests: `welcomeAuth`, `postSignup`.
-- [ ] `/admin` (allowlisted only): signups, tiers, feedback inbox. Files: `adminStats.ts`, `api/admin`. Tests: `adminStats`, `serverAllowlists`, `compEmails`, `compClientBundle`.
-- [ ] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
+- [x] `/admin` (allowlisted only): signups, tiers, feedback inbox. Files: `adminStats.ts`, `api/admin`. Tests: `adminStats`, `serverAllowlists`, `compEmails`, `compClientBundle`.
+- [x] Add-to-home tip, first-visit notes, feedback button, sign-out cleanup. Tests: `addToHome`, `signOutCleanup`.
 
 ## 4. Billing and access
 

@@ -65,7 +65,7 @@ function clientGraph(): Set<string> {
 describe("server lists and browser entry points",()=>{
   it("keeps current client entries and their dependencies clear of staff names",()=>{
     const graph=clientGraph();
-    for(const p of ["lib/auth-context.tsx","lib/access.ts","app/settings/page.tsx","app/dashboard/page.tsx","components/AccessGate.tsx"])
+    for(const p of ["app/admin/page.tsx","lib/auth-context.tsx","lib/access.ts","app/settings/page.tsx","app/dashboard/page.tsx","components/AccessGate.tsx"])
       expect(graph.has(join(SRC,p)),p).toBe(true);
     for(const p of helpers)expect(graph.has(p)).toBe(false);
     expect(graph.has(join(SRC,"server/environment.ts"))).toBe(false);
@@ -92,6 +92,10 @@ describe("server lists and browser entry points",()=>{
     expect(listener.indexOf("setLoading(false)")).toBeGreaterThan(both);
     expect(auth).toContain('fetch("/api/comp"');
     expect(read(join(SRC,"lib/accessFlags.ts"))).toContain('fetch("/api/access-flags"');
+    const admin=read(join(SRC,"app/admin/page.tsx"));
+    expect(admin).toContain("useAccessFlags(user)");
+    expect(admin).toContain("const isAdmin = flags.admin;");
+    expect(admin).toContain("if (loading || !user || !flags.ready)");
     const settings=read(join(SRC,"app/settings/page.tsx"));
     expect(settings).toContain("useAccessFlags(user)");
     expect(settings).toContain("onCoachingList: flags.coaching");
