@@ -14,7 +14,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 - [x] **Equipment tier swaps** (deterministic, Derek's playbook). Files: `equipmentTier.ts`. Tests: `equipmentTier`, `equipmentSwapsDerek`, `equipmentSwapFaces`.
 - [x] **Per-exercise swap menu** (only filmed options, the way back always first). Files: `substituteOptions.ts`. Tests: `substituteOptions`, `declinedMovements`.
 - [x] **Spotter adjustments** (pain, time, missing gear) as a validated mods list, never full regeneration; red flags refer out; "Reset to original" restores the saved snapshot. Files: `adjust.ts`, `adjustPlaybook.ts`, `adjustFallback.ts`, `adjustSegments.ts`, `src/app/api/adjust/route.ts`. Tests: `adjust`, `adjustPlaybook`, `adjustFallback`, `adjustSegments`.
-- [ ] **Saved injuries** shape every surface. Files: `injuries.ts`, `injuryDays.ts`. Tests: `injuries`, `injurySpotter`, `injuryWiring`.
+- [x] **Saved injuries** shape every surface. Files: `injuries.ts`, `injuryDays.ts`. Tests: `injuries`, `injurySpotter`, `injuryWiring`.
 - [x] **Cooldown and mobility rows** each with a dose and description. Tests: `cooldownRoutine`.
 - [x] **Rest timers** never start at 0 seconds. Tests: `restTimer`.
 - [x] **Progress (Next Up)** moves only on finished work; the cursor is stored on the profile. Files: `program.ts` (`programPositionFor`), `sessionDone.ts`, `sessionArchive.ts`. Tests: `cursorWeek`, `nextUpProgress`, `progressWiring`, `intervalNextUp`, `sessionDone`, `sessionArchive`, `sessionArchiveStore`, `untickWiring`.

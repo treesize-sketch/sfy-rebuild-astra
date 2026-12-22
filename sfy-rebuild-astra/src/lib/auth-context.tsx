@@ -18,7 +18,7 @@ type Account = {
   signOutUser: () => Promise<void>;
   refresh: () => void;
   mergeProgram: (uid:string,patch:Pick<Partial<UserProfile>,"programCursorWeek"|"programStartDate"|"assessmentCompleted"|"injuries">)=>void;
-  updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust"|"sex"|"birthYear"|"weight"|"interventionLevel">)=>Promise<void>;
+  updateProfile: (patch:Pick<Partial<UserProfile>,"injuries"|"injuryPromptSeen"|"injuryAutoAdjust"|"sex"|"birthYear"|"weight"|"interventionLevel"|"equipmentTier"|"timeTier">)=>Promise<void>;
 };
 const Auth = createContext<Account | null>(null);
 
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { db,auth } = localFirebase();
     if (!user || auth.currentUser?.uid !== user.uid) throw Error("Sign in again.");
     await patchProfile(db,user.uid,patch);
-    if ("injuries" in patch||"interventionLevel" in patch) { try { pruneTodayBriefs(localStorage,user.uid); } catch {} }
+    if ("injuries" in patch||"interventionLevel" in patch||"equipmentTier" in patch||"timeTier" in patch) { try { pruneTodayBriefs(localStorage,user.uid); } catch {} }
     if (auth.currentUser?.uid === user.uid) setProfile(p => p && ({...p,...patch}));
   };
 

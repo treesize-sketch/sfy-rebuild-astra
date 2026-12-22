@@ -24,6 +24,7 @@ export default function ScoringInputsCard({ unit, chooseUnit=false }: { unit:Wei
     </label>}
     <form onSubmit={e => {
       e.preventDefault();
+      if(bwText.trim()===formatBodyweightInput(profile?.weight,unit)){setStatus("No changes.");return;}
       const lb = bodyweightLbFromInput(bwText, unit);
       if (lb == null || lb < 70 || lb > 500) { setStatus("Check your bodyweight and unit."); return; }
       void updateProfile({ weight: lb });

@@ -7,6 +7,8 @@ import InjuryEditor from "@/components/InjuryEditor";
 import ScoringInputsCard from "@/components/ScoringInputsCard";
 import { normalizeUnit } from "@/lib/weightUnits";
 import { useAuth } from "@/lib/auth-context";
+import SettingsPreferences from "@/components/SettingsPreferences";
+import CoachContact from "@/components/CoachContact";
 import MemberShell from "@/components/MemberShell";
 
 export default function Page() {
@@ -18,7 +20,8 @@ export default function Page() {
     {flags.ready&&<section className="card"><p className="eyebrow">Account access</p>
       <p>{coaching?"Direct coaching included":"Program access"}</p>
       {flags.admin&&<p>Team administrator</p>}</section>}
-    <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)} chooseUnit/>
+    <SettingsPreferences/>
+    <ScoringInputsCard key={profile?.weightUnit??"lb"} unit={normalizeUnit(profile?.weightUnit)} chooseUnit/>
     <section className="card my-4">
       <h2>Injuries</h2>
       <InjuryEditor injuries={profile?.injuries} onSave={injuries=>updateProfile({injuries,injuryPromptSeen:true})}/>
@@ -28,6 +31,7 @@ export default function Page() {
         Automatically adjust days that load these areas
       </label>
     </section>
+    {flags.ready&&<CoachContact allowed={coaching}/>}
     <button className="secondary" onClick={()=>router.push(TOUR_REPLAY_HREF)}>Replay the tour</button>
   </MemberShell>;
 }
