@@ -7,5 +7,5 @@ import "./globals.css";
 export const metadata = { title: "SFY Coach" };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><AuthProvider><AccessGate mode={accessMode()}>{children}</AccessGate></AuthProvider></body></html>;
+  return <html lang="en"><body><AuthProvider mode={accessMode()}><AccessGate mode={accessMode()}>{children}</AccessGate></AuthProvider></body></html>;
 }

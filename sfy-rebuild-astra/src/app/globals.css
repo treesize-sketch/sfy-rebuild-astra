@@ -86,3 +86,9 @@ form input,textarea,.adjust input,.input { display:block; width:100%; min-height
 .progress-modal::backdrop { background:rgba(0,0,0,.7); }
 
 :root { --sfy-green-deep:#072e1c; }
+
+:root { --sfy-green:#152f23; --sfy-muted:#c5d5cf; --sfy-red:#ffb5ad; }
+.btn-gold { min-height:52px; border-radius:14px; background:var(--sfy-gold); color:var(--sfy-ink); font-weight:800; padding:12px 18px; }
+.reveal-screen { background:var(--sfy-green-deep); }
+@keyframes reveal-build { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+@media (prefers-reduced-motion:reduce) { .reveal-build-bar {animation:none!important;} }
