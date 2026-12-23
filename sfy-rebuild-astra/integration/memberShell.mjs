@@ -239,10 +239,30 @@ try {
   const weight = lift.getByLabel("Weight in kg").first();
   const reps = lift.getByLabel("Reps",{exact:true}).first();
   assert.equal(await weight.inputValue(),"");
+  for(const width of [320,360,374,375,390,480,390]) {
+    await page.setViewportSize({width,height:844});
+    const tabs=await page.locator(".sfy-tab").evaluateAll(nodes=>nodes.map(el=>{
+      const {width,height}=el.getBoundingClientRect();
+      const {left,right}=el.querySelector("span").getBoundingClientRect();
+      return {width,height,left,right};
+    }));
+    assert.equal(tabs.length,6);
+    assert.ok(tabs.every((t,i)=>t.width>=44&&t.height>=44&&t.left>=0&&t.right<=width&&(!i||t.left>tabs[i-1].right)),JSON.stringify(tabs));
+  }
+  await page.getByText("Adjust workout",{exact:true}).click();
+  await page.getByLabel("What changed?").selectOption("time");
+  assert.equal(await page.getByLabel("Minutes available").inputValue(),"");
+  await click("I'll finish the rest later, keep today whole");
+  await page.getByText(/Good call. Train what you can now/).waitFor();
+  assert.equal(await weight.inputValue(),"");
+  await page.getByText("Adjust workout",{exact:true}).click();
+  await weight.fill("142.5");
+  assert.equal(await weight.evaluate(el => el.scrollWidth <= el.clientWidth),true);
   await weight.fill("120.5");
   await reps.fill("8");
   await lift.getByRole("button",{name:"Done",exact:true}).first().click();
   await shown("New personal record · Back Squat");
+  await page.getByText(/New PR! Back Squat: 120\.5 kg/).waitFor();
   await click("Skip");
   assert.equal(await weight.evaluate(el => el.scrollWidth <= el.clientWidth),true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);

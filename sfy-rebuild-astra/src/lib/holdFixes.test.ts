@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BLOCK_SOURCES } from "./blockData";
 import { dashFreeText, dayDuration, dayTitleForDisplay, warmupItemLabel } from "./dashFree";
@@ -127,4 +128,10 @@ describe("3. the Warmup card", () => {
     expect(MOBILITY_SECTIONS.find((s) => s.slug === "cat-cow")!.label).toBe(`Cat/Cow ${EM} spine & scapula`);
     expect(standardWarmupItems()[0].label).toBe(`Easy cardio ${EM} 3${EN}5 min (bike, row, or jog)`);
   });
+});
+
+it("the 374px nav rule sizes tabs to their labels at 0.62rem", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  expect(css).toMatch(/@media \(max-width: 374px\) \{\s*\.sfy-tab \{ font-size: 0\.62rem; \}/);
+  expect(css).toMatch(/\.sfy-tabbar \{ display:flex; column-gap:2px;/);
 });
