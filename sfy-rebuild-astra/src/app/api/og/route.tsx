@@ -1,3 +1,4 @@
+import { cardFields } from "@/lib/snapshotCard";
 import { ImageResponse } from "next/og";
 import { LINK_PREVIEW_DESCRIPTION } from "@/lib/site";
 
@@ -18,13 +19,10 @@ const INK = "#062417";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const rawScore = searchParams.get("score");
-  const rawAge = searchParams.get("age");
-  const label = (searchParams.get("label") || "").slice(0, 60);
-
-  const score = rawScore != null && Number.isFinite(Number(rawScore)) ? Number(rawScore) : null;
-  const age = rawAge != null && Number.isFinite(Number(rawAge)) ? Number(rawAge) : null;
-
+  const fields=cardFields(Object.fromEntries(searchParams));
+  const score=fields.score || null;
+  const age=fields.age || null;
+  const label=fields.label;
   const heading = score != null ? "My Youthspan score" : "Stronger. Faster. Younger.";
 
   return new ImageResponse(

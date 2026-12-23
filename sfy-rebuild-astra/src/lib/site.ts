@@ -140,3 +140,5 @@ export const CREDENTIAL_AUTHORITIES: {
 // Hero price transparency. Reads PRICING so $19 cannot drift from /pricing.
 // Sentence is Marcella lock 2026-09-19 under-button v1, verbatim besides the dollar.
 export const HOME_TRIAL_PRICE_LINE = `$${PRICING.monthly}/mo after. Cancel during the trial and you pay nothing.`;
+
+export const SITE_URL = "http://localhost:3000";

@@ -316,7 +316,7 @@ export function pushWeek1Sessions(
 }
 
 export function week1EmailSubject(score: number | null): string {
-  if (score == null) return "Your Youthspan score. Here's Week 1.";
+  if (score == null) return WEEK1_EMAIL_SUBJECT_NO_SCORE;
   return `Your Youthspan is ${score}. Here's Week 1.`;
 }
 
@@ -329,21 +329,11 @@ function scoreParagraph(input: Week1EmailInput): string {
   const bits: string[] = [];
   if (input.score != null) {
     bits.push(`Your Youthspan score is ${input.score} out of 100.`);
-  } else if (!input.planPath) {
-    bits.push("Your Youthspan score is in this email.");
   }
-  const performing =
-    typeof input.performingAge === "number" &&
-    Number.isFinite(input.performingAge) &&
-    input.performingAge > 0
-      ? Math.round(input.performingAge)
-      : null;
   const age =
     typeof input.age === "number" && Number.isFinite(input.age) && input.age > 0
       ? Math.round(input.age)
       : null;
-  // Performing-age only when a real number was supplied. Never invent from score.
-  if (performing != null) bits.push(`Your body is performing like age ${performing}.`);
   if (age != null) bits.push(`You are ${age}.`);
   return bits.join(" ");
 }
@@ -404,7 +394,7 @@ function renderWeek1(input: Week1EmailInput, adapt: typeof applyEquipmentTier): 
         : null;
   } else {
     const gap = asciiEmail(snapshotGapCopy(input.values));
-    gapLine = /still need numbers/i.test(gap) ? gap : `${gap} That is where Week 1 starts.`;
+    gapLine = !valuesFocus ? gap : `${gap} That is where Week 1 starts.`;
   }
 
   const body: string[] = [greeting(input.firstName)];

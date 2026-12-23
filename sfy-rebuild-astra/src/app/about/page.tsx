@@ -44,8 +44,7 @@ export default function AboutPage() {
         <h2 className="font-bold mb-3">What the program actually is</h2>
         <p className="text-sm opacity-80 mb-3" style={{ lineHeight: 1.6 }}>
           Five tests — single-leg balance, floor sit-to-stand, dead hang, 5x chair stand and
-          reaction time — give you a Youthspan score: how old your body is performing, against how
-          old you are. Then a 22-week periodized program, four sessions a week at 50–55 minutes.
+          reaction time — give you a Youthspan score based on fixed targets. You can track your progress when you retest. Then a 22-week periodized program, four sessions a week at 50–55 minutes.
           It uses a rotating emphasis periodization, which means it rotates what you&apos;re trying
           to progress each training phase, and the targets are the capacities we lose fastest as we
           age: strength, muscle mass, muscle power, cardiovascular endurance, and balance.
