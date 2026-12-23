@@ -73,6 +73,22 @@ try {
     await click("Sign in");
     await shown("Your home base");
   };
+  for (const route of ["/","/about","/vs/diy","/vs/sarvita","/vs/vora","/vs/younger","/faq"]) {
+    const response=await page.goto(origin+route);
+    assert.equal(response.status(),200,route);
+    await page.locator("h1").first().waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,route);
+    assert.doesNotMatch(await page.locator("body").innerText(),/\b(AI|LLM|model|algorithm)\b/i);
+    if(route==="/"){
+      const hero=page.locator(".home-hero");
+      const trial=hero.getByRole("link",{name:"Start the 7-day free trial"});
+      assert.equal(await trial.getAttribute("href"),"/onboarding");
+      const box=await trial.boundingBox();
+      assert.ok(box && box.y+box.height<=844);
+      assert.equal(await hero.locator('a[href="/snapshot"]').count(),1);
+    }
+  }
+  console.log("390px public home, about, comparisons and FAQ passed");
   await page.goto(origin+"/dashboard");
   const daily=page.waitForResponse(r=>r.url()===origin+"/api/today");
   await signIn(first);
@@ -159,6 +175,7 @@ try {
   await page.evaluate(() => localStorage.setItem("sfy_snapshot","private"));
   await click("Sign out");
   await page.waitForURL(origin+"/");
+  await link("Sign in");
   await page.getByLabel("Password").waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem("sfy_snapshot")),null);
   await page.goto(origin+"/dashboard");
@@ -195,10 +212,12 @@ try {
   await section.locator(".swap summary").first().click();
   assert.deepEqual((await activeDay.get()).data(),baseline);
   const choice = section.locator(".swap button").first();
-  const chosenName = await choice.innerText();
+  const chosenName = (await choice.innerText()).replace(/ ▶$/, "");
   const staleKey="sfy_today_"+second.uid+"_stale";
   await page.evaluate(key=>localStorage.setItem(key,"old"),staleKey);
   await choice.click();
+  assert.deepEqual((await activeDay.get()).data(),baseline);
+  await click("Swap it");
   await shown("Saved");
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),staleKey),null);
   assert.equal(await section.locator(".segment-title").getAttribute("aria-expanded"),"true");

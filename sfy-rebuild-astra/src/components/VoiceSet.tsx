@@ -24,7 +24,7 @@ export function VoiceSet({ parse, apply }: { parse:(words:string)=>Promise<Spoke
       if (version !== current.current) return;
       if (!parsed.reps || !apply(parsed)) setMessage("Check the set and enter the numbers by hand.");
       else { setWords(""); setMessage("Set logged. Use Undo to correct it."); }
-    } catch { setMessage("Couldn’t read that set. Enter it by hand."); }
+    } catch { setMessage("Couldn't parse that one. Try again."); }
     finally { setBusy(false); }
   }
   function speak() {
@@ -33,12 +33,12 @@ export function VoiceSet({ parse, apply }: { parse:(words:string)=>Promise<Spoke
     const SR = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     const fallback = () => setMessage("On-device voice unavailable. Type the set below.");
     try {
-      if (!SR) return fallback();
+      if (!SR) return setMessage("Voice isn't supported on this browser. Try Chrome or Safari.");
       const r = new SR();
       if (!("processLocally" in r)) return fallback();
       r.processLocally = true;
       r.lang = "en-US";
-      r.onerror = fallback;
+      r.onerror = () => setMessage("Mic didn't catch anything. Tap and try again.");
       r.onend = () => { mic.current = null; setBusy(false); };
       r.onresult = event => {
         const text = event.results[0][0].transcript;

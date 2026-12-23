@@ -17,6 +17,7 @@ import { trackFirstSessionComplete } from "@/lib/metaPixel";
 import { getChimes } from "@/lib/chimes";
 import { restAfterCompletion } from "@/lib/restTimer";
 import { browseSwap, chooseSwap, type SwapTarget, type SwapDay } from "@/lib/manualSwap";
+import { SwapMenu } from "./SwapMenu";
 import WorkoutAdjust, {type DayChanges} from "./WorkoutAdjust";
 import { checklistMinutes } from "@/lib/warmupMinutes";
 import { finishAll } from "@/lib/finishAll";
@@ -39,6 +40,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
   }));
   const day = {...changes,segments};
   const [open,setOpen] = useState(segments.findIndex(s => !isSessionFinished({ segments:[s] })));
+  const askForSwap = useRef<((name:string)=>void) | null>(null);
   const [status,setStatus] = useState("");
   const [recordMessage,setRecordMessage] = useState("");
   const [promotion,setPromotion] = useState("");
@@ -149,15 +151,14 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
     const menu = browseSwap(day,target,profile?.equipmentTier);
     if (!menu?.options.length) return null;
     if (menu.locked) return <p className="muted text-sm">Swap unavailable after entry</p>;
-    return <details className="swap" key={target.name}>
-      <summary>Swap exercise</summary>
-      {menu.options.map(choice=><button key={choice.name} type="button" onClick={()=>{
+    return <SwapMenu key={target.name} day={day} target={target} tier={profile?.equipmentTier??"full_gym"}
+      onAsk={()=>askForSwap.current?.(target.name)}
+      onChoose={name=>{
         try {
-          if (!revise(chooseSwap(day,target,choice.name,profile?.equipmentTier))) throw Error();
+          if (!revise(chooseSwap(day,target,name,profile?.equipmentTier))) throw Error();
           setWarning("");
         } catch { setWarning("Workout changed. Reopen the exercise to swap."); }
-      }}>{choice.name}</button>)}
-    </details>;
+      }}/>;
   }
 
   function toggleInterval(index:number) {
@@ -172,7 +173,7 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
   const movements = new Set(rows.filter(r=>r.sets.some(s=>s.completed)).map(r=>r.name)).size;
   return <div className="training">
     {isPreview && <p>Preview only. Your progress will stay unchanged.</p>}
-    {!isPreview && <WorkoutAdjust id={logDocId} day={day} revise={revise}/>}
+    {!isPreview && <WorkoutAdjust askForSwap={askForSwap} id={logDocId} day={day} revise={revise}/>}
     <fieldset disabled={isPreview} className="min-w-0">
     <p className="eyebrow">{workout.subtitle} · {dayUnit}</p>
     <p className="muted my-2" role="status">{status}</p>
