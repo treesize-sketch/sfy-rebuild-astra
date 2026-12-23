@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { strict as assert } from "node:assert";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { startBucket } from "./demoBucket.mjs";
 import { chromium } from "playwright-core";
 const require = createRequire(import.meta.url);
 const { localAdmin } = require("../src/server/identity.ts");
@@ -35,8 +36,9 @@ Object.assign(env,{STRIPE_SECRET_KEY:"sk_test_fixture",STRIPE_MONTHLY_PRICE_ID:"
   STRIPE_ANNUAL_PRICE_ID:"price_annual_test",STRIPE_22WEEK_PRICE_ID:"price_pass_test",NEXT_PUBLIC_APP_URL:origin});
 const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H","127.0.0.1","-p","3341"],
   { stdio:"inherit", windowsHide:true, env });
-let browser;
+let browser, demos;
 try {
+  if(process.env.SFY_DEMO_DIR) demos=await startBucket(process.env.SFY_DEMO_DIR,origin,9198);
   const password = randomUUID();
   async function seed(name) {
     const user = await auth.createUser({ email: randomUUID()+"@example.test", password });
@@ -88,6 +90,16 @@ try {
       assert.equal(await hero.locator('a[href="/snapshot"]').count(),1);
     }
   }
+  await page.goto(origin+"/faqs#software-vs-human");
+  await page.waitForURL(origin+"/faq#software-vs-human");
+  await page.locator("#software-vs-human[open]").waitFor();
+  await page.goto(origin+"/pricing?canceled=1");
+  await shown("Choose your plan");
+  await page.getByText(/Checkout canceled/).waitFor();
+  await page.getByText(/Returning subscribers pay at checkout/).waitFor();
+  assert.doesNotMatch(await page.locator("body").innerText(),/locked for life|spots left|\bAI\b/i);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log("FAQ redirect, disclosure, pricing and cancellation passed");
   console.log("390px public home, about, comparisons and FAQ passed");
   await page.goto(origin+"/dashboard");
   const daily=page.waitForResponse(r=>r.url()===origin+"/api/today");
@@ -217,6 +229,11 @@ try {
   await page.evaluate(key=>localStorage.setItem(key,"old"),staleKey);
   await choice.click();
   assert.deepEqual((await activeDay.get()).data(),baseline);
+  if(demos && await section.locator(".swap video").count()){
+    await page.waitForFunction(()=>document.querySelector(".swap video")?.readyState>=1);
+    assert.ok(await section.locator(".swap video track").count());
+    console.log("Local swap preview loaded with caption track");
+  }
   await click("Swap it");
   await shown("Saved");
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),staleKey),null);
@@ -768,6 +785,7 @@ try {
   console.log("390px account switch, sign-out, install tip, feedback, reload and back passed");
 } finally {
   await browser?.close();
+  demos?.close();
   fixture.close();
   server.kill();
   await db.terminate();

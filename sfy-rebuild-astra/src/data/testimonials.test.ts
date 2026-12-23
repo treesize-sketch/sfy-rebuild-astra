@@ -124,4 +124,36 @@ describe("pricing testimonial stack", () => {
     expect(component).not.toMatch(/PRICING_FRAMING|Works across ages/);
     expect(page).not.toMatch(/Works across ages/);
   });
+
+  it("sits under the three price cards on /pricing only", () => {
+    const page = src("../app/pricing/page.tsx");
+    const monthly = page.indexOf('plan="monthly"');
+    const stack = page.indexOf("<PricingTestimonials");
+    const included = page.indexOf("What you get");
+    const derek = page.indexOf("<FounderCard");
+    expect(page).toContain('import PricingTestimonials from "@/components/PricingTestimonials"');
+    expect(monthly).toBeGreaterThan(-1);
+    expect(derek).toBeGreaterThan(monthly);
+    expect(stack).toBeGreaterThan(derek);
+    expect(included).toBeGreaterThan(stack);
+
+    expect(src("../app/snapshot/page.tsx")).not.toMatch(/PricingTestimonials|PRICING_TESTIMONIALS/);
+    expect(src("../app/page.tsx")).not.toMatch(/PricingTestimonials|PRICING_TESTIMONIALS/);
+    expect(src("../components/TestimonialWall.tsx")).not.toMatch(/PRICING_TESTIMONIALS/);
+    expect(PRICING_TESTIMONIALS.map((t) => t.name)).toEqual([
+      "Veronica",
+      "Mike Ellison",
+      "Katy",
+      "Nafis",
+    ]);
+  });
+
+  it("trial/cancel copy sits below FAQ, not on plan cards", () => {
+    const page = src("../app/pricing/page.tsx");
+    const faq = page.indexOf("<FaqGroups");
+    const cancelBlurb = page.indexOf("your {PRICING.trialDays}-day free trial starts today");
+    expect(faq).toBeGreaterThan(-1);
+    expect(cancelBlurb).toBeGreaterThan(faq);
+    expect(page).not.toMatch(/How the trial and cancel work/);
+  });
 });

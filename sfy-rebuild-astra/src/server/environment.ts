@@ -103,3 +103,7 @@ export function mailFixture(env:Environment=process.env){
   if(!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)||!URL.canParse(base))throw Error("Local mail fixture required");
   return base;
 }
+
+export function foundingEnvironment(env:Environment=process.env) {
+  return { VERCEL_ENV: env.VERCEL_ENV, FOUNDING_SEATED_OVERRIDE: env.FOUNDING_SEATED_OVERRIDE };
+}
