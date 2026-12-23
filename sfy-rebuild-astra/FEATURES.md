@@ -60,7 +60,7 @@ Paths are relative to `reference/`. Tick the box in your own copy as each row pa
 
 ## 6. Public site and funnel
 
-- [ ] Marketing pages: `/`, `/pricing`, `/about`, `/faq` (and `/faqs` redirect), `/vs/diy`, `/vs/sarvita`, `/vs/vora`, `/vs/younger`. Tests: `faq`, `pricingFaq`, `comparisons`, `testimonials`, `site.homeCopy`, `adCopyDashes`, `phaseCopyGuard`, `linkPreviewDescription`.
+- [x] Marketing pages: `/`, `/pricing`, `/about`, `/faq` (and `/faqs` redirect), `/vs/diy`, `/vs/sarvita`, `/vs/vora`, `/vs/younger`. Tests: `faq`, `pricingFaq`, `comparisons`, `testimonials`, `site.homeCopy`, `adCopyDashes`, `phaseCopyGuard`, `linkPreviewDescription`.
 - [ ] Public Snapshot (`/snapshot`, `/snapshot/card`), email capture, handoff into onboarding. Files: `snapshotCarry.ts`, `snapshotHandoff.ts`, `api/snapshot-capture`, `api/snapshot-handoff`. Tests: `snapshotCarry`, `snapshotHandoff`, `snapshotIntro`, `snapshotSteps`, `snapshotVaShape`, `snapshotWeek1Track`, `snapshotCapturePlanPath`.
 - [ ] Booth demo and leads: `api/demo-today`, `api/lead` (Firestore + Mailchimp).
 - [ ] Funnel events and the internal report. Files: `funnelEvents.ts`, `serverFunnelEvents.ts`, `funnelReport.ts`, `api/funnel-event`, `api/internal/funnel-report`. Tests: `funnelEvents`, `funnelEventsVercel`, `funnelReport`, `funnelReportRoute`, `funnelStartLevel`, `funnelUtm`, `funnelUtmRoute`, `serverFunnelEvents`.
