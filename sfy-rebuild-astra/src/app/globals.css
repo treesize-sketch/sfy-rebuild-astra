@@ -107,3 +107,124 @@ form input,textarea,.adjust input,.input { display:block; width:100%; min-height
 .reveal-screen { background:var(--sfy-green-deep); }
 @keyframes reveal-build { from {transform:scaleX(0)} to {transform:scaleX(1)} }
 @media (prefers-reduced-motion:reduce) { .reveal-build-bar {animation:none!important;} }
+
+:root {
+  --sfy-dark: #0c4a2a;         /* alias kept for back-compat */
+  --sfy-surface: rgba(255, 255, 255, 0.10);  /* default card fill (brighter) */
+  --sfy-surface-2: rgba(255, 255, 255, 0.10);
+  --sfy-gray: rgba(255, 255, 255, 0.10);     /* alias kept for back-compat */
+}
+.faq-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.faq-item:first-of-type {
+  border-top: none;
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-weight: 700;
+  opacity: 0.55;
+}
+.faq-item[open] summary::after {
+  content: "–";
+}
+.home-hero {
+  width: 100%;
+  max-width: 48rem;
+  text-align: center;
+}
+.home-content {
+  width: 100%;
+  max-width: 42rem;
+  text-align: left;
+}
+.home-section {
+  width: 100%;
+  margin-top: 3rem;
+  text-align: left;
+}
+.home-section-heading {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+.home-section-heading:has(+ .home-section-body) {
+  margin-bottom: 0.75rem;
+}
+.home-section-body {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.compare-table-wrap {
+  overflow-x: visible;
+}
+@media (min-width: 640px) {
+  .compare-table-wrap {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 639px) {
+  .compare-table,
+  .compare-table thead,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .compare-table thead {
+    display: none;
+  }
+  .compare-table tr {
+    padding: 0.85rem 0;
+  }
+  .compare-table tbody tr:first-child {
+    padding-top: 0;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 0;
+  }
+  .compare-table th {
+    margin-bottom: 0.35rem;
+  }
+  .compare-table td {
+    margin-top: 0.55rem;
+    overflow-wrap: break-word;
+  }
+  .compare-table td::before {
+    content: attr(data-col);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.55;
+    margin-bottom: 0.1rem;
+  }
+  .compare-table td[data-col="SFY Coach"]::before {
+    color: var(--sfy-lime);
+    opacity: 1;
+  }
+}
+.home-hero .btn-gold { display:inline-flex; align-items:center; justify-content:center; }
+.home-hero p { opacity: .85; }
+.home-content a, nav[aria-label="Public"] a { display:inline-flex; min-height:44px; align-items:center; justify-content:center; }
+.home-content a.btn-gold { display:flex; }
+.home-content .opacity-50, .home-content .opacity-55, .home-content .opacity-60 { opacity:.8; }

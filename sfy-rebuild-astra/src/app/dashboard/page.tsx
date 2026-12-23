@@ -9,7 +9,7 @@ import { readCardioLog } from "@/lib/cardioLog";
 import { briefSessionId,todayBriefKey } from "@/lib/todayBriefCache";
 import { safeParseBrief,type CoachBrief } from "@/lib/brief";
 import Link from "next/link";
-import { collection,getDocs } from "firebase/firestore";
+import { collection,getDocs,limit,query } from "firebase/firestore";
 import { localFirebase } from "@/lib/firebase";
 import { programPositionFor,daysLeftInBlock,CYCLE_RESTART_ABS_WEEK } from "@/lib/program";
 import { isOnRamp,effectiveTimeTier,onRampIntroWhy } from "@/lib/onRamp";
@@ -41,6 +41,20 @@ export default function Page() {
   return <MemberShell title="Today"><Today/><InjuryPromptCard offer={showInjuryPrompt(profile)} injuries={profile?.injuries} onSave={updateProfile}/>
     <ScoringInputsCard unit={normalizeUnit(profile?.weightUnit)}/>
   </MemberShell>;
+}
+
+function YouthspanSummary({uid}:{uid:string}) {
+  const [tested,setTested]=useState<boolean>();
+  useEffect(()=>{
+    let active=true;
+    const sessions=collection(localFirebase().db,"longevity_tests",uid,"sessions");
+    void getDocs(query(sessions,limit(1))).then(rows=>{if(active)setTested(!rows.empty);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[uid]);
+  return <details className="card"><summary>Youthspan Snapshot</summary>
+    <p>Take the five Youthspan tests to get your Youthspan score and a per-marker breakdown.</p>
+    <Link href="/longevity">{tested ? "Retake the Youthspan tests →" : "Go to Youthspan tests →"}</Link>
+  </details>;
 }
 
 function Records({finished}:{finished:boolean}) {
@@ -249,6 +263,7 @@ function Today(){
     {focus && owed==null && !complete && <section className="card"><p className="eyebrow">Today’s focus</p>
       <h2>{dashFreeTitle(focus.title)}</h2><p>{dashFreeText(focus.text)}</p></section>}
     {owed==null && !complete && <CardioCard uid={uid} pos={pos} onRamp={onRamp} owed={false} refresh={reload}/>}
+    <YouthspanSummary uid={uid}/>
     <Records finished={finishedIds.size>0}/>
     <AgeGroupCompareOffer finishedSessionCount={finishedIds.size} unit={normalizeUnit(profile?.weightUnit)}/>
     <Link className="secondary w-full" href="/train">Browse training</Link>

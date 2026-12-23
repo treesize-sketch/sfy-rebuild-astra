@@ -1,0 +1,76 @@
+# SFY Coach
+
+> A 22-week strength, balance and grip program for adults who want to stay capable
+> and independent for decades — plant-based, measured by a Youthspan score you retest at Week 22.
+
+Added 2026-08-13 after a site audit; page list updated 2026-08-14. Keep this file
+in sync with /pricing, /faq and the homepage.
+
+## What it is
+
+SFY Coach delivers Derek Tresize's 22-week periodized strength-and-longevity
+system one day at a time. Derek wrote every block and every progression; the
+software adapts each session to how you slept, what's sore, what equipment you
+have and how much time you've got. It is not a template and it does not generate
+training from scratch.
+
+## Who it is for
+
+- Adults who want to stay strong and capable, plant-based or plant-curious.
+- People who measure themselves by what they can still do — get up off the floor,
+  carry things, keep their balance — not by how they look.
+- People training around an old injury.
+
+## Who it is not for
+
+- Anyone after a shredded-in-six-weeks physique plan or a macro calculator.
+- Anyone who wants a program that doesn't ask for four sessions a week.
+- It is not rehabilitation. Injuries need someone who can put hands on them.
+
+## The Youthspan Snapshot
+
+Free, no account, about ten minutes. Five tests — single-leg balance, floor
+sit-to-stand, dead hang, 5x chair stand, reaction time — produce a Youthspan
+score: how old your body is performing versus how old you are. The same five tests
+are retaken at Week 22.
+
+## The program
+
+- 22 weeks, four sessions a week, 50–55 minutes.
+- Periodized strength with PR tracking across every rep range.
+- Power and VO2 max work — the qualities that decline fastest with age.
+- Balance, coordination and grip.
+- Joint-friendly progressions and regressions, with demo video and coaching cues
+  from Derek on novel movements.
+
+## Nutrition
+
+Plant-first. The Daily Five: notice what you ate, one big salad, a serving of beans
+or lentils or tofu, a serving of plants at every meal, plus one item that flexes to
+your goal. No gram targets, no weighing, no logging every bite.
+
+## Pricing
+
+- Youthspan Snapshot: free, no account, no card.
+- SFY Coach: $19/month, $159/year, or a $99 one-time Program Pass. Monthly and
+  annual include 7 days free (card required, held by Stripe). Cancel during the
+  trial and you are not charged.
+
+## Stage
+
+In early access. The 22-week program, workout tracking, nutrition coaching and
+Youthspan testing all work today. New pieces ship most weeks and early members'
+feedback decides which ones.
+
+## Who built it
+
+Derek Tresize, a plant-based trainer with 20 years of coaching. See /about.
+
+## Pages
+
+- / — homepage
+- /snapshot — the free Youthspan Snapshot
+- /pricing — plans, trial terms and FAQ
+- /about — the coach and the method
+- /faq — the seven questions people ask before they start
+- /vs/sarvita, /vs/younger, /vs/vora, /vs/diy — honest comparisons

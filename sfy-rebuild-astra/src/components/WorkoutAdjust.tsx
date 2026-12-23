@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useImperativeHandle, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { applyInjuryAction, injuriesPhrase, injuryNote, MAX_INJURIES, normalizeInjuries } from "@/lib/injuries";
 import { injuriesTouchingDay } from "@/lib/injuryDays";
@@ -15,7 +15,8 @@ type Day = SwapDay & DayChanges;
 type Notice = {message:string};
 type Result = {refer?:Notice; split?:Notice; clarify?:Notice; adjustedSegments?:AdjustedSegments; declined?:string[]};
 
-export default function WorkoutAdjust({id,day:engineSession,revise}:{
+export default function WorkoutAdjust({id,day:engineSession,revise,askForSwap}:{
+  askForSwap: React.RefObject<((name:string)=>void)|null>;
   id:string; day:Day; revise:(next:Day)=>boolean;
 }) {
   const { profile,updateProfile } = useAuth();
@@ -26,6 +27,15 @@ export default function WorkoutAdjust({id,day:engineSession,revise}:{
   const [adjBusy,setBusy] = useState(false);
   const [lastPainNote,setLastPainNote] = useState<string|null>(null);
   const [injuryChecked,setInjuryChecked] = useState(!!engineSession.injuryCheckedAt);
+  const panel=useRef<HTMLDetailsElement>(null);
+  useImperativeHandle(askForSwap,()=> (name:string)=>{
+      if (!panel.current) return;
+      setMode("equipment");
+      setNote("For "+name+", I need a substitute because ");
+      setMessage("");
+      panel.current.open=true;
+      panel.current.querySelector("input")?.focus();
+  },[]);
   const adjInFlightRef = useRef(false);
   const injuryAutoRan = useRef(false);
   const currentDayRef = useRef<string|null>(id);
@@ -142,7 +152,7 @@ export default function WorkoutAdjust({id,day:engineSession,revise}:{
       <button className="btn-ghost" onClick={()=>fit(true)}>Always fit it, don&apos;t ask</button>
       <button className="btn-ghost" onClick={markInjuryChecked}>Keep today as planned</button>
     </div>}
-    <details className="card">
+    <details ref={panel} className="card">
       <summary>Adjust workout</summary>
       <label>What changed?
         <select value={mode} onChange={e=>{setMode(e.target.value as AdjustMode);setNote("");setMessage("");}}>
@@ -172,7 +182,7 @@ export default function WorkoutAdjust({id,day:engineSession,revise}:{
     </details>
     {adjBusy && <p role="status">Checking your workout…</p>}
     {message && <p role="status" className="card">{message}</p>}
-    {adjInfo && <div className="card"><p>{adjInfo.reasoning}</p>
+    {adjInfo && <div className="card"><p>{adjInfo.reasoning}</p><p>Spotter&apos;s answer is on this card. Check the movement above.</p>
       <ul>{adjInfo.changes.map((change,i)=><li key={i}>{change}</li>)}</ul>
       {region && savedInjuries.length < MAX_INJURIES && !savedInjuries.some(i=>i.region===region && i.side===side) &&
         <button className="btn-ghost" onClick={remember}>Remember this. Fit every session around it</button>}

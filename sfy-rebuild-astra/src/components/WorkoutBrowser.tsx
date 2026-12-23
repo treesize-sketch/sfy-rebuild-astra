@@ -45,15 +45,18 @@ export default function WorkoutBrowser(){
     setError(false);setPreview(undefined);setWeek(w);setDay(d);setRetry(r=>r+1);
   }
   return <>
-    <p className="muted mb-3">Preview any session. Your current week stays the same.</p>
+    <p className="muted mb-3">Browse any phase, any week. Your active session stays highlighted.</p>
+    <h2>4-Week Training Phases</h2>
+    <Link href="/longevity">Youthspan Snapshot →</Link>
     <TrainingSchedule/>
+    <button className="secondary" onClick={()=>select(pos.week===13?12:pos.week)}>All</button>
     <label>Training phase<select value={block.key} onChange={e=>select(BLOCKS.find(b=>b.key===e.target.value)!.startWeek)}>
-      {BLOCKS.map(b=><option key={b.key} value={b.key}>{b.name}</option>)}
+      {BLOCKS.map(b=><option key={b.key} value={b.key}>{b.name}{b.key===pos.block.key?" (active)":""}</option>)}
     </select></label>
     <div className="flex flex-wrap gap-2 mb-3">
       {Array.from({length:block.endWeek-block.startWeek+1},(_,i)=>block.startWeek+i).map(w=>
         <button className={week===w?"btn-primary":"secondary"} aria-pressed={week===w} key={w}
-          onClick={()=>select(w)}>Week {w}</button>)}
+          onClick={()=>select(w)}>Week {w}{w===pos.week?" •":""}</button>)}
     </div>
     {error ? <div role="alert">Couldn’t load this preview. <button onClick={()=>select(week,day)}>Try again</button></div>
       : !preview ? <p role="status">Loading preview…</p> : <>

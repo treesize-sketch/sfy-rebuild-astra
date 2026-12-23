@@ -80,6 +80,7 @@ export function ExerciseCard({ segment, weightUnit, last, edit, swapMenu }: {
         <div className="dose">{prescription}{ex.prTracked && <span>PR</span>}</div>
         {swapMenu?.({segmentId:segment.id,index,name:ex.name})}
         <Demo title={ex.name} path={ex.videoUrl || findDemoUrl(ex.name) || undefined} cues={ex.cues}/>
+        {lookupLastSet(last,ex.name) && <p className="muted text-sm">Your reference, not a target.</p>}
         {ex.logType === "weights" && <div className="labels"><span>Weight ({weightUnit})</span><span>Reps</span><span/></div>}
         <div className="space-y-2">
           {ex.sets.map((set,i) => ex.logType === "weights" ?
