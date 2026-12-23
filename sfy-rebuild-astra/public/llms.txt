@@ -29,9 +29,9 @@ training from scratch.
 
 ## The Youthspan Snapshot
 
-Free, no account, about ten minutes. Five tests — single-leg balance, floor
+Free, no account, about five minutes. Five tests — single-leg balance, floor
 sit-to-stand, dead hang, 5x chair stand, reaction time — produce a Youthspan
-score: how old your body is performing versus how old you are. The same five tests
+score based on fixed targets. The same five tests
 are retaken at Week 22.
 
 ## The program

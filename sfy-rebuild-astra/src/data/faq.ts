@@ -67,7 +67,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         q: "What is a Youthspan score?",
         id: "youthspan-score",
-        a: "Five tests you can do at home: single-leg balance, floor sit-to-stand, dead hang, chair stands, reaction time. We compare your results to age norms and tell you the age your body is performing at. You retest at Week 22 and see what moved.",
+        a: "Five tests you can do at home: single-leg balance, floor sit-to-stand, dead hang, chair stands, reaction time. We compare the results you enter with fixed targets. Your score gives you a starting point. You retest at Week 22 and see what moved.",
       },
       {
         q: "What equipment do I need?",

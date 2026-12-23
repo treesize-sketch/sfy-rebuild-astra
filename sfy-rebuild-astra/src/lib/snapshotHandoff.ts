@@ -178,6 +178,22 @@ function readingAgainst(t: ScoredLongevityTest): { value: string; target: string
 /** Gap summary from the five test values + existing scoring marks. No model prose. */
 export function snapshotGapCopy(values: Record<string, number | undefined>): string {
   const scored = scoredLongevityTests(values);
+  if (!scored.length) return "Enter at least one result to see your starting point.";
+  const focus = snapshotFocusTest(scored)!;
+  const { value, target } = readingAgainst(focus);
+  const passed = scored.filter(row=>row.p >= 2);
+  if (scored.length === 1) return `${focus.name} is the test you recorded. Your result was ${value} against a fixed target of ${target}.`;
+  if (!passed.length) return `${focus.name} is the place to start: ${value} against a fixed target of ${target}.`;
+  if (passed.length === scored.length) {
+    const subject = scored.length===5 ? "All five tests" : "The tests you completed";
+    return `${subject} meet the fixed targets. ${focus.name} is the closest to the line: ${value} against ${target}.`;
+  }
+  return `${joinNames(passed.map(row=>row.name))} ${passed.length===1?"meets its fixed target":"meet their fixed targets"}. ${focus.name} is the one to work on first: ${value} against a ${target} target.`;
+}
+
+/** Historical copy only. The five tests have fixed thresholds, not age norms. */
+export function legacySnapshotGapCopy(values: Record<string, number | undefined>): string {
+  const scored = scoredLongevityTests(values);
   if (!scored.length) {
     return "The five tests still need numbers before we can name the gap.";
   }

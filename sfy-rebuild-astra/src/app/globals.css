@@ -228,3 +228,5 @@ form input,textarea,.adjust input,.input { display:block; width:100%; min-height
 .home-content a, nav[aria-label="Public"] a { display:inline-flex; min-height:44px; align-items:center; justify-content:center; }
 .home-content a.btn-gold { display:flex; }
 .home-content .opacity-50, .home-content .opacity-55, .home-content .opacity-60 { opacity:.8; }
+
+@keyframes snapshot-build { from { transform:scaleX(0); } to { transform:scaleX(1); } }
