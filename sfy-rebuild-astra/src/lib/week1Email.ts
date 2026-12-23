@@ -6,7 +6,7 @@
 import { BLOCK_SOURCES } from "./blockData";
 import type { ClassicExercise } from "./classicSegments";
 import { sendEmail } from "./email";
-import { applyEquipmentTier, type EquipmentTier } from "./equipmentTier";
+import { applyEquipmentTier, prescribeEquipment, type EquipmentTier } from "./equipmentTier";
 import {
   LONGEVITY_TESTS,
   scoredLongevityTests,
@@ -151,7 +151,7 @@ type TaggedExercise = ClassicExercise & { parsed: ParsedExercise };
  * the same text the app splits into rows. Full gym and no card return the
  * authored lines.
  */
-function gearedExercises(exercises: ParsedExercise[], equipment: EquipmentTier | null): ParsedExercise[] {
+function gearedExercises(exercises: ParsedExercise[], equipment: EquipmentTier | null, adapt: typeof applyEquipmentTier): ParsedExercise[] {
   if (!equipment || equipment === "full_gym") return exercises;
   const tagged: TaggedExercise[] = exercises.map((parsed) => ({
     name: parsed.name,
@@ -169,7 +169,7 @@ function gearedExercises(exercises: ParsedExercise[], equipment: EquipmentTier |
     })),
     parsed,
   }));
-  return applyEquipmentTier(tagged, equipment).exercises.map((ex) => {
+  return adapt(tagged, equipment).exercises.map((ex) => {
     const { parsed } = ex as TaggedExercise;
     if (ex.name === parsed.name) {
       return ex.coachingCue === parsed.cue ? parsed : { ...parsed, cue: ex.coachingCue };
@@ -258,10 +258,11 @@ function formatSession(
   index: number,
   dayText: string,
   focus: Week1EmailFocus | null,
-  equipment: EquipmentTier | null
+  equipment: EquipmentTier | null,
+  adapt: typeof applyEquipmentTier
 ): string {
   const day = parseDay(dayText);
-  const parsed = { title: day.title, exercises: gearedExercises(day.exercises, equipment) };
+  const parsed = { title: day.title, exercises: gearedExercises(day.exercises, equipment, adapt) };
   const title = asciiEmail(parsed.title)
     .replace(/\s*[·|-]\s*~\s*\d+\s*min/gi, "")
     .replace(/\s*\(\s*~\s*\d+\s*min[^)]*\)/gi, "")
@@ -299,7 +300,8 @@ export function pushWeek1Sessions(
   focus: Week1EmailFocus | null,
   equipment: EquipmentTier | null = null,
   /** Beginner on-ramp (audit item 23): the email shows the on-ramp's Week 1. */
-  onRamp = false
+  onRamp = false,
+  adapt: typeof applyEquipmentTier = prescribeEquipment
 ): string {
   const key = sourceKeyFor("push", tier, { onRamp, equipmentTier: equipment });
   const src = key ? BLOCK_SOURCES[key] : undefined;
@@ -308,7 +310,7 @@ export function pushWeek1Sessions(
   const days = listDays(weekText);
   if (!days.length) return "";
   return days
-    .map((d, i) => formatSession(i, sliceDay(weekText, d.id), focus, equipment))
+    .map((d, i) => formatSession(i, sliceDay(weekText, d.id), focus, equipment, adapt))
     .filter(Boolean)
     .join("\n\n");
 }
@@ -365,6 +367,15 @@ ${paragraphs}
 }
 
 export function buildWeek1Email(input: Week1EmailInput): Week1EmailContent {
+  return renderWeek1(input, prescribeEquipment);
+}
+
+/** October preview parity only. New emails follow lesson 25c. */
+export function legacyWeek1Preview(input: Week1EmailInput): Week1EmailContent {
+  return renderWeek1(input, applyEquipmentTier);
+}
+
+function renderWeek1(input: Week1EmailInput, adapt: typeof applyEquipmentTier): Week1EmailContent {
   const tier: Tier = input.tier === "efficient" ? "efficient" : "optimal";
   const valuesFocus = week1EmailFocus(input.values);
   // Plan path: no values on file, so the handoff weak area picks the focus.
@@ -378,7 +389,7 @@ export function buildWeek1Email(input: Week1EmailInput): Week1EmailContent {
   const baseFocus = valuesFocus ?? (weakKey ? WEEK1_EMAIL_FOCUS[weakKey] : null);
   const focus = week1EmailGripFocus(baseFocus, equipment);
   const gripLines = week1EmailGripFocusLines(baseFocus, focus, equipment);
-  const sessions = pushWeek1Sessions(tier, focus, equipment, !!input.onRamp);
+  const sessions = pushWeek1Sessions(tier, focus, equipment, !!input.onRamp, adapt);
   const hasFinish = /^Finish: /m.test(sessions);
   const sessionCount = sessions ? sessions.split(/^Session /m).length - 1 : 0;
   // Plan path with no handoff: nothing about a score anywhere in the email.

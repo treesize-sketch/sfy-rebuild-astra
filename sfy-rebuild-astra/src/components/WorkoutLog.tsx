@@ -8,6 +8,7 @@ import { ageFromBirthYear } from "@/lib/scoringProfile";
 import { checkAndRecordPR, revokePRForUnticked } from "@/lib/prs";
 import { ExerciseCard, segmentRows, type SetEdit } from "./EngineSession";
 import type { Segment } from "@/lib/engineSession";
+import { unitShort, displayLoad } from "@/lib/weightUnits";
 import { advanceAfterSave } from "@/stores/equipment";
 import { isSessionFinished } from "@/lib/sessionDone";
 
@@ -39,6 +40,8 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
   const day = {...changes,segments};
   const [open,setOpen] = useState(segments.findIndex(s => !isSessionFinished({ segments:[s] })));
   const [status,setStatus] = useState("");
+  const [recordMessage,setRecordMessage] = useState("");
+  const [promotion,setPromotion] = useState("");
   const [warning,setWarning] = useState("");
   const dayUnitRef = useRef(dayUnit);
   const queue = useRef(Promise.resolve());
@@ -82,7 +85,8 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
       } catch { setWarning("Your set is saved. Couldn’t update your records."); }
       if (performed && !untick) {
         await workout.activity().catch(() => setWarning("Your set is saved. Couldn’t update your streak."));
-        advanceAfterSave(uid,profile?.equipmentTier ?? "full_gym",next);
+        const promotions = advanceAfterSave(uid,profile?.equipmentTier ?? "full_gym",next);
+        setPromotion(promotions.map(({ from, to }) => `Leveled up! Next session, ${from} becomes ${to}.`).join(" "));
       }
     }).catch(() => setStatus("Not saved. Check your connection or reopen this workout."));
   }
@@ -114,8 +118,15 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
         const result = await checkAndRecordPR(uid,row.name,set.weight,set.actualReps,undefined,{
           bodyweightLb: profile?.weight, age: ageFromBirthYear(profile?.birthYear) ?? undefined
         }, unit);
-        if (result.isPR) setWarning("New personal record · " + row.name);
+        if (result.isPR) {
+          setWarning("New personal record · " + row.name);
+          setRecordMessage(result.repPR
+            ? `New rep PR! ${row.name}: ${result.reps} reps${result.prevReps ? ` (previous best ${result.prevReps})` : ""}`
+            : `New PR! ${row.name}: ${set.weight ? set.weight + " " + unitShort(unit) : "BW"} × ${set.actualReps} (est. 1RM ${displayLoad(result.e1rm, unit)})`);
+        }
       } else {
+        setPromotion("");
+        setRecordMessage("");
         await revokePRForUnticked(uid,row.name,{weight:set.weight,reps:set.actualReps,unit},
           {id:workout.id,data:{segments:next,weightUnit:unit}});
         setWarning("");
@@ -165,7 +176,9 @@ export function WorkoutLog({ workout, isPreview, priorFinished, onFinishChange }
     <fieldset disabled={isPreview} className="min-w-0">
     <p className="eyebrow">{workout.subtitle} · {dayUnit}</p>
     <p className="muted my-2" role="status">{status}</p>
-    {warning && <p role="status">{warning}</p>}
+    {warning && <p role="status" className={recordMessage && warning.startsWith("New personal record") ? "sr-only" : ""}>{warning}</p>}
+    {recordMessage && <p className="card">{recordMessage}</p>}
+    {promotion && <p className="card" role="status">{promotion}</p>}
     {segments.map((s,n) => {
       const done = isSessionFinished({ segments:[s] });
       return <article key={s.id} className="card">

@@ -9,17 +9,21 @@
 import { describe, expect, it } from "vitest";
 import { BLOCK_SOURCES } from "./blockData";
 import type { ClassicExercise } from "./classicSegments";
-import { applyEquipmentTier, type EquipmentTier } from "./equipmentTier";
+import { applyEquipmentTier, prescribeEquipment, type EquipmentTier } from "./equipmentTier";
 import { parseDay } from "./parseSession";
 import { absWeekFor, listDays, sliceDay, sliceWeek, sourceKeyFor, type Tier } from "./sessionPlan";
-import { WEEK1_EMAIL_FOCUS, buildWeek1Email, pushWeek1Sessions } from "./week1Email";
+import { WEEK1_EMAIL_FOCUS, legacyWeek1Preview, buildWeek1Email as currentEmail, pushWeek1Sessions } from "./week1Email";
 
 const TRIAL = "https://sfy-coach.vercel.app/onboarding?source=snapshot";
 const TRACKS: Tier[] = ["efficient", "optimal"];
 const GEARED: EquipmentTier[] = ["home_basic", "bodyweight"];
 const NOT_LIFTS = ["warmup", "core", "cooldown", "power-primer"];
 
-/** What the app shows for Push Week 1 on this card: parseDay, then applyEquipmentTier (workout page). */
+describe.each([
+  { version: "October", buildWeek1Email: legacyWeek1Preview, prescribe: applyEquipmentTier, body: "Single-Leg Hip Thrust", home: "Single-Leg DB Hip Thrust" },
+  { version: "lesson 25c", buildWeek1Email: currentEmail, prescribe: prescribeEquipment, body: "Glute Bridge", home: "DB Hip Thrust" },
+])("$version", ({buildWeek1Email, prescribe, body, home}) => {
+/** Match the same revision of the workout playbook. */
 function appWeek1(tier: Tier, equipment: EquipmentTier) {
   const src = BLOCK_SOURCES[sourceKeyFor("push", tier)!];
   const week = sliceWeek(src, absWeekFor("push", 1));
@@ -33,7 +37,7 @@ function appWeek1(tier: Tier, equipment: EquipmentTier) {
       prTracked: e.prTracked,
       sets: [],
     }));
-    const out = applyEquipmentTier(classic, equipment).exercises;
+    const out = prescribe(classic, equipment).exercises;
     return {
       primer: out.find((e) => e.role === "power-primer")?.name ?? null,
       lifts: out.filter((e) => !NOT_LIFTS.includes(e.role)).map((e) => e.name),
@@ -95,7 +99,7 @@ describe("plan-path Week 1 email follows the app's equipment swap", () => {
       expect(text).not.toContain(name);
     }
     expect(text).not.toMatch(/^\d+\. (Pin )?Bench Press,/m);
-    for (const line of ["1. Squat Jump, 3 x 5, rest 90s", "2. Bulgarian Split Squat, 3 x 8", "3. Single-Leg Hip Thrust", "2. Push-Up, 3 x 8", "3. Inverted Row", "4. Pike Push-Up"]) {
+    for (const line of ["1. Squat Jump, 3 x 5, rest 90s", "2. Bulgarian Split Squat, 3 x 8", `3. ${body}`, "2. Push-Up, 3 x 8", "3. Inverted Row", "4. Pike Push-Up"]) {
       expect(text).toContain(line);
     }
     // Same shape as a Full gym lift line: no ladder note.
@@ -109,9 +113,10 @@ describe("plan-path Week 1 email follows the app's equipment swap", () => {
       expect(text).not.toContain(name);
     }
     expect(text).not.toMatch(/^\d+\. (Pin )?Bench Press,/m);
-    for (const name of ["DB Clean", "Goblet Squat", "Single-Leg DB Hip Thrust", "DB Bench Press", "Band Lat Pulldown", "Skater Hop"]) {
+    for (const name of ["DB Clean", "Goblet Squat", home, "DB Bench Press", "Band Lat Pulldown", "Skater Hop"]) {
       expect(text).toContain(name);
     }
+    if (prescribe === prescribeEquipment) expect(text).not.toContain("Single-Leg DB Hip Thrust");
     // Same shape as a Full gym lift line: no effort note.
     expect(text).toContain("\n2. DB Bench Press, 3 x 10, rest 2-2.5min\n");
     expect(text).not.toMatch(/Match effort|Floor press|Ladder \d|Anchor a band/);
@@ -195,4 +200,5 @@ describe("plan-path Week 1 email follows the app's equipment swap", () => {
       }
     }
   });
+});
 });

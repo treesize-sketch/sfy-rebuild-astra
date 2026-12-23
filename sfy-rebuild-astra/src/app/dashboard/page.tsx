@@ -14,7 +14,7 @@ import { localFirebase } from "@/lib/firebase";
 import { programPositionFor,daysLeftInBlock,CYCLE_RESTART_ABS_WEEK } from "@/lib/program";
 import { isOnRamp,effectiveTimeTier,onRampIntroWhy } from "@/lib/onRamp";
 import { buildPhaseRing } from "@/lib/phaseRing";
-import { dashFreeText } from "@/lib/dashFree";
+import { dashFreeText, dashFreeTitle, dayTitleForDisplay } from "@/lib/dashFree";
 import { homeCoachLines,fallbackFocus } from "@/lib/brief";
 import { runProgramJump,markShelvedSessions,clearJumpedSessionCache } from "@/lib/sessionArchive";
 import { readCycleRestartDeclined,writeCycleRestartDeclined } from "@/lib/cycleRestartConfirm";
@@ -230,7 +230,7 @@ function Today(){
       </> : <Link className="btn-primary" href="/workout">Review retest</Link>}
     </section> : owed==null && <section className="card program">
       <p className="eyebrow">{partial?"In progress":"Next up"}</p>
-      <h2>{dashFreeText(data.label)}</h2>
+      <h2>{dayTitleForDisplay(data.label)}</h2>
       {coach && note && <p className="muted">{dashFreeText(coach.note)}</p>}
       <Link className="btn-primary mt-4" href={"/workout?day="+dayId}>{partial?"Resume workout":"Open workout"} <span aria-hidden>→</span></Link>
       {week===0 && <button className="btn-ghost" onClick={()=>{setTarget(1);setModal("change");}}>Start Push</button>}
@@ -247,7 +247,7 @@ function Today(){
       </div>
     </div>
     {focus && owed==null && !complete && <section className="card"><p className="eyebrow">Today’s focus</p>
-      <h2>{focus.title}</h2><p>{focus.text}</p></section>}
+      <h2>{dashFreeTitle(focus.title)}</h2><p>{dashFreeText(focus.text)}</p></section>}
     {owed==null && !complete && <CardioCard uid={uid} pos={pos} onRamp={onRamp} owed={false} refresh={reload}/>}
     <Records finished={finishedIds.size>0}/>
     <AgeGroupCompareOffer finishedSessionCount={finishedIds.size} unit={normalizeUnit(profile?.weightUnit)}/>
@@ -262,7 +262,7 @@ function Today(){
             aria-label={cell.label+" "+cell.status}>{cell.label}</span>)}
         </div>)}
         <p className="rounded-xl p-3 mt-3" style={{background: "#0c4a2a",color: "#ffffff"}}>
-          Green means finished. Gold means you can pick up where you left off. {consistencyTip(block.grid[0]?.cells.length)}</p>
+          Green means finished. Gold means you can pick up where you left off. {consistencyTip(block.grid[0]?.cells.length || 3)}</p>
       </Modal>
     )}
     {modal==="change" && <Modal title="Change week" close={()=>setModal(null)} busy={busy}>

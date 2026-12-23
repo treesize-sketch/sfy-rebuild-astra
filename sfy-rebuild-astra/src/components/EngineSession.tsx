@@ -22,13 +22,13 @@ export function LogRow({ set, label, last: prior, unit, onChange }: {
   onChange: (patch: SetChange) => void;
 }) {
   const last = prior && { weight: convertTyped(prior.weight, prior.unit ?? "lb", unit), reps: prior.reps };
-  const style = "min-w-0 rounded-lg border px-2 py-3 text-center text-base tabular-nums";
+  const style = "input set-box min-w-0 rounded-lg border py-3 text-center text-base tabular-nums";
   return (
-    <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2" role="group" aria-label={label}>
+    <div className="flex items-center gap-2" role="group" aria-label={label}>
       <input aria-label={"Weight in " + unit} readOnly={set.completed} inputMode="decimal" autoComplete="off"
-        className={style} placeholder={setBoxPlaceholder("weight", last, unit)}
+        style={{ flex: 1, minWidth: 0, maxWidth: 96 }} className={style} placeholder={setBoxPlaceholder("weight", last, unit)}
         value={set.weight} onChange={event => onChange({ weight: event.target.value })} />
-      <input aria-label="Reps" readOnly={set.completed} inputMode="numeric" autoComplete="off" className={style}
+      <input aria-label="Reps" readOnly={set.completed} inputMode="numeric" autoComplete="off" style={{ flex: 1, minWidth: 0, maxWidth: 96 }} className={style}
         placeholder={setBoxPlaceholder("reps", last, unit)}
         value={set.actualReps} onChange={event => onChange({ actualReps: event.target.value })} />
       <button type="button" aria-pressed={set.completed} className="min-h-12 rounded-lg border px-4 aria-pressed:bg-emerald-800 aria-pressed:text-white"

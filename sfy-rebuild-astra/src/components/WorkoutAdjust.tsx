@@ -145,16 +145,30 @@ export default function WorkoutAdjust({id,day:engineSession,revise}:{
     <details className="card">
       <summary>Adjust workout</summary>
       <label>What changed?
-        <select value={mode} onChange={e=>setMode(e.target.value as AdjustMode)}>
+        <select value={mode} onChange={e=>{setMode(e.target.value as AdjustMode);setNote("");setMessage("");}}>
           <option value="time">Less time</option><option value="equipment">Missing equipment</option>
           <option value="pain">Something hurts</option>
         </select>
       </label>
+      {mode === "time" && (
+        <p>Spotter&apos;s first suggestion: do what you can now and check off the rest later today or tomorrow. The app saves exactly where you leave off. Trim only if you can&apos;t get back to it within a day.</p>
+      )}
       <label>{mode==="time" ? "Minutes available" : mode==="pain" ? "Where does it hurt?" : "What’s missing?"}
         <input value={note} onChange={e=>setNote(e.target.value)} maxLength={500}/>
       </label>
-      <button className="btn-primary" disabled={adjBusy || !note.trim()} onClick={()=>void runAdjust(mode,
-        mode==="time" && /^\d+$/.test(note.trim()) ? note.trim()+" minutes" : note)}>Apply changes</button>
+      {mode === "time" ? (
+        <>
+          <button className="btn-primary" disabled={adjBusy} onClick={() => setMessage(
+            "Good call. Train what you can now and leave the rest unchecked. It'll be right here waiting, knock it out later today or tomorrow."
+          )}>I&apos;ll finish the rest later, keep today whole</button>
+          <button className="btn-ghost" disabled={adjBusy || !note.trim()} onClick={()=>void runAdjust(mode,
+            /^\d+$/.test(note.trim()) ? note.trim()+" minutes" : note)}>
+            {adjBusy ? "Trimming…" : "I can't get back to it, trim today to fit"}
+          </button>
+        </>
+      ) : (
+        <button className="btn-primary" disabled={adjBusy || !note.trim()} onClick={()=>void runAdjust(mode,note)}>Apply changes</button>
+      )}
     </details>
     {adjBusy && <p role="status">Checking your workout…</p>}
     {message && <p role="status" className="card">{message}</p>}
