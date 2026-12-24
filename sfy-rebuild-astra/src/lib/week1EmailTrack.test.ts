@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { WEEK1_SESSIONS_BY_TRACK, week1Track } from "./snapshotHandoff";
 import { buildWeek1Email, trialLinksIn } from "./week1Email";
 
+const CAPTURE = readFileSync(new URL("../app/api/snapshot-capture/route.ts", import.meta.url), "utf8");
+const SNAPSHOT_PAGE = readFileSync(new URL("../app/snapshot/page.tsx", import.meta.url), "utf8");
 
 const MIXED: Record<string, number> = {
   balanceSeconds: 50,
@@ -66,5 +69,30 @@ describe("week1Track", () => {
     for (const value of [undefined, null, "", "Efficient", "OPTIMAL", "full_gym", 3, {}, ["efficient"]]) {
       expect(week1Track(value)).toBeNull();
     }
+  });
+});
+
+describe("the track reaches the Week 1 email and nothing else", () => {
+  it("sends the same track the Week 1 card shows", () => {
+    const sendResults = SNAPSHOT_PAGE.slice(
+      SNAPSHOT_PAGE.indexOf("async function sendResults"),
+      SNAPSHOT_PAGE.indexOf("async function buildPlan")
+    );
+    expect(sendResults).toContain("timeTier: track,");
+  });
+
+  it("passes the checked track to sendWeek1Email only", () => {
+    expect(CAPTURE).toContain('import { week1Track } from "@/lib/snapshotHandoff"');
+    const sendAt = CAPTURE.indexOf("sendWeek1Email({");
+    const send = CAPTURE.slice(sendAt, CAPTURE.indexOf("}).catch", sendAt));
+    expect(send).toContain("tier: week1Track(timeTier) ?? undefined,");
+    // Destructure, body type, and the email call. Nowhere else.
+    expect(CAPTURE.match(/timeTier/g)).toHaveLength(3);
+    const leadsAt = CAPTURE.indexOf('localAdmin().db.collection("leads").add(');
+    expect(CAPTURE.slice(leadsAt, CAPTURE.indexOf("storedInFirestore = true", leadsAt))).not.toMatch(/tier/i);
+    const mergeAt = CAPTURE.indexOf("merge_fields: {");
+    expect(CAPTURE.slice(mergeAt, CAPTURE.indexOf("signal:", mergeAt))).not.toMatch(/tier/i);
+    const handoffAt = CAPTURE.indexOf("saveSnapshotHandoff({");
+    expect(CAPTURE.slice(handoffAt, CAPTURE.indexOf("});", handoffAt))).not.toMatch(/tier/i);
   });
 });

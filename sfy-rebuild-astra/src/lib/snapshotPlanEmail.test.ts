@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { captureHandoffFields } from "./snapshotCarry";
 import {
@@ -12,6 +13,9 @@ import {
   markSnapshotEmailSaved,
 } from "./snapshotPlanEmail";
 
+const ONBOARDING = readFileSync(new URL("../app/onboarding/page.tsx", import.meta.url), "utf8");
+const CAPTURE = readFileSync(new URL("../app/api/snapshot-capture/route.ts", import.meta.url), "utf8");
+const SNAPSHOT = readFileSync(new URL("../app/snapshot/page.tsx", import.meta.url), "utf8");
 
 const HANDOFF = "abcdefghijABCDEFGHIJ_-12";
 
@@ -67,25 +71,52 @@ describe("plan-path email source gate", () => {
     });
   });
 
-  it("uses the optional question and skippable helper", () => {
+  it("does not wait on the capture before the reveal", () => {
+    const pick = ONBOARDING.slice(ONBOARDING.indexOf("const pick ="), ONBOARDING.indexOf("function back("));
+    expect(pick).toContain("planPathCaptureBody");
+    expect(pick).toContain("sendPlanPathCapture(body)");
+    expect(pick).toContain("showPlanPathEmailField");
+    expect(pick.indexOf("sendPlanPathCapture(body)")).toBeLessThan(pick.indexOf("if (last) beginReveal()"));
+    expect(pick).not.toMatch(/await sendPlanPathCapture|await fetch/);
+
+    // Above the cards, right under "{choiceStep.why}": a tap on a card advances at once.
+    const field = ONBOARDING.indexOf("PLAN_PATH_EMAIL.label");
+    const why = ONBOARDING.indexOf("{choiceStep.why}");
+    const choices = ONBOARDING.indexOf('{choiceStep.choices.map');
+    expect(field).toBeGreaterThan(why);
+    expect(field).toBeLessThan(choices);
+    expect(ONBOARDING).toContain('choiceStep.key === "equipmentTier"');
     expect(PLAN_PATH_EMAIL.label).toBe("Where should we send your first week? (optional)");
     expect(PLAN_PATH_EMAIL.helper).toBe("Your Week 1 sessions, by email. Skip it if you like.");
+    expect(ONBOARDING).toContain("PLAN_PATH_EMAIL.label");
+    expect(ONBOARDING).toContain("PLAN_PATH_EMAIL.helper");
     expect(PLAN_PATH_EMAIL.label).not.toMatch(/\u2014|\bAI\b/);
     expect(PLAN_PATH_EMAIL.helper).not.toMatch(/\u2014|\bAI\b/);
   });
 
-  it("validates handoff fields and tags the plan path", () => {
+  it("looks up the handoff, tags the plan path, and sends Lead after a real save", () => {
     expect(captureHandoffFields({ age: 54, score: 72, weakArea: "Dead hang" })).toEqual({
       age: 54,
       score: 72,
       weakArea: "Dead hang",
     });
     expect(captureHandoffFields({})).toEqual({ age: null, score: null, weakArea: null });
+    expect(CAPTURE).toContain("readSnapshotHandoffForCapture");
+    expect(CAPTURE).toContain("WEAKAREA_FALLBACK");
     expect(PLAN_PATH_TAG).toBe("snapshot-plan-path");
+    expect(CAPTURE).toContain("PLAN_PATH_TAG");
+    expect(CAPTURE).toContain('const SNAPSHOT_TAG = "youthspan-snapshot-2026"');
+    expect(CAPTURE).toContain("leadMetaEvent");
+    const failed = CAPTURE.indexOf("capture_failed");
+    const lead = CAPTURE.indexOf("await sendMetaConversion");
+    expect(failed).toBeGreaterThan(-1);
+    expect(lead).toBeGreaterThan(failed);
+    expect(SNAPSHOT).toContain("eventId: newLeadEventId()");
+    expect(SNAPSHOT).toContain("markSnapshotEmailSaved");
   });
 
   it("fires the request and does not throw when fetch rejects", () => {
-    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>().mockRejectedValue(new Error("offline"));
+    const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"));
     vi.stubGlobal("fetch", fetchImpl);
     expect(() =>
       sendPlanPathCapture({
@@ -104,6 +135,26 @@ describe("plan-path email source gate", () => {
 });
 
 describe("plan-path email field (Critiquito HOLD fixes)", () => {
+  const fieldAt = ONBOARDING.indexOf('id="plan-week-email"');
+  const field = ONBOARDING.slice(fieldAt, ONBOARDING.indexOf("/>", fieldAt));
+  const pick = ONBOARDING.slice(ONBOARDING.indexOf("const pick ="), ONBOARDING.indexOf("function back("));
+
+  it("uses the light input, the results-card placeholder, and adds no button", () => {
+    expect(field).toContain('className="input-light"');
+    expect(field).toContain("placeholder={PLAN_PATH_EMAIL.placeholder}");
+    expect(PLAN_PATH_EMAIL.placeholder).toBe("you@email.com");
+    expect(SNAPSHOT).toContain('placeholder="you@email.com"');
+    const block = ONBOARDING.slice(ONBOARDING.indexOf("{choiceStep.why}"), ONBOARDING.indexOf('{choiceStep.choices.map'));
+    expect(block).not.toMatch(/<button/);
+  });
+
+  it("captures what is typed at the moment a card is tapped", () => {
+    expect(field).toContain("ref={weekEmailRef}");
+    expect(pick).toContain("weekEmailRef.current?.value ?? weekEmail");
+    expect(pick).toContain("email: typedEmail,");
+    expect(pick.indexOf("typedEmail")).toBeLessThan(pick.indexOf("if (last) beginReveal()"));
+  });
+
   it("flags a likely typo quietly, and never for a blank skip", () => {
     expect(planPathEmailLooksOff("")).toBe(false);
     expect(planPathEmailLooksOff("   ")).toBe(false);
@@ -111,6 +162,8 @@ describe("plan-path email field (Critiquito HOLD fixes)", () => {
     expect(planPathEmailLooksOff("ada.example.com")).toBe(true);
     expect(planPathEmailLooksOff(" Ada@Example.com ")).toBe(false);
     expect(PLAN_PATH_EMAIL.checkAddress).toBe("That address looks incomplete. Fix it, or leave it blank to skip.");
+    expect(field).toContain("onBlur");
+    expect(ONBOARDING).toContain("PLAN_PATH_EMAIL.checkAddress");
     for (const text of Object.values(PLAN_PATH_EMAIL)) expect(text).not.toMatch(/[\u2014\u2013]/);
   });
 
@@ -136,5 +189,39 @@ describe("plan-path email field (Critiquito HOLD fixes)", () => {
     await flush();
     expect(storage.getItem(SNAPSHOT_EMAIL_SAVED_KEY)).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("plan-path email note (no layout shift, Enter dismisses)", () => {
+  const fieldAt = ONBOARDING.indexOf('id="plan-week-email"');
+  const field = ONBOARDING.slice(fieldAt, ONBOARDING.indexOf("/>", fieldAt));
+  const helpAt = ONBOARDING.indexOf('id="plan-week-email-help"');
+  const helpLine = ONBOARDING.slice(helpAt, ONBOARDING.indexOf("</p>", helpAt));
+  // From the input to the end of the email block, just before the cards.
+  const belowField = ONBOARDING.slice(ONBOARDING.indexOf("/>", fieldAt), ONBOARDING.indexOf('choiceStep.key === "ageBand"', fieldAt));
+
+  it("swaps the note into the helper line, which always holds two rows", () => {
+    expect(helpAt).toBeGreaterThan(fieldAt);
+    expect(helpLine).toContain("weekEmailLooksOff ? PLAN_PATH_EMAIL.checkAddress : PLAN_PATH_EMAIL.helper");
+    expect(helpLine).toContain('minHeight: "2.9em"');
+    expect(helpLine).toContain("lineHeight: 1.45");
+    // One text line between the field and the cards, so nothing is inserted on blur.
+    expect(belowField.match(/<p\b/g)?.length).toBe(1);
+    expect(belowField).not.toContain('role="status"');
+    expect(field).toContain('aria-describedby="plan-week-email-help"');
+  });
+
+  it("announces the note politely", () => {
+    expect(helpLine).toContain('aria-live="polite"');
+  });
+
+  it("Enter/Go blurs the field and does not submit or advance", () => {
+    expect(field).toContain("onKeyDown");
+    expect(field).toContain('e.key !== "Enter"');
+    expect(field).toContain("e.preventDefault()");
+    expect(field).toContain("e.currentTarget.blur()");
+    expect(field).toContain('enterKeyHint="done"');
+    expect(field).not.toMatch(/pick\(|beginReveal|sendPlanPathCapture|setStep|submit\(/);
+    expect(belowField).not.toMatch(/<form|onSubmit/);
   });
 });

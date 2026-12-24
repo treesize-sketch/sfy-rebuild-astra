@@ -137,3 +137,11 @@ describe("guest resume after the name moved to the end", () => {
     expect(resumeQuizPosition({ step: -1, answers: all, name: "Ad" })).toEqual({ quizIndex: 5, onNameStep: true });
   });
 });
+
+describe("Week 1 email on the last question", () => {
+  it("is sent once, even if the guest goes back from the name screen", () => {
+    const send = PAGE.indexOf("sendPlanPathCapture(body);");
+    expect(send).toBeGreaterThan(-1);
+    expect(PAGE.slice(send, send + 200)).toContain("setEmailAlreadySaved(true);");
+  });
+});

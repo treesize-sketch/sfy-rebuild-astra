@@ -23,7 +23,9 @@ import {introProofLine,introOfferLine,introQ1Line,ONBOARDING_INTRO,isPaidLinkPla
 import {resolveChosenPlan,planForReveal,revealCta,unchosenPlanTerms,revealAuthNext,revealAuthOffer,revealAuthTitle,otherPlanChoices,type StoredCheckoutPlan,parseCheckoutPlan,writeStoredCheckoutPlan,runRevealCheckout} from "@/lib/checkoutPlan";
 import {guestProgressFromQuiz,readGuestOnboarding,resumeQuizPosition,writeGuestOnboarding,
 } from "@/lib/guestOnboarding";
-import {coerceSnapshotScore,snapshotScoreFromStorage,firstUnansweredIndex,isSnapshotHandoffId,profileFromSnapshotAge,snapshotAgeFromStorage,SNAPSHOT_STORAGE_KEY} from "@/lib/snapshotCarry";
+import {newLeadEventId} from "@/lib/metaEvents";
+import {PLAN_PATH_EMAIL, planPathCaptureBody, planPathEmailLooksOff, sendPlanPathCapture, showPlanPathEmailField, snapshotEmailAlreadySaved} from "@/lib/snapshotPlanEmail";
+import {freshSnapshotBackup,coerceSnapshotScore,snapshotScoreFromStorage,firstUnansweredIndex,isSnapshotHandoffId,profileFromSnapshotAge,snapshotAgeFromStorage,SNAPSHOT_STORAGE_KEY} from "@/lib/snapshotCarry";
 import {checkoutFunnelFields,startLevelForReveal,stitchFunnelAnonToUid,fireFunnelEvent,newlyAnsweredOnboardingQuestions} from "@/lib/funnelEvents";
 type ChatMsg = { role: "coach" | "user"; text: string };
 
@@ -140,7 +142,28 @@ function Start(){
   return <Quiz key={params.toString()}/>;
 }
 
+type Carry = {age:unknown;score:unknown};
 function Quiz(){
+  const id=useSearchParams().get("snap");
+  const [remote,resolve]=useState<Carry|null>(null);
+  useEffect(()=>{
+    if(!isSnapshotHandoffId(id))return;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),3500);
+    let active=true;
+    void fetch(`/api/snapshot-handoff?id=${encodeURIComponent(id)}`,{signal:controller.signal,cache:"no-store"})
+      .then(response=>response.ok?response.json():null)
+      .catch(()=>null)
+      .then(row=>{
+        clearTimeout(timer);
+        if(active)resolve({age:row?.age,score:row?.score});
+      });
+    return ()=>{active=false;clearTimeout(timer);controller.abort();};
+  },[id]);
+  if(isSnapshotHandoffId(id)&&!remote)return <main className="shell">Opening your Snapshot…</main>;
+  return <Questions remote={remote}/>;
+}
+function Questions({remote}:{remote:Carry|null}){
   const searchParams=useSearchParams();
   const snapId=searchParams.get("snap");
   const snapshotArrival=searchParams.get("source")==="snapshot"||searchParams.get("from")==="snapshot"||isSnapshotHandoffId(snapId);
@@ -149,14 +172,22 @@ function Quiz(){
   const paidLink = isPaidLinkPlan(queryPlan);
   const quizSteps=STEPS;
   const [saved]=useState(()=>readGuestOnboarding(storage()));
-  const [seed]=useState(()=>{
-    if(snapshotArrival)try{return profileFromSnapshotAge(snapshotAgeFromStorage(storage()?.getItem(SNAPSHOT_STORAGE_KEY)));}catch{}
-    return {};
+  const [backup]=useState(()=>{
+    if(snapshotArrival && snapId===null)try{return freshSnapshotBackup(storage()?.getItem(SNAPSHOT_STORAGE_KEY));}catch{}
+    return null;
   });
+  const [seed]=useState(()=>saved?.answers.ageBand ? {} :
+    profileFromSnapshotAge(remote ? remote.age : snapshotAgeFromStorage(backup)));
+  const snapshotAgeBand=seed.ageBand;
+  const [emailAlreadySaved,setEmailAlreadySaved]=useState(()=>snapshotEmailAlreadySaved(storage()));
+  const [weekEmail,setWeekEmail]=useState("");
+  const [weekEmailLooksOff,setWeekEmailLooksOff]=useState(false);
+  const weekEmailRef=useRef<HTMLInputElement>(null);
   const [known,setKnown]=useState<Partial<UserProfile>>(()=>({
     ...seed,...(saved?.answers as Partial<UserProfile>),...(saved?.name&&!saved.needName?{name:saved.name}:{})
   }));
-  const resume=saved?resumeQuizPosition(saved):{quizIndex:0,onNameStep:false};
+  const [automaticAge,setAutomaticAge]=useState(!!snapshotAgeBand);
+  const resume=saved?resumeQuizPosition({...saved,answers:{...seed,...saved.answers}}):{quizIndex:0,onNameStep:false};
   const [quizIndex,setQuizIndex]=useState(resume.quizIndex);
   const [onNameStep,setOnNameStep]=useState(resume.onNameStep);
   const [nameInput,setName]=useState(saved?.name??"");
@@ -169,9 +200,12 @@ function Quiz(){
   const [text,type]=useState("");
   const [busy,wait]=useState(false);
   useEffect(()=>{
-    writeGuestOnboarding(guestProgressFromQuiz({answers:known,name:known.name||nameInput,
+    // A prefill must not become a permanent guest answer on page load.
+    const answers={...known};
+    if(automaticAge && answers.ageBand===snapshotAgeBand)delete answers.ageBand;
+    writeGuestOnboarding(guestProgressFromQuiz({answers,name:known.name||nameInput,
       needName:!known.name,step:onNameStep?-1:quizIndex,complete}),storage());
-  },[known,nameInput,onNameStep,quizIndex,complete]);
+  },[automaticAge,snapshotAgeBand,known,nameInput,onNameStep,quizIndex,complete]);
   const [building,build]=useState(false);
   const beginReveal=()=>build(true);
   useEffect(()=>{
@@ -192,19 +226,45 @@ function Quiz(){
   };
   const pick = (key:ChoiceStep["key"],value:string)=>{
     const merged={...known,[key]:value};
+    if(key==="ageBand")setAutomaticAge(false);
+    if(key==="ageBand" && value!==known.ageBand)delete merged.birthYear;
     for(const answered of newlyAnsweredOnboardingQuestions(known,merged))
       fireFunnelEvent(answered.event,{question:answered.question});
     setKnown(merged);
     const next=quizSteps.findIndex((s,i)=>i>quizIndex&&!(s.key==="ageBand"&&snapshotArrival&&merged.ageBand));
     const missing=firstUnansweredIndex(quizSteps,merged);
     const last=missing===quizSteps.length&&next===-1;
+    if (last && key === "equipmentTier") {
+      // The field sits above the cards. Whatever is in it at the moment of the
+      // tap is what we send (read off the input, so autofill counts too).
+      const typedEmail = weekEmailRef.current?.value ?? weekEmail;
+      const body = planPathCaptureBody({
+        email: typedEmail,
+        handoffId: snapId,
+        timeTier: typeof merged.timeTier === "string" ? merged.timeTier : null,
+        equipmentTier: value,
+        eventId: newLeadEventId(),
+        trainingStatus: merged.trainingStatus,
+      });
+      if (
+        body &&
+        showPlanPathEmailField({
+          source: searchParams.get("source"),
+          emailAlreadySaved,
+        })
+      ) {
+        sendPlanPathCapture(body);
+        // Back from the name screen re-shows equipment; never send this twice.
+        setEmailAlreadySaved(true);
+      }
+    }
     if (last && !merged.name) setOnNameStep(true);
     else if (last) beginReveal();
     else setQuizIndex(next<0?missing:next);
   };
   function back(){
     if(onNameStep){setOnNameStep(false);setQuizIndex(quizSteps.length-1);}
-    else setQuizIndex(i=>Math.max(0,i-(i===3&&snapshotArrival&&known.ageBand?2:1)));
+    else setQuizIndex(i=>Math.max(0,i-(i===3&&automaticAge&&known.ageBand?2:1)));
   }
   async function ask(){
     if(!text.trim()||busy)return;
@@ -244,10 +304,7 @@ function Quiz(){
   const [authResult,setAuthResult]=useState<{uid:string;method:"email"|"google";isNew:boolean}|null>(null);
   const stayForCheckout=useRef(false);
   const resolvedAuth=useRef(false);
-  const [snapshotScore]=useState(()=>{
-    if(snapshotArrival)try{return coerceSnapshotScore(snapshotScoreFromStorage(storage()?.getItem(SNAPSHOT_STORAGE_KEY)));}catch{}
-    return null;
-  });
+  const snapshotScore=coerceSnapshotScore(remote ? remote.score : snapshotScoreFromStorage(backup));
   const authenticate=async(method:"email"|"google")=>{
     if(authBusy)return;
     if(method==="email"&&password.length<6){setError("Use at least 6 characters.");return;}
@@ -569,10 +626,69 @@ function Quiz(){
         ) : (
           choiceStep.subtitle && <p>{choiceStep.subtitle}</p>
         )}
-        {snapshotArrival&&known.ageBand&&quizIndex===0&&<p className="muted">Age from Snapshot · {ageChoiceLabel(known.ageBand)}</p>}
+        {snapshotAgeBand&&choiceStep.key!=="ageBand"&&<p data-prefilled="age" className="muted">
+          {ageChoiceLabel(known.ageBand)}{snapshotAgeBand===known.ageBand?" · from your Snapshot":""}
+          <button type="button" className="underline ml-3" onClick={()=>setQuizIndex(2)}>Change age</button>
+        </p>}
         <LivePlanCard known={known}/>
         <h1>{choiceStep.title}</h1>
         <p className="muted">{choiceStep.why}</p>
+              {
+                choiceStep.key === "equipmentTier" &&
+                showPlanPathEmailField({
+                  source: searchParams.get("source"),
+                  emailAlreadySaved,
+                }) && (
+                  <div className="mb-5">
+                    <label htmlFor="plan-week-email" className="text-sm font-bold block mb-2">
+                      {PLAN_PATH_EMAIL.label}
+                    </label>
+                    <input
+                      id="plan-week-email"
+                      ref={weekEmailRef}
+                      className="input-light"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder={PLAN_PATH_EMAIL.placeholder}
+                      value={weekEmail}
+                      onChange={(e) => {
+                        setWeekEmail(e.target.value);
+                        if (weekEmailLooksOff && !planPathEmailLooksOff(e.target.value)) setWeekEmailLooksOff(false);
+                      }}
+                      onBlur={(e) => setWeekEmailLooksOff(planPathEmailLooksOff(e.target.value))}
+                      enterKeyHint="done"
+                      onKeyDown={(e) => {
+                        // Enter/Go only puts the keyboard away. Nothing here submits
+                        // or advances; a card tap is the only way forward.
+                        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                      }}
+                      aria-describedby="plan-week-email-help"
+                    />
+                    {/* The note swaps into the helper line, and the line always holds
+                        two rows, so the cards never move when it appears. A card
+                        press blurs the field first; a shift there made taps miss. */}
+                    <p
+                      id="plan-week-email-help"
+                      className={weekEmailLooksOff ? "text-xs mt-2" : "text-xs opacity-65 mt-2"}
+                      aria-live="polite"
+                      style={{
+                        lineHeight: 1.45,
+                        minHeight: "2.9em",
+                        color: weekEmailLooksOff ? "var(--sfy-gold)" : undefined,
+                      }}
+                    >
+                      {weekEmailLooksOff ? PLAN_PATH_EMAIL.checkAddress : PLAN_PATH_EMAIL.helper}
+                    </p>
+                  </div>
+                )}
+              {choiceStep.key === "ageBand" && snapshotAgeBand && known.ageBand === snapshotAgeBand && (
+                <p className="text-sm mb-3" style={{ opacity: 0.75 }}>
+                  From your Snapshot. Tap to keep it or change it.
+                </p>
+              )}
         <div className="grid gap-2">
           {choiceStep.choices.map(choice=><button className="card text-left" key={choice.value}
             aria-pressed={known[choiceStep.key]===choice.value} onClick={()=>pick(choiceStep.key,choice.value)}>

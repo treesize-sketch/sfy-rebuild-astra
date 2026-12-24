@@ -1,3 +1,4 @@
+const handoff = readFileSync(new URL("../app/api/snapshot-handoff/route.ts", import.meta.url), "utf8");
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -158,5 +159,8 @@ describe("B2 wiring", () => {
     expect(page).toContain("coerceSnapshotScore");
     expect(page).not.toContain("deadHang");
     expect(page).not.toContain("values");
+    expect(handoff).toContain("{ age: row.age, score: row.score }");
+    expect(handoff).not.toContain("weakArea: row");
+    expect(handoff).not.toContain("values:");
   });
 });

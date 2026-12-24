@@ -6,12 +6,30 @@
 //    "keep the finish" only appears when the sessions carry a Finish line.
 
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LONGEVITY_TESTS, scoredLongevityTests, snapshotFocusTest, weakestLongevityTest } from "./longevityTests";
 import { WEEK1_FOCUS_DOSE, snapshotGapCopy, week1FocusHeadline } from "./snapshotHandoff";
 import { WEEK1_EMAIL_FOCUS, buildWeek1Email, week1EmailFocus } from "./week1Email";
 import { planPathCaptureBody, planPathEquipment } from "./snapshotPlanEmail";
 
+const state = vi.hoisted(() => ({
+  readHandoff: vi.fn(),
+  saveHandoff: vi.fn(),
+  sendEmail: vi.fn(),
+  addDoc: vi.fn(),
+  sendMeta: vi.fn(),
+}));
+
+vi.mock("@/server/identity",()=>({localAdmin:()=>({db:{collection:(name:string)=>({add:(row:unknown)=>state.addDoc({name},row)})}})}));
+vi.mock("@/server/rateLimit", () => ({ checkRateLimit: () => ({ ok: true }) }));
+vi.mock("@/lib/snapshotCarryStore", () => ({
+  readSnapshotHandoffForCapture: (id: string) => state.readHandoff(id),
+  saveSnapshotHandoff: (input: unknown) => state.saveHandoff(input),
+}));
+vi.mock("@/lib/email", () => ({ sendEmail: (args: unknown) => state.sendEmail(args) }));
+
+
+const ONBOARDING = readFileSync(new URL("../app/onboarding/page.tsx", import.meta.url), "utf8");
 const TRIAL = "https://sfy-coach.vercel.app/onboarding?source=snapshot";
 const HANDOFF = "abcdefghijABCDEFGHIJ_-12";
 const GEAR = "with a pair of adjustable dumbbells and something to hang from";
@@ -170,10 +188,52 @@ describe("keep the finish only when a Finish line exists", () => {
 });
 
 describe("plan path carries the equipment card to the email", () => {
+  let POST: (req: unknown) => Promise<{ status: number }>;
+  const req = (body: unknown) => ({ json: async () => body, nextUrl: { origin: "https://sfy-coach.vercel.app" } });
+
+  beforeAll(async () => {
+    vi.stubEnv("SFY_MAIL_EMULATOR",undefined);
+  vi.stubEnv("MAILCHIMP_API_KEY",undefined);
+    vi.stubEnv("MAILCHIMP_AUDIENCE_ID",undefined);
+    ({ POST } = (await import("../app/api/snapshot-capture/route")) as unknown as { POST: typeof POST });
+  });
+
+  beforeEach(() => {
+    state.readHandoff.mockReset().mockResolvedValue({ age: 54, score: 72, weakArea: "Dead hang" });
+    state.saveHandoff.mockReset().mockResolvedValue("savedHandoffId_1234567890");
+    state.sendEmail.mockReset().mockResolvedValue(true);
+    state.addDoc.mockReset().mockResolvedValue({ id: "lead1" });
+    state.sendMeta.mockReset().mockResolvedValue(undefined);
+  });
+
   it("puts a valid equipment card in the capture body and drops anything else", () => {
     const base = { email: "ada@example.com", handoffId: HANDOFF, timeTier: "efficient", eventId: "Lead_abc12345" };
     expect(planPathCaptureBody({ ...base, equipmentTier: "bodyweight" })?.equipmentTier).toBe("bodyweight");
     expect(planPathCaptureBody({ ...base, equipmentTier: "rack" })).not.toHaveProperty("equipmentTier");
     expect(planPathCaptureBody(base)).not.toHaveProperty("equipmentTier");
+    const pick = ONBOARDING.slice(ONBOARDING.indexOf("const pick ="), ONBOARDING.indexOf("function back("));
+    expect(pick).toContain("equipmentTier: value,");
+  });
+
+  it("sends the Bodyweight wording on the plan path", async () => {
+    const res = await POST(
+      req({ email: "ada@example.com", eventId: "Lead_abc12345", path: "plan", handoffId: HANDOFF, timeTier: "efficient", equipmentTier: "bodyweight" })
+    );
+    expect(res.status).toBe(200);
+    const mail = state.sendEmail.mock.calls[0][0] as { text: string };
+    expect(mail.text).toContain("Most of it needs no equipment. Skip any line that needs gear you don't have. Three sessions");
+    expect(mail.text).not.toContain(GEAR);
+    expect(mail.text).toContain("and keep the finish");
+    // Not stored on the lead.
+    expect(state.addDoc.mock.calls[0][1]).not.toHaveProperty("equipmentTier");
+  });
+
+  it("ignores equipment on the results-card path", async () => {
+    const res = await POST(
+      req({ email: "ada@example.com", eventId: "Lead_abc12345", score: 72, values: MIXED, equipmentTier: "bodyweight" })
+    );
+    expect(res.status).toBe(200);
+    const mail = state.sendEmail.mock.calls[0][0] as { text: string };
+    expect(mail.text).toContain(GEAR);
   });
 });
