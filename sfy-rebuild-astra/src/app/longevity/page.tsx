@@ -15,7 +15,7 @@ import { improvementDelta,mergedReadings,validSnapshot,type LongevitySession,typ
 import { deviceKeys } from "@/lib/deviceKeys";
 import { pruneTodayBriefs } from "@/lib/todayBriefCache";
 import { WEEK0_GIFT,week0CardCopy } from "@/lib/postSignup";
-import { SNAPSHOT_STORAGE_KEY,snapshotScoreFromStorage } from "@/lib/snapshotCarry";
+import { freshSnapshotBackup,SNAPSHOT_STORAGE_KEY,snapshotScoreFromStorage } from "@/lib/snapshotCarry";
 import { dashFreeText } from "@/lib/dashFree";
 import { programPositionFor } from "@/lib/program";
 import { recommendTier } from "@/lib/tier";
@@ -42,7 +42,7 @@ function Assessment(){
   const [fields,setFields]=useState<Record<string,string>>({});
   const [round,reset]=useState(0);
   const [gift]=useState(()=>{
-    try{return week0CardCopy(snapshotScoreFromStorage(localStorage.getItem(SNAPSHOT_STORAGE_KEY)));}
+    try{return week0CardCopy(snapshotScoreFromStorage(freshSnapshotBackup(localStorage.getItem(SNAPSHOT_STORAGE_KEY))));}
     catch{return week0CardCopy(null);}
   });
   useEffect(()=>{

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   SNAPSHOT_HANDOFF_COLLECTION,
@@ -15,6 +16,9 @@ import {
   snapshotQuestionsUrl,
 } from "./snapshotCarry";
 
+const ONBOARDING = readFileSync(new URL("../app/onboarding/page.tsx", import.meta.url), "utf8");
+const HANDOFF_ROUTE = readFileSync(new URL("../app/api/snapshot-handoff/route.ts", import.meta.url), "utf8");
+const STORE = readFileSync(new URL("./snapshotCarryStore.ts", import.meta.url), "utf8");
 
 const QUIZ_KEYS = ["primaryGoal", "trainingStatus", "ageBand", "dietaryPreference", "timeTier", "equipmentTier"];
 
@@ -98,5 +102,25 @@ describe("handoff token", () => {
     expect(firstUnansweredIndex(steps, { ageBand: "45-64" })).toBe(0);
     expect(firstUnansweredIndex(steps, { primaryGoal: "longevity", trainingStatus: "light", ageBand: "45-64" })).toBe(3);
     expect(firstUnansweredIndex(steps, {})).toBe(0);
+  });
+});
+
+describe("onboarding and the handoff route", () => {
+  it("loads age from the token and does not send the no-plan path to pricing", () => {
+    expect(ONBOARDING).toContain('fetch(`/api/snapshot-handoff?id=');
+    expect(ONBOARDING).toContain("profileFromSnapshotAge");
+    expect(ONBOARDING).toContain('data-prefilled="age"');
+    expect(ONBOARDING).not.toContain('router.push("/pricing")');
+    expect(ONBOARDING).not.toContain("dietaryPreference: data");
+    expect(ONBOARDING).toContain("const chosenPlan = queryPlan;");
+    expect(ONBOARDING).not.toContain("checkoutPlanSnapshot");
+  });
+
+  it("returns age and score from the lookup and writes the handoff without an email field", () => {
+    expect(HANDOFF_ROUTE).toContain("{ age: row.age, score: row.score }");
+    expect(HANDOFF_ROUTE).not.toContain("weakArea: row");
+    expect(HANDOFF_ROUTE).not.toMatch(/email\s*:/);
+    expect(STORE).toContain("publicHandoff");
+    expect(STORE).not.toMatch(/email\s*:/);
   });
 });

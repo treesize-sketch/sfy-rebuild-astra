@@ -69,6 +69,7 @@ export type PlanPathCaptureBody = {
   handoffId?: string;
   timeTier?: "efficient" | "optimal";
   equipmentTier?: EquipmentTier;
+  trainingStatus?: string;
 };
 
 /**
@@ -80,6 +81,7 @@ export function planPathCaptureBody(input: {
   handoffId?: string | null;
   timeTier?: string | null;
   equipmentTier?: string | null;
+  trainingStatus?: string | null;
   eventId: string;
 }): PlanPathCaptureBody | null {
   const email = input.email.trim().toLowerCase();
@@ -92,6 +94,7 @@ export function planPathCaptureBody(input: {
   if (track) body.timeTier = track;
   const equipment = planPathEquipment(input.equipmentTier);
   if (equipment) body.equipmentTier = equipment;
+  if(input.trainingStatus) body.trainingStatus=input.trainingStatus;
   return body;
 }
 

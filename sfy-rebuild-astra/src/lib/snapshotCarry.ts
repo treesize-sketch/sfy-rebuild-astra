@@ -7,7 +7,7 @@
 //
 // Handoff: an unguessable id in the URL, looked up on the server. The Week 1
 // email uses that link, so a new browser does not need localStorage. The same
-// browser also writes sfy_snapshot as a backup when the lookup misses.
+// browser also writes sfy_snapshot as a backup when token creation fails.
 //
 // The public read is age plus the Youthspan score. Email and the five test
 // values stay on the server. The score is the number they already saw. It is
@@ -135,4 +135,18 @@ export function firstUnansweredIndex(
     return value == null || value === "";
   });
   return i === -1 ? steps.length : i;
+}
+
+const lifetime = 7 * 24 * 60 * 60 * 1000;
+export function freshSnapshot(timestamp: unknown, now = Date.now()) {
+  if (typeof timestamp !== "string") return false;
+  const time = Date.parse(timestamp);
+  return Number.isFinite(time) && new Date(time).toISOString() === timestamp &&
+    time <= now && now - time < lifetime;
+}
+
+export function freshSnapshotBackup(raw: string | null | undefined, now = Date.now()) {
+  try {
+    return raw && freshSnapshot(JSON.parse(raw)?.at, now) ? raw : null;
+  } catch { return null; }
 }

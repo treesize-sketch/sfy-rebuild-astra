@@ -107,3 +107,15 @@ describe("snapshot Day-0 Week 1 email", () => {
     expect(week1).not.toContain("`${APP_URL}/pricing`");
   });
 });
+
+const CAPTURE = readFileSync(new URL("../app/api/snapshot-capture/route.ts", import.meta.url), "utf8");
+  it("keeps Mailchimp tag + SCORE/WEAKAREA and sends Week 1 via Resend, not Mailchimp Email 1", () => {
+    expect(CAPTURE).toContain('const SNAPSHOT_TAG = "youthspan-snapshot-2026"');
+    expect(CAPTURE).toContain("SCORE:");
+    expect(CAPTURE).toContain("WEAKAREA:");
+    expect(CAPTURE).toContain("sendWeek1Email");
+    expect(CAPTURE).toMatch(/do not also fire her 6003 Email 1/);
+    expect(CAPTURE).not.toMatch(/mailchimp.*campaign/i);
+    expect(CAPTURE).toContain("saveSnapshotHandoff");
+    expect(CAPTURE).toContain("handoffId");
+  });

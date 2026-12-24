@@ -1,3 +1,22 @@
+import {beforeAll,beforeEach,vi} from "vitest";
+const HANDOFF="abcdefghijABCDEFGHIJ_-12";
+const state = vi.hoisted(() => ({
+  readHandoff: vi.fn(),
+  saveHandoff: vi.fn(),
+  sendEmail: vi.fn(),
+  addDoc: vi.fn(),
+  sendMeta: vi.fn(),
+}));
+
+vi.mock("@/server/identity",()=>({localAdmin:()=>({db:{collection:(name:string)=>({add:(row:unknown)=>state.addDoc({name},row)})}})}));
+vi.mock("@/server/rateLimit", () => ({ checkRateLimit: () => ({ ok: true }) }));
+vi.mock("@/lib/snapshotCarryStore", () => ({
+  readSnapshotHandoffForCapture: (id: string) => state.readHandoff(id),
+  saveSnapshotHandoff: (input: unknown) => state.saveHandoff(input),
+}));
+vi.mock("@/lib/email", () => ({ sendEmail: (args: unknown) => state.sendEmail(args) }));
+
+
 // The plan-path Week 1 email runs its session lifts through the same equipment
 // swap the app uses for the plan (applyEquipmentTier, as on the workout page),
 // so a Bodyweight or Home basics member sees the Week 1 lifts they will see in
@@ -201,4 +220,45 @@ describe("plan-path Week 1 email follows the app's equipment swap", () => {
     }
   });
 });
+});
+
+describe("capture route sends the swapped week for the equipment card", () => {
+  let POST: (req: unknown) => Promise<{ status: number }>;
+  const req = (body: unknown) => ({ json: async () => body, nextUrl: { origin: "https://sfy-coach.vercel.app" } });
+
+  beforeAll(async () => {
+    vi.stubEnv("SFY_MAIL_EMULATOR",undefined);
+  vi.stubEnv("MAILCHIMP_API_KEY",undefined);
+    vi.stubEnv("MAILCHIMP_AUDIENCE_ID",undefined);
+    ({ POST } = (await import("../app/api/snapshot-capture/route")) as unknown as { POST: typeof POST });
+  });
+
+  beforeEach(() => {
+    state.readHandoff.mockReset().mockResolvedValue({ age: 54, score: 72, weakArea: "Dead hang" });
+    state.saveHandoff.mockReset().mockResolvedValue("savedHandoffId_1234567890");
+    state.sendEmail.mockReset().mockResolvedValue(true);
+    state.addDoc.mockReset().mockResolvedValue({ id: "lead1" });
+    state.sendMeta.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("Bodyweight on the plan path gets the bodyweight week", async () => {
+    const res = await POST(
+      req({ email: "ada@example.com", eventId: "Lead_abc12345", path: "plan", handoffId: HANDOFF, timeTier: "efficient", equipmentTier: "bodyweight" })
+    );
+    expect(res.status).toBe(200);
+    const mail = state.sendEmail.mock.calls[0][0] as { text: string };
+    expect(mail.text).toContain("1. Squat Jump");
+    expect(mail.text).not.toContain("Back Squat");
+    expect(mail.text).toContain("Finish: Anchored Towel Row Hold, 3 sets, 15 to 20 s");
+  });
+
+  it("the results-card path keeps the authored week even if a card is sent", async () => {
+    const res = await POST(
+      req({ email: "ada@example.com", eventId: "Lead_abc12345", score: 72, values: { deadHangSeconds: 10 }, equipmentTier: "bodyweight" })
+    );
+    expect(res.status).toBe(200);
+    const mail = state.sendEmail.mock.calls[0][0] as { text: string };
+    expect(mail.text).toContain("Back Squat");
+    expect(mail.text).toContain("Finish: Dead hang");
+  });
 });

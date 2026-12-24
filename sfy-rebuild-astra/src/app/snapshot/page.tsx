@@ -142,10 +142,10 @@ export default function SnapshotPage() {
   // two failure modes need different words and different recoveries: a typo is
   // the visitor's to fix, a dead API is ours and only needs the same button
   // pressed a second time.
-  const captureEnabled = false; // M50 switches on the two server-backed steps.
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<"invalid" | "failed" | null>(null);
   const [emailSending, setEmailSending] = useState(false);
+  const [delivered,setDelivered]=useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [planBusy, setPlanBusy] = useState(false);
   const buildingBeatRef = useRef<HTMLElement>(null);
@@ -156,7 +156,7 @@ export default function SnapshotPage() {
   const gapCopy = snapshotGapCopy(values);
   const week1Headline = week1FocusHeadline(values);
   const hasReadings = Object.keys(values).length > 0;
-  const journeyDone = journeyCheckedCount(emailSent);
+  const journeyDone = journeyCheckedCount(delivered);
 
   // START HERE is the source of truth for this CTA. Normalize punctuation and
   // spacing because the focus copy can come from either the live result or the
@@ -216,10 +216,10 @@ export default function SnapshotPage() {
   }, [stage, result, weakArea]);
 
   useEffect(() => {
-    if (stage === "result" && result && emailSent) {
+    if (stage === "result" && result && delivered) {
       fireSnapshotEvent(SNAPSHOT_EVENTS.momentumView, { step: 2, WEAKAREA: weakArea, weakArea });
     }
-  }, [emailSent, stage, result, weakArea]);
+  }, [delivered, stage, result, weakArea]);
 
   // The building beat scrolls itself into view. When it ends, come back to the
   // score so the plan button and the number share the first screen.
@@ -387,6 +387,7 @@ export default function SnapshotPage() {
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      setDelivered((await res.json()).week1EmailSent===true);
       setEmailSent(true);
       saved = true;
       try {
@@ -420,7 +421,6 @@ export default function SnapshotPage() {
     } catch {
       // Private mode. The server token still carries age when the write works.
     }
-    if (!captureEnabled) {router.push(snapshotOnboardingHref());return;}
     let handoffId: string | null = null;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 4000);
@@ -655,7 +655,7 @@ export default function SnapshotPage() {
         </div>
       )}
 
-      {result && <JourneyStepper checkedCount={journeyDone} emailSent={emailSent} />}
+      {result && <JourneyStepper checkedCount={journeyDone} emailSent={delivered} />}
 
       {week1Ready && (
         <div className="snapshot-plan-bar mb-8">
@@ -670,7 +670,7 @@ export default function SnapshotPage() {
           <p className="text-xs text-center opacity-80" style={{ lineHeight: 1.4, marginTop: 20 }}>
             {result ? SNAPSHOT_HANDOFF.planHelper : "Continue to your plan without a score."}
           </p>
-          {captureEnabled && result && (
+          {result && (
             <div
               className="mt-6 text-left"
               id="save-baseline"
@@ -683,7 +683,7 @@ export default function SnapshotPage() {
             >
               {emailSent ? (
                 <p className="text-base font-bold" style={{ lineHeight: 1.4 }}>
-                  {SNAPSHOT_HANDOFF.emailSaved}
+                  {delivered ? SNAPSHOT_HANDOFF.emailSaved : "Saved. Email delivery is unavailable. You can still build your plan here."}
                 </p>
               ) : (
                 <>
